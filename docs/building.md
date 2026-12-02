@@ -124,17 +124,26 @@ Output goes to `ignition-module/build/`.
 powershell -ExecutionPolicy Bypass -File ignition-module\package-doom-modl.ps1
 ```
 
-**Linux / Mac** — requires `zip` (`xmllint` is used if present):
+**Linux / Mac / Git Bash** — uses `zip` where there is one, Python's zipfile otherwise (`xmllint`
+is used if present):
 
 ```bash
 bash ignition-module/package-doom-modl.sh
 ```
+
+Both need Python 3 on the path: before packaging, they check that a release `gateway.jar` holds
+none of the demo build's code (`scripts/lib/check-jar-demo.py`).
 
 By default this builds for **Ignition 8.3** (requires 8.3.0 or newer). For **Ignition 2027.x**, add
 `-Target 2027` (PowerShell) or `--target 2027` (bash). This is **experimental**: it is the same
 compiled code with 2027.2.0 declared as the minimum version, written to
 `doom-perspective-vX.Y.Z-ign2027.modl`. It runs on 2027.2.0-beta2 but hasn't been compiled against
 the 2027 SDK yet. Each line's gateways refuse the other line's build, so they can't be mixed up.
+
+`-Target all` / `--target all` writes both in one run and asks for the signing password just
+once. `-Demo` / `--demo` packages the demo build instead (`doom-perspective-vX.Y.Z-demo.modl`, from
+`mvn -Pdemo clean package`), and `-All` / `--all` writes everything: both targets, release and demo.
+Each run ends with a short list of the files it wrote.
 
 ---
 
@@ -252,8 +261,7 @@ the version in `module.xml`:
 A release, in order:
 
 1. Bump the version: `module.xml` (with the day's build number), `GatewayHook`, the poms.
-2. Build, then package and sign both targets (`package-doom-modl.ps1`, and again with
-   `-Target 2027`).
+2. Build, then package and sign both targets (`package-doom-modl.ps1 -Target all`).
 3. Run the version test on every Ignition version with the signed modules, and update the
    README's compatibility table.
 4. Commit, tag (`git tag -a vX.Y.Z`), and push both (`git push origin master vX.Y.Z`).

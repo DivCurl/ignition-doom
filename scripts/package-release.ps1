@@ -91,8 +91,7 @@ foreach ($suffix in $Targets.Keys) {
         $problems += "$(Split-Path $plain -Leaf) is not signed"
         $modules += [pscustomobject]@{ File = $plain; For = $Targets[$suffix]; Signed = $false }
     } else {
-        $target = if ($suffix) { ' -Target 2027' } else { '' }
-        throw "no module for $($Targets[$suffix]): $(Split-Path $signed -Leaf) (ignition-module\package-doom-modl.ps1$target)"
+        throw "no module for $($Targets[$suffix]): $(Split-Path $signed -Leaf) (ignition-module\package-doom-modl.ps1 -Target all)"
     }
 }
 

@@ -116,8 +116,7 @@ for i in "${!TARGET_SUFFIXES[@]}"; do
         problems+=("$(basename "$plain") is not signed")
         MOD_FILES+=("$plain"); MOD_SIGNED+=(false)
     else
-        target=""; [ -z "$s" ] || target=" --target 2027"
-        die "no module for ${TARGET_NAMES[$i]}: $(basename "$signed") (bash ignition-module/package-doom-modl.sh$target)"
+        die "no module for ${TARGET_NAMES[$i]}: $(basename "$signed") (bash ignition-module/package-doom-modl.sh --target all)"
     fi
     MOD_FOR+=("${TARGET_NAMES[$i]}")
 done
