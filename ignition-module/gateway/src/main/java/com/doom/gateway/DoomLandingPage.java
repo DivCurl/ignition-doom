@@ -672,7 +672,7 @@ public class DoomLandingPage {
             + "}\n"
 
             + "function startSinglePlayer() {\n"
-            + "  if(needPlayPassword(startSinglePlayer)) return;\n"
+            + "  if(needPlayPassword(startSinglePlayer,true)) return;\n"
             + "  var wad=document.getElementById('spWad').value;\n"
             + "  var pwad=document.getElementById('spPwad').value;\n"
             + "  var skill=document.getElementById('spSkill').value;\n"
@@ -689,7 +689,7 @@ public class DoomLandingPage {
             + "  openGameTab(url);\n"
             + "}\n"
             + "function createMatch() {\n"
-            + "  if(needPlayPassword(createMatch)) return;\n"
+            + "  if(needPlayPassword(createMatch,true)) return;\n"
             + "  var wad=document.getElementById('dmWad').value;\n"
             + "  var players=document.getElementById('dmPlayers').value;\n"
             + "  var pwad=document.getElementById('dmPwad').value;\n"
@@ -713,7 +713,14 @@ public class DoomLandingPage {
             // ── Mouse & aim options. Game options (mouselook/autoaim) go in the launch URL;
             //    mouse settings stay in this browser for static/mouse.js. Both are remembered.
             + "var GAME_TAB='doom-game';\n"
-            + "function openGameTab(url){ var w=window.open(url,GAME_TAB); if(!w) location.href=url; }\n"
+            // This page in the game's own tab (its Back where the tab can't close, a typed address)
+            // would find itself by that name, and the next game would load over it
+            + "if(window.name===GAME_TAB) window.name='';\n"
+            // The tab the play password's click opened, for the game it lets start (one opened
+            // after the password is checked may be a blocked pop-up)
+            + "var _heldTab=null;\n"
+            + "function _takeTab(){ var t=_heldTab; _heldTab=null; return t&&!t.closed?t:null; }\n"
+            + "function openGameTab(url){ var w=_takeTab(); if(w) w.location.href=url; else w=window.open(url,GAME_TAB); if(!w) location.href=url; }\n"
             + "function copyText(t,btn){ navigator.clipboard.writeText(t).then(function(){ var o=btn.textContent; btn.textContent='Copied'; setTimeout(function(){btn.textContent=o;},1400); }).catch(function(){}); }\n"
             + "function _lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){ return {}; } }\n"
             + "function _lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }\n"
@@ -747,23 +754,27 @@ public class DoomLandingPage {
             + "  sens.addEventListener('input',save); inv.addEventListener('change',save); xh.addEventListener('change',save);\n"
             + "})();\n"
             + "var _playToken=sessionStorage.getItem('doomPlayToken');\n"
-            + "var _owner=false, _playRequired=false, _afterAuth=null;\n"
+            + "var _owner=false, _playRequired=false, _afterAuth=null, _afterAuthGame=false;\n"
             + "function ownerEndButton(){ return ''; }\n"   // replaced by owner.js once it loads
-            + "function needPlayPassword(action){\n"
+            // game: the action opens a game, so its tab opens at the password's click
+            + "function needPlayPassword(action,game){\n"
             + "  if(!_playRequired||_playToken||_owner) return false;\n"
-            + "  showAuthOverlay(action);\n"
+            + "  showAuthOverlay(action,game);\n"
             + "  return true;\n"
             + "}\n"
-            + "function showAuthOverlay(action){\n"
+            + "function showAuthOverlay(action,game){\n"
             + "  _afterAuth=action||null;\n"
+            + "  _afterAuthGame=!!game;\n"
             + "  document.getElementById('authErr').textContent='';\n"
             + "  document.getElementById('authOverlay').classList.add('visible');\n"
             + "  setTimeout(function(){ document.getElementById('authPw').focus(); },50);\n"
             + "}\n"
-            + "function hideAuthOverlay(){ _afterAuth=null; document.getElementById('authOverlay').classList.remove('visible'); }\n"
+            + "function hideAuthOverlay(){ _afterAuth=null; _afterAuthGame=false; document.getElementById('authOverlay').classList.remove('visible'); }\n"
+            + "function _dropTab(t){ try{ if(t&&!t.closed&&t.location.href==='about:blank') t.close(); }catch(e){} }\n"
             + "function submitAuth(){\n"
             + "  var pw=document.getElementById('authPw').value;\n"
             + "  document.getElementById('authErr').textContent='';\n"
+            + "  var tab=_afterAuth&&_afterAuthGame?window.open('',GAME_TAB):null;\n"
             + "  fetch('/system/doom/auth',{method:'POST',headers:{'Content-Type':'text/plain'},body:pw})\n"
             + "    .then(function(r){ if(r.ok) return r.json(); throw new Error(r.status===429?'Too many attempts. Wait a few minutes.':'Incorrect password.'); })\n"
             + "    .then(function(d){\n"
@@ -772,9 +783,11 @@ public class DoomLandingPage {
             + "      var next=_afterAuth;\n"
             + "      hideAuthOverlay();\n"
             + "      document.getElementById('authPw').value='';\n"
+            + "      _heldTab=tab;\n"
             + "      if(next) next();\n"   // continue the Start Game / Create Match that asked for it
+            + "      _dropTab(_takeTab());\n"   // not taken: no game started
             + "    })\n"
-            + "    .catch(function(e){ document.getElementById('authErr').textContent=e.message; document.getElementById('authPw').select(); });\n"
+            + "    .catch(function(e){ _dropTab(tab); document.getElementById('authErr').textContent=e.message; document.getElementById('authPw').select(); });\n"
             + "}\n"
             + "\n"
             + "document.getElementById('refreshLink').addEventListener('click',function(e){ e.preventDefault(); refresh(); });\n"

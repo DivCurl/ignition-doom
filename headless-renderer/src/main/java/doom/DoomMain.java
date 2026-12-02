@@ -2882,7 +2882,8 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
     public final Wiper wiper;
     public final TextureManager<T> textureManager;
     public final ISpriteManager spriteManager;
-    public final ITicker ticker; 
+    // Modified for Ignition Gateway: not final, so a match's engines can share one clock (P2PNetDriver)
+    public ITicker ticker; 
     public final IDiskDrawer diskDrawer;
     public final IDoomSystem doomSystem;
     public final BppMode bppMode;
@@ -3402,6 +3403,13 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
     int maketic;
     int lastnettic;
     int skiptics;
+
+    // Modified for Ignition Gateway: a match's engines run off one clock (P2PNetDriver), as Chocolate
+    // Doom's default "new sync" runs every client off the server's adjusted one (d_loop.c,
+    // GetAdjustedTime), so no player adapts its clock to the key player's (vanilla's sync, Chocolate
+    // Doom's OldNetSync). Vanilla's test there also reads nettics[0] as the local node's, which it
+    // isn't here (nodes are player slots): every other player built each command a tic early.
+    boolean sharedClock;
     protected int ticdup;
 
     public int getTicdup() {
@@ -4118,7 +4126,7 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
             debugfile.write(sb.toString());
         }
 
-        if (!demoplayback) {
+        if (!demoplayback && !sharedClock) {
             // ideally nettics[0] should be 1 - 3 tics above lowtic
             // if we are consistantly slower, speed up time
             for (i = 0; i < MAXPLAYERS; i++) {

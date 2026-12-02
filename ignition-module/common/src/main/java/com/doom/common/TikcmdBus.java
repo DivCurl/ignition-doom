@@ -70,6 +70,12 @@ public class TikcmdBus {
     private volatile boolean closed = false;
     private final Object lock = new Object();
 
+    /**
+     * The match's clock: every engine counts its tics from this one moment, so each builds a
+     * tic's command at the same instant and none waits a tic for another (see P2PNetDriver).
+     */
+    private final long startNanos = System.nanoTime();
+
     public TikcmdBus(int numPlayers) {
         this.numPlayers    = numPlayers;
         this.ring          = new byte[numPlayers][RING_SIZE][TIKCMD_BYTES];
@@ -168,5 +174,10 @@ public class TikcmdBus {
 
     public int getNumPlayers() {
         return numPlayers;
+    }
+
+    /** The match's clock: {@link System#nanoTime()} when the bus was made. */
+    public long getStartNanos() {
+        return startNanos;
     }
 }

@@ -87,7 +87,11 @@
   const BOUNDARY = Array.from('\r\n--DOOM_FRAME', (c) => c.charCodeAt(0));
   let decodeChain = Promise.resolve();
   async function readStream() {
-    const r = await fetch('/system/doom/frame/stream?session=' + encodeURIComponent(window.SESSION_ID), { cache: 'no-store' });
+    // A match player's stream is the match's (this player's view), a single player's the game's
+    const url = typeof window.MATCH_ID === 'string'
+      ? '/system/doom/match/frame/stream?match=' + encodeURIComponent(window.MATCH_ID) + '&session=' + encodeURIComponent(window.SESSION_ID)
+      : '/system/doom/frame/stream?session=' + encodeURIComponent(window.SESSION_ID);
+    const r = await fetch(url, { cache: 'no-store' });
     const reader = r.body.getReader();
     let buf = new Uint8Array(0);
     for (;;) {
@@ -152,7 +156,10 @@
     const N = opts.samples || 60, DX = opts.dx || 400;
     const result = window.doomLagResult = { hz: HZ, running: true };
     try {
-      readStream().catch((e) => { result.streamError = String(e); });
+      if (!window.__lagStreaming) {   // once a page: a match measures each player in rounds
+        window.__lagStreaming = true;
+        readStream().catch((e) => { result.streamError = String(e); window.__lagStreaming = false; });
+      }
       while (wire.length < 20) await wait(50);
       // Idle noise: frames 1 s apart with nobody touching anything
       const idle = [];
@@ -192,14 +199,14 @@
         }
         const tShown = await shownP;
         if (i < 3) continue;   // warming up
-        if (isNaN(tWire) || isNaN(tShown) || lastMouseSend === sentBefore) { misses.push(i); continue; }
+        if (isNaN(tWire) || isNaN(tShown) || lastMouseSend === sentBefore) { misses.push((isNaN(tWire) ? 'w' : '') + (isNaN(tShown) ? 's' : '') + (lastMouseSend === sentBefore ? 'm' : '')); continue; }
         send.push(lastMouseSend - tIn);
         wireLag.push(tWire - tIn);
         shown.push(tShown - tIn);
         paint.push(tShown - tWire);
       }
       window.__lagLocked = false;
-      Object.assign(result, { send: stats(send), wire: stats(wireLag), shown: stats(shown), wireToShown: stats(paint), misses: misses.length, raw: { wire: wireLag.map(round), shown: shown.map(round) } });
+      Object.assign(result, { send: stats(send), wire: stats(wireLag), shown: stats(shown), wireToShown: stats(paint), misses: misses.length, missWhy: misses.join(' '), raw: { wire: wireLag.map(round), shown: shown.map(round) } });
     } catch (e) {
       result.error = String(e && e.stack || e);
     }

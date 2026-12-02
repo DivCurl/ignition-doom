@@ -4,7 +4,7 @@
 // The start page's Player bar, sign-in dialogs, Saves card and Continue My Game. A player is
 // anonymous (their game's saves end with it) or signed in with a name and a password (their
 // saves stay on the gateway, for any browser they sign in from). Uses the page's globals:
-// esc, WAD_MAPS, WAD_LABELS, openGameTab, GAME_TAB, _optQuery, _playToken, needPlayPassword.
+// esc, WAD_MAPS, WAD_LABELS, openGameTab, GAME_TAB, _takeTab, _optQuery, _playToken, needPlayPassword.
 
 (function () {
   'use strict';
@@ -105,8 +105,8 @@
    * that), blank, and sent to the game once the gateway has started it.
    */
   function loadSave(save, btn) {
-    if (needPlayPassword(function () { loadSave(save, btn); })) return;
-    var tab = window.open('', GAME_TAB);
+    if (needPlayPassword(function () { loadSave(save, btn); }, true)) return;
+    var tab = _takeTab() || window.open('', GAME_TAB);   // _takeTab: the play password's click opened it
     if (btn) btn.disabled = true;
     var params = { game: save.game, slot: save.slot, auth: _playToken };
     _optQuery('sp').split('&').forEach(function (kv) { if (kv) { var p = kv.split('='); params[p[0]] = p[1]; } });
@@ -116,7 +116,7 @@
       setTimeout(function () { if (window.refresh) window.refresh(); refreshState(); }, 1500);
     }).catch(function (e) {
       if (tab && tab.location.href === 'about:blank') tab.close();
-      if (e.data && e.data.needPassword) { _playToken = null; needPlayPassword(function () { loadSave(save, btn); }); return; }
+      if (e.data && e.data.needPassword) { _playToken = null; needPlayPassword(function () { loadSave(save, btn); }, true); return; }
       $('savesNote').textContent = e.message;
     }).then(function () { if (btn) btn.disabled = false; });
   }

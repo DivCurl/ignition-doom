@@ -82,6 +82,15 @@ public class P2PNetDriver<T, V> implements DoomSystemNetworking, NetConsts {
         for (int i = numPlayers; i < data.Limits.MAXNETNODES; i++) {
             dm.nodeingame[i] = false;
         }
+
+        // One clock for the match: each engine's own started when the engine did, so their tics
+        // fell at different moments and a command built at one engine's tic waited for another's
+        // (up to a tic of input lag). Counted from the bus's start, every engine builds tic T's
+        // command at the same moment, with the input to then, as Chocolate Doom's new sync runs
+        // every client off the server's adjusted clock (d_loop.c, GetAdjustedTime).
+        final long start = bus.getStartNanos();
+        dm.ticker = () -> (int) ((System.nanoTime() - start) * data.Defines.TICRATE / 1_000_000_000L);
+        dm.sharedClock = true;
         log.info("P2PNetDriver.setupForGame(): slot={} of {} players, netgame=true, deathmatch=1",
                 playerSlot, numPlayers);
     }
