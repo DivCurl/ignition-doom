@@ -54,7 +54,8 @@ flowchart TB
     end
 
     Start -->|"health, player, owner"| Servlet
-    Play -->|"play, frame/stream<br/>sounds, music, game"| Servlet
+    Play -->|"play, game"| Servlet
+    Play <==>|"frame stream,<br/>sounds, music"| Servlet
     Play <==>|"WebSocket: input,<br/>sound, music, ended"| Socket
     Servlet --> Manager
     Socket <==> Session
