@@ -68,3 +68,9 @@ buildNumber.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Files the engine writes where it runs (config, translucency table), and test screenshots
+default.cfg
+mochadoom.cfg
+tranmap.dat
+headless-renderer/test-frame.*

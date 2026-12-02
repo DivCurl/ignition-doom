@@ -26,7 +26,7 @@
 #   --port N        first host port (default 18100; one port per version)
 #
 # Needs: docker, curl, unzip (and the JDK's `jar` for --min-version).
-# Containers are named doomtest-<version>; existing ones with that name are replaced.
+# Containers are named doom-test-<version>; existing ones with that name are replaced.
 # ============================================================================
 
 cd "$(dirname "$0")/.." || exit 1
@@ -127,7 +127,7 @@ FAILED=0
 # test_version <tag> <port>  - sets RESULT to "PASS ..." or "FAIL ..."
 test_version() {
     local tag="$1" port="$2"
-    local name="doomtest-$(echo "$tag" | tr -c 'A-Za-z0-9\n' '-')"
+    local name="doom-test-$(echo "$tag" | tr -c 'A-Za-z0-9\n' '-')"
     local base="http://localhost:$port"
     local start=$SECONDS
     RESULT=""
@@ -244,7 +244,7 @@ for v in "${VERSIONS[@]}"; do
     test_version "$v" $((PORT + i))
     RESULTS+=("$(printf '%-18s %s' "$v" "$RESULT")")
     case "$RESULT" in PASS*) ;; *) FAILED=1 ;; esac
-    name="doomtest-$(echo "$v" | tr -c 'A-Za-z0-9\n' '-')"
+    name="doom-test-$(echo "$v" | tr -c 'A-Za-z0-9\n' '-')"
     if $KEEP || { $KEEP_PASSING && [ "${RESULT%% *}" = "PASS" ]; }; then
         echo "  kept: http://localhost:$((PORT + i))/system/doom  (gateway admin password: $ADMIN_PW)"
     else

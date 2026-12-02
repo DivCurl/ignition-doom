@@ -109,8 +109,7 @@ public final class ControlsLegend {
             new Row("F7", "End game", 118),
             new Row("F8", "Messages on / off", 119),
             new Row("Pause", "Pause", 19),
-            new Row("T", "Chat (deathmatch)", 84),
-            new Row("~", "Console: warp, god, noclip, give all, help (single-player)"))
+            new Row("T", "Chat (deathmatch)", 84))
     ));
 
     public static List<Section> sections() {

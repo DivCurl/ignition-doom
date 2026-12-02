@@ -55,7 +55,6 @@ import java.util.Set;
  * GET  /system/doom/music/sf/{name}             — FluidR3_GM soundfont JS (no session)
  * GET  /system/doom/static/{file}               — bundled static assets (no session)
  * POST /system/doom/input?session=UUID          — pressed key state from browser JS
- * POST /system/doom/console?session=UUID        — warp/cheat console command
  *
  * Access control (see {@link AccessControl}):
  * POST /system/doom/auth                        — play password → play token (only if one is required)
@@ -177,11 +176,6 @@ public class DoomInputServlet extends HttpServlet {
         } else if (path.contains("play")) {
             servePlayPage(req, resp);
 
-        } else if (path.contains("keyboard")) {
-            resp.setContentType("text/html; charset=UTF-8");
-            resp.setHeader("Cache-Control", "no-cache");
-            resp.getWriter().write(KeyboardCapturePage.getHTML());
-
         } else if (path.contains("branding/")) {
             String brandingFile = path.substring(path.indexOf("branding/") + "branding/".length());
             serveBrandingFile(brandingFile, resp);
@@ -215,10 +209,6 @@ public class DoomInputServlet extends HttpServlet {
             handleMatchPost(path, req, resp);
         } else if (path.contains("auth")) {
             handlePlayAuth(req, resp);
-        } else if (path.contains("console")) {
-            DoomSession session = resolveRunningSession(req, resp);
-            if (session == null) return;
-            serveConsoleCommand(session, req, resp);
         } else {
             // Default: keyboard input. Sound events are delivered via WebSocket (/doom-ws), with SSE fallback.
             // POST /system/doom/input?session=UUID  →  200 OK (no body)
@@ -515,6 +505,7 @@ public class DoomInputServlet extends HttpServlet {
         int skill = parseIntParam(req, "skill", 2, 0, 4);
         if (wadName == null || wadName.trim().isEmpty()) wadName = SessionManager.DEFAULT_WAD;
         GameplayOptions options = GameplayOptions.fromParams(req::getParameter);
+        int[] start = parseWarp(req.getParameter("warp"));
 
         // Validate session ID format (UUID v4: 8-4-4-4-12)
         if (sessionId == null || !sessionId.matches(
@@ -522,7 +513,7 @@ public class DoomInputServlet extends HttpServlet {
             // Send back a page that generates a UUID and redirects to itself with it
             resp.setContentType("text/html; charset=UTF-8");
             resp.setHeader("Cache-Control", "no-cache");
-            resp.getWriter().write(buildSessionInitPage(wadName, frameFormat, pwadName, skill, options));
+            resp.getWriter().write(buildSessionInitPage(wadName, frameFormat, pwadName, skill, start, options));
             return;
         }
 
@@ -537,7 +528,7 @@ public class DoomInputServlet extends HttpServlet {
 
         DoomSession session;
         try {
-            session = sm.getOrCreate(sessionId, wadName, 0, 0, skill, frameFormat, pwadName, options);
+            session = sm.getOrCreate(sessionId, wadName, start[0], start[1], skill, frameFormat, pwadName, options);
         } catch (IllegalArgumentException e) {
             resp.setStatus(404);
             resp.setContentType("text/html; charset=UTF-8");
@@ -956,124 +947,6 @@ public class DoomInputServlet extends HttpServlet {
         resp.getOutputStream().write(data);
     }
 
-    // ── /console ──────────────────────────────────────────────────────────────
-
-    /**
-     * Handles console commands: warp, map, skill, god, noclip, give, help.
-     * Returns JSON: {"ok":true/false, "message":"..."}.
-     *
-     * "skill N" stores the level in session.pendingSkill (used as default on next warp).
-     * "noclip" dispatches IDSPISPOPD (DOOM1) or IDCLIP (DOOM2) automatically.
-     */
-    private void serveConsoleCommand(DoomSession session, HttpServletRequest req,
-                                     HttpServletResponse resp) throws IOException {
-        resp.setContentType("application/json; charset=UTF-8");
-        resp.setHeader("Cache-Control", "no-store");
-
-        String raw = req.getParameter("command");
-        if (raw == null || raw.trim().isEmpty()) {
-            resp.getWriter().write("{\"ok\":false,\"message\":\"No command\"}");
-            return;
-        }
-
-        String[] parts = raw.trim().split("\\s+");
-        String cmd = parts[0].toLowerCase();
-        String message;
-        try {
-            switch (cmd) {
-                case "warp": {
-                    boolean commercial = session.isCommercial();
-                    int e, m, skillArg;
-                    if (!commercial && parts.length >= 3) {
-                        // DOOM1: warp E M [skill]
-                        e = Integer.parseInt(parts[1]);
-                        m = Integer.parseInt(parts[2]);
-                        skillArg = (parts.length >= 4)
-                            ? Integer.parseInt(parts[3]) - 1
-                            : session.getPendingSkill();
-                        message = "Warping to E" + e + "M" + m;
-                    } else {
-                        // DOOM2: warp M [skill]
-                        e = 1;
-                        m = Integer.parseInt(parts[1]);
-                        skillArg = (parts.length >= 3)
-                            ? Integer.parseInt(parts[2]) - 1
-                            : session.getPendingSkill();
-                        message = "Warping to MAP" + String.format("%02d", m);
-                    }
-                    session.warp(e, m, skillArg);
-                    message += " skill " + (skillArg + 1);
-                    break;
-                }
-                case "map": {
-                    if (parts.length < 2) {
-                        resp.getWriter().write("{\"ok\":false,\"message\":\"Usage: map ExMy | map MAPnn\"}");
-                        return;
-                    }
-                    String mn = parts[1].toLowerCase();
-                    int e, m;
-                    if (mn.matches("e\\d+m\\d+")) {
-                        int midx = mn.indexOf('m');
-                        e = Integer.parseInt(mn.substring(1, midx));
-                        m = Integer.parseInt(mn.substring(midx + 1));
-                        message = "Warping to E" + e + "M" + m;
-                    } else {
-                        e = 1;
-                        m = Integer.parseInt(mn.replaceAll("[^0-9]", ""));
-                        message = "Warping to MAP" + String.format("%02d", m);
-                    }
-                    session.warp(e, m, session.getPendingSkill());
-                    break;
-                }
-                case "skill": {
-                    if (parts.length < 2) {
-                        resp.getWriter().write("{\"ok\":false,\"message\":\"Usage: skill 1-5\"}");
-                        return;
-                    }
-                    int s = Integer.parseInt(parts[1]) - 1;
-                    s = Math.max(0, Math.min(4, s));
-                    session.setPendingSkill(s);
-                    String[] names = {"I'm Too Young to Die", "Hey, Not Too Rough",
-                                      "Hurt Me Plenty", "Ultra-Violence", "Nightmare!"};
-                    message = "Skill set to " + names[s] + " (takes effect on next warp)";
-                    break;
-                }
-                case "god":
-                    session.sendCheatKeys("IDDQD");
-                    message = "IDDQD — Degreelessness Mode On";
-                    break;
-                case "noclip": {
-                    String cheat = session.isCommercial() ? "IDCLIP" : "IDSPISPOPD";
-                    session.sendCheatKeys(cheat);
-                    message = cheat;
-                    break;
-                }
-                case "give":
-                    if (parts.length > 1 && parts[1].equalsIgnoreCase("all")) {
-                        session.sendCheatKeys("IDKFA");
-                        message = "IDKFA — All weapons, keys, full ammo & armor";
-                    } else {
-                        session.sendCheatKeys("IDFA");
-                        message = "IDFA — All weapons, full ammo & armor (no keys)";
-                    }
-                    break;
-                case "help":
-                    message = "Commands: warp E M [skill] | map ExMy/MAPnn | skill 1-5 | god | noclip | give [all]";
-                    break;
-                default:
-                    resp.getWriter().write("{\"ok\":false,\"message\":\"Unknown command: "
-                        + escapeJson(cmd) + "\"}");
-                    return;
-            }
-            resp.getWriter().write("{\"ok\":true,\"message\":\"" + escapeJson(message) + "\"}");
-        } catch (NumberFormatException ex) {
-            resp.getWriter().write("{\"ok\":false,\"message\":\"Invalid number in command\"}");
-        } catch (Exception ex) {
-            String err = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
-            resp.getWriter().write("{\"ok\":false,\"message\":\"Error: " + escapeJson(err) + "\"}");
-        }
-    }
-
     // ── Match routes ──────────────────────────────────────────────────────────
 
     private void handleMatchGet(String path, HttpServletRequest req,
@@ -1178,25 +1051,34 @@ public class DoomInputServlet extends HttpServlet {
     private void handleMatchPost(String path, HttpServletRequest req,
                                  HttpServletResponse resp) throws IOException {
         resp.setHeader("Access-Control-Allow-Origin", "*");
-        if (path.contains("/console")) {
-            MatchSession match = resolveRunningMatch(req, resp);
-            if (match == null) return;
-            serveMatchConsoleCommand(match, req, resp);
-        } else {
-            // Default: keyboard input. Sound events are delivered via WebSocket (/doom-ws), with SSE fallback.
-            // POST /match/input?match=ID&session=UUID  →  200 OK (no body)
-            // Body: InputMessages lines (key list, m:mouse, opt:...).
-            String body = new String(req.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
-            String matchId = req.getParameter("match");
-            String sid     = req.getParameter("session");
-            SessionManager sm = GatewayHook.getSessionManager();
-            if (sm != null && matchId != null && sid != null) {
-                MatchSession match = sm.getMatch(matchId);
-                if (match != null) {
-                    InputMessages.dispatchAll(body, InputMessages.forMatchPlayer(match, sid));
-                }
+        // Keyboard input. Sound events are delivered via WebSocket (/doom-ws), with SSE fallback.
+        // POST /match/input?match=ID&session=UUID  →  200 OK (no body)
+        // Body: InputMessages lines (key list, m:mouse, opt:...).
+        String body = new String(req.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+        String matchId = req.getParameter("match");
+        String sid     = req.getParameter("session");
+        SessionManager sm = GatewayHook.getSessionManager();
+        if (sm != null && matchId != null && sid != null) {
+            MatchSession match = sm.getMatch(matchId);
+            if (match != null) {
+                InputMessages.dispatchAll(body, InputMessages.forMatchPlayer(match, sid));
             }
-            resp.setStatus(HttpServletResponse.SC_OK);
+        }
+        resp.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    /**
+     * The start map from a {@code warp} parameter: "E,M" (DOOM, episode and map) or "M" (DOOM II,
+     * map). Returns {episode, map}; {0, 0} (the WAD's first map) when absent or malformed.
+     */
+    static int[] parseWarp(String warp) {
+        if (warp == null || warp.isBlank()) return new int[] {0, 0};
+        String[] wp = warp.split(",");
+        try {
+            if (wp.length >= 2) return new int[] {Integer.parseInt(wp[0].trim()), Integer.parseInt(wp[1].trim())};
+            return new int[] {1, Integer.parseInt(wp[0].trim())};
+        } catch (NumberFormatException e) {
+            return new int[] {0, 0};
         }
     }
 
@@ -1241,16 +1123,8 @@ public class DoomInputServlet extends HttpServlet {
         int skill        = parseIntParam(req, "skill",   2, 0, 4);
         GameplayOptions options = GameplayOptions.fromParams(req::getParameter);
 
-        // Parse warp param: "E,M" or "M"
-        int startEp = 0, startMap = 0;
-        String warp = req.getParameter("warp");
-        if (warp != null && !warp.isBlank()) {
-            String[] wp = warp.split(",");
-            try {
-                if (wp.length >= 2) { startEp = Integer.parseInt(wp[0].trim()); startMap = Integer.parseInt(wp[1].trim()); }
-                else                { startEp = 1; startMap = Integer.parseInt(wp[0].trim()); }
-            } catch (NumberFormatException ignored) {}
-        }
+        int[] start = parseWarp(req.getParameter("warp"));
+        int startEp = start[0], startMap = start[1];
 
         // Resolve match ID: use caller-supplied custom ID or auto-generate a short one
         String requestedId = req.getParameter("matchId");
@@ -1567,13 +1441,6 @@ public class DoomInputServlet extends HttpServlet {
         resp.getWriter().write(json);
     }
 
-    /** POST /match/console?match=ID&session=UUID — same commands as single-player console. */
-    private void serveMatchConsoleCommand(MatchSession match, HttpServletRequest req,
-                                          HttpServletResponse resp) throws IOException {
-        // Reuse single-player console logic against the match's engine session
-        serveConsoleCommand(match.getEngineSession(), req, resp);
-    }
-
     // ── Match resolution helper ───────────────────────────────────────────────
 
     /**
@@ -1717,8 +1584,11 @@ public class DoomInputServlet extends HttpServlet {
      * the browser doesn't have a session ID yet.
      */
     private static String buildSessionInitPage(String wadName, String frameFormat, String pwadName, int skill,
-                                               GameplayOptions options) {
+                                               int[] start, GameplayOptions options) {
         String fmtParam  = "jpeg".equals(frameFormat) ? "+'&format=jpeg'" : "";
+        // The start map travels on (parsed numbers only, so nothing from the URL reaches the script)
+        String warpParam = start[1] <= 0 ? ""
+            : "+'&warp=" + (start[0] > 0 ? start[0] + "," : "") + start[1] + "'";
         String pwadParam = (pwadName != null && !pwadName.isBlank())
             ? "+'&pwad='+encodeURIComponent(" + escapeJsString(pwadName) + ")" : "";
         return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
@@ -1735,7 +1605,7 @@ public class DoomInputServlet extends HttpServlet {
             + "sessionStorage.setItem('doomSessionId', sid);\n"
             + "var wad = " + escapeJsString(wadName) + ";\n"
             + "var auth = sessionStorage.getItem('doomPlayToken') || '';\n"
-            + "window.location.replace('/system/doom/play?session=' + sid + '&wad=' + encodeURIComponent(wad) + '&skill=" + skill + "'" + fmtParam + pwadParam
+            + "window.location.replace('/system/doom/play?session=' + sid + '&wad=' + encodeURIComponent(wad) + '&skill=" + skill + "'" + fmtParam + pwadParam + warpParam
             + " + '" + options.toQuery() + "'"
             + " + (auth ? '&auth=' + encodeURIComponent(auth) : ''));\n"
             + "</script></body></html>";
