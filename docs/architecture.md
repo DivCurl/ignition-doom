@@ -147,8 +147,8 @@ belongs to the browser that joined with it the same way, and a match's frames an
 to its players. The WebSocket opens only from this gateway's pages (its `Origin`) and only for a
 game or match player that already exists and is that browser's; each message checks again. The start page's Games table and the
 health JSON don't show game ids at all: each game appears by a short reference (the first 10 hex
-digits of a SHA-256 of its id), with its WAD, player, level and times, and no server paths. The
-admin's End button ends a game by that reference.
+digits of a SHA-256 of its id), with its WAD, whether its player signed in (never the name),
+its level and times, and no server paths. The admin's End button ends a game by that reference.
 
 **Players and saves.** A player is anonymous unless they sign in. An anonymous game saves in a
 folder of its own, `user-lib/doom/games/<id>/`, deleted when the game ends (and cleared at every

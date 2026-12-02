@@ -531,10 +531,11 @@ public class DoomInputServlet extends HttpServlet {
 
     /**
      * The client's address, for the lockouts and per-address limits: behind a trusted proxy, the
-     * address it forwards (X-Forwarded-For, read from the right); otherwise the remote address.
+     * address it forwards (X-Forwarded-For, read from the right); otherwise the remote address. An
+     * IPv6 client counts by its /64 (TrustedProxies.limitKey): it has a whole network of addresses.
      */
     static String clientAddress(HttpServletRequest req) {
-        return proxies().address(req);
+        return TrustedProxies.limitKey(proxies().address(req));
     }
 
     private static TrustedProxies proxies() {

@@ -561,6 +561,7 @@ public class SessionManager {
             .append("},");
         json.append("\"uptimeSeconds\":").append(uptimeSec).append(",");
         json.append("\"activeSessions\":").append(active.size()).append(",");
+        json.append("\"signedInPlayers\":").append(active.stream().filter(s -> s.getPlayerName() != null).count()).append(",");
         json.append("\"maxSessions\":").append(getMaxSessions()).append(",");
         json.append("\"playAuthRequired\":").append(access.isPlayRequired()).append(",");
         json.append("\"availableWads\":[");
@@ -587,7 +588,8 @@ public class SessionManager {
             json.append("{");
             json.append("\"ref\":\"").append(esc(s.getRef())).append("\",");
             json.append("\"wad\":\"").append(esc(s.getWadName())).append("\",");
-            json.append("\"player\":").append(s.getPlayerName() == null ? "null" : "\"" + esc(s.getPlayerName()) + "\"").append(",");
+            // Public: whether the player signed in, never their name (a sign-in name is half a login)
+            json.append("\"signedIn\":").append(s.getPlayerName() != null).append(",");
             String level = PlayerRoutes.levelName(s);
             json.append("\"level\":").append(level == null ? "null" : "\"" + esc(level) + "\"").append(",");
             json.append("\"idleMs\":").append(s.getIdleMs()).append(",");

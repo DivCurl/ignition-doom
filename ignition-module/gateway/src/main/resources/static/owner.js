@@ -190,7 +190,8 @@
       el('div', { 'class': 'o-section', text: 'Reverse proxy' }),
       field('Trusted proxies', proxies, 'Reverse proxies in front of the gateway, by address or range (10.20.0.5, 10.30.0.0/16). '
         + 'Their X-Forwarded-For is believed, so password lockouts and sign-in limits count each player\'s own address; '
-        + 'anyone else\'s is ignored, as anyone can send one. This browser: ' + (s.you || 'unknown')
+        + 'anyone else\'s is ignored, as anyone can send one. List only the proxies: a range that holds players '
+        + 'lets them choose their own address and slip the limits. This browser: ' + (s.you || 'unknown')
         + (s.via ? ', via proxy ' + s.via + '.' : ', direct.')),
 
       msg('sMsg'),

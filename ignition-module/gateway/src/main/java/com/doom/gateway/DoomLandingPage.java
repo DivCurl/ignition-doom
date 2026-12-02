@@ -601,7 +601,7 @@ public class DoomLandingPage {
             + "  tbody.innerHTML=sessions.map(function(s){\n"
             + "    return \"<tr>\"\n"
             + "      +\"<td class='cell-id'>\"+esc(s.ref)+\"</td>\"\n"
-            + "      +\"<td>\"+esc(s.player||'Anonymous')+\"</td>\"\n"
+            + "      +\"<td>\"+(s.signedIn?'Signed in':'Anonymous')+\"</td>\"\n"
             + "      +\"<td class='cell-wad'>\"+esc(s.wad||'-')+\"</td>\"\n"
             + "      +\"<td>\"+esc(s.level||'Title screen')+\"</td>\"\n"
             + "      +\"<td class='cell-time'>\"+fmtMs(s.uptimeMs)+\"</td>\"\n"

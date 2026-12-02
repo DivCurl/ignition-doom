@@ -72,6 +72,25 @@ public class TrustedProxiesTest {
         assertNull(TrustedProxies.check("10.0.0.0/33", why));
         assertNull(TrustedProxies.check("300.1.1.1", why));
         assertNull(TrustedProxies.check("10.0.0.0/x", why));
+        // Every address: every client could choose its own
+        assertNull(TrustedProxies.check("10.0.0.1, 0.0.0.0/0", why));
+        assertEquals("0.0.0.0/0 would trust every client. List the proxies themselves.", why[0]);
+        assertNull(TrustedProxies.check("::/0", why));
+        assertNull(TrustedProxies.parse("0.0.0.0/0"));   // a settings file's is dropped at load
+        assertNotNull(TrustedProxies.parse("0.0.0.0"));   // one address (odd, but only itself)
+    }
+
+    @Test
+    public void limitsCountAnIpv6ClientByIts64() {
+        assertEquals("203.0.113.9", TrustedProxies.limitKey("203.0.113.9"));
+        assertEquals("2001:db8:1:2::/64", TrustedProxies.limitKey("2001:db8:1:2:aaaa:bbbb:cccc:dddd"));
+        assertEquals("2001:db8:1:2::/64", TrustedProxies.limitKey("2001:0db8:0001:0002::1"));
+        assertEquals("2001:db8:1:2::/64", TrustedProxies.limitKey("[2001:db8:1:2::ffff]"));
+        assertEquals("2001:db8:1:3::/64", TrustedProxies.limitKey("2001:db8:1:3::1"));
+        assertEquals("0:0:0:0::/64", TrustedProxies.limitKey("::1"));
+        assertEquals("198.51.100.7", TrustedProxies.limitKey("::ffff:198.51.100.7"));   // IPv4-mapped
+        assertEquals("unknown", TrustedProxies.limitKey("unknown"));
+        assertNull(TrustedProxies.limitKey(null));
     }
 
     @Test

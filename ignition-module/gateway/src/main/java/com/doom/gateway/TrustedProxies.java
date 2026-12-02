@@ -99,6 +99,10 @@ final class TrustedProxies {
             if (a == null || bits > a.length * 8 || slash >= 0 && bits < 0) {
                 return refuse(why, "Not an address or range: " + p);
             }
+            if (bits == 0) {
+                // Every address: every client's X-Forwarded-For believed, every per-address limit gone
+                return refuse(why, p + " would trust every client. List the proxies themselves.");
+            }
             if (typed.size() >= MAX) {
                 return refuse(why, "At most " + MAX + " trusted proxies.");
             }
@@ -219,6 +223,24 @@ final class TrustedProxies {
     }
 
     // ---------------------------------------------------------------- addresses
+
+    /**
+     * An address as the lockouts and limits count it: an IPv4 address itself, an IPv6 address by
+     * its /64 (one client's network: it may use any of its 2^64 addresses), as "2001:db8:1:2::/64".
+     * Anything not an address stays as it is.
+     */
+    static String limitKey(String addr) {
+        byte[] a = literal(addr);
+        if (a == null) return addr;
+        if (a.length == 4) {   // IPv4, an IPv4-mapped IPv6 address too: the IPv4 address
+            return (a[0] & 0xff) + "." + (a[1] & 0xff) + "." + (a[2] & 0xff) + "." + (a[3] & 0xff);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i += 2) {
+            sb.append(Integer.toHexString(((a[i] & 0xff) << 8) | (a[i + 1] & 0xff))).append(':');
+        }
+        return sb.append(":/64").toString();
+    }
 
     private static final Pattern V4 = Pattern.compile("\\d{1,3}(\\.\\d{1,3}){3}");
     private static final Pattern V6 = Pattern.compile("\\[?[0-9A-Fa-f:.]{2,45}]?");

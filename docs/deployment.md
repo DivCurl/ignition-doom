@@ -141,7 +141,7 @@ All paths are relative to your Ignition gateway root (e.g. `http://localhost:808
 | `/system/doom/match/create?wad=DOOM2&players=2` | Create a 2-player deathmatch (`mlook` and `autoaim` work here too, as match rules) |
 | `/system/doom/controls` | Controls reference (keyboard and mouse); no password needed |
 | `/system/doom/licenses` | The licenses of the module and what it includes |
-| `/system/doom/health` | JSON: the gateway's load, the WADs, running games (a short reference, the player and level) and matches |
+| `/system/doom/health` | JSON: the gateway's load, the WADs, running games (a short reference, whether the player signed in, the level) and matches. No player names |
 | `/system/doom/?settings=1` | The start page with the Admin Settings panel open (the old `/system/doom/admin` URL redirects here) |
 
 When a play password is required, the `/play` and `/match/create` links only work after the
@@ -178,7 +178,8 @@ reset it with the current setup code.
 - **Saves kept**: how long a signed-in player's saves stay after their last game (1 to 90 days, or
   Forever; default 7). Their folder and sign-in stay. Checked every hour.
 - **Trusted proxies**: the reverse proxies in front of the gateway, by address or range
-  (`10.20.0.5, 10.30.0.0/16`; none by default). See [Reverse proxies](#reverse-proxies).
+  (`10.20.0.5, 10.30.0.0/16`; none by default). List only the proxies, never a range players are
+  in; `0.0.0.0/0` and `::/0` are refused. See [Reverse proxies](#reverse-proxies).
 - **Change master password.** Other logged-in browsers are logged out.
 - When you're logged in, **End** buttons appear next to running games and matches.
 
@@ -199,7 +200,8 @@ reset it with the current setup code.
 password is stored as a salted PBKDF2 hash, and the file is readable only by the gateway's user.
 After 5 wrong passwords or setup codes, further attempts from that address (behind a trusted
 proxy, the player's own) are refused for 5 minutes. Sign-ins are counted on their own: 5 that find no one, at most 20 in all, and 5 new
-players per address in 5 minutes. Owner logins don't survive a gateway restart, so you log in
+players per address in 5 minutes. An IPv6 client counts by its /64, since it can use any address
+in it. Owner logins don't survive a gateway restart, so you log in
 again after one.
 
 ---
@@ -258,8 +260,9 @@ server {
 | Left alone (nginx sends the gateway's address) | 403, unless the proxy is listed and sends `X-Forwarded-Host` |
 
 Have the proxy set `X-Forwarded-Host` itself, as above, rather than pass on one a client sent.
-Don't list addresses you don't control: a trusted proxy's `X-Forwarded-For` is believed, so a
-client behind a range listed by mistake could choose its own address and slip the lockouts.
+Don't list addresses you don't control, or a range your players are in: a trusted proxy's
+`X-Forwarded-For` is believed, so a client inside a listed range can choose its own address and
+slip the lockouts. A range of every address (`0.0.0.0/0`, `::/0`) is refused for that reason.
 
 ---
 
