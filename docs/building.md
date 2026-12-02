@@ -235,13 +235,17 @@ These run real engines (no gateway needed) with the shareware `DOOM1.WAD` from `
   keys overlapping and several presses between two tics, as a quick typist does.
 - `PaletteEngineIT` checks that the frames carry the palette the game has set: the red damage
   flash, the gold pickup flash and the radiation suit's green tint, then the plain palette again.
+- `TitleScreenEngineIT` starts on the title screen and checks that the attract demo's end doesn't
+  end the session (the play page would show "Game closed"), and that End Game still does after a
+  New Game from the menu.
 
 They are not part of the normal build (`mvn package` runs only the fast unit tests). Build
-first, then run them on their own; together they take about a minute:
+first, then run them on their own; together they take about four minutes, three of them the title
+screen's demo:
 
 ```bash
 cd ignition-module && mvn install -DskipTests
-cd ../headless-renderer && mvn test -Dtest='MouselookEngineIT,DeathmatchLeaveIT,LoadoutEngineIT,CheatsEngineIT,PaletteEngineIT'
+cd ../headless-renderer && mvn test -Dtest='MouselookEngineIT,DeathmatchLeaveIT,LoadoutEngineIT,CheatsEngineIT,PaletteEngineIT,TitleScreenEngineIT'
 ```
 
 ---

@@ -141,7 +141,7 @@ public class SessionRunner implements ISessionRunner {
     private volatile boolean     initialized = false;
     private volatile boolean     running     = false;
     private Thread               gameThread;
-    /** Set to true once the player enters a level; used to detect End Game title-screen return. */
+    /** Set once the player's own game is in a level (not the title's demos); used to detect End Game's return to the title. */
     private volatile boolean     wasInGame   = false;
 
     // ── Engine (erased to Object — no compile-time dep on engine types from gateway) ──
@@ -804,7 +804,9 @@ public class SessionRunner implements ISessionRunner {
         if (doomMain != null) {
             doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) doomMain;
             defines.gamestate_t gs = dm.gamestate;
-            if (gs == defines.gamestate_t.GS_LEVEL) {
+            if (gs == defines.gamestate_t.GS_LEVEL && dm.usergame && !dm.demoplayback) {
+                // The player's own game: not the title screen's demos, which play levels too and
+                // return to the title when they end
                 wasInGame = true;
             } else if (wasInGame && gs == defines.gamestate_t.GS_DEMOSCREEN) {
                 logger.info("Game returned to title screen after playing — signalling GAME_ENDED");
