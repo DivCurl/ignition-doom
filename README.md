@@ -113,6 +113,10 @@ The smoke test can be repeated for any version; see [Testing Ignition versions](
 In full screen, hold Esc to leave it. When the game ends, the page leaves full screen and releases
 the mouse and keyboard by itself.
 
+**Windows HDR displays:** with HDR on, Windows shows browser content with brighter dark tones, so
+the game's frames look washed out. Turn HDR off while playing (Win+Alt+B), or install a
+[profile](https://github.com/ledoge/win11hdr-srgb-to-gamma2.2-icm) that keeps the usual gamma 2.2 for SDR content.
+
 ### WADs and mods
 
 The engine is Mocha DOOM, a Java port of id Software's original source with some prBoom
