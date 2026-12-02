@@ -222,55 +222,70 @@ public class SessionManager {
                                    int startEp, int startMap, int skill,
                                    String frameFormat, String pwadName,
                                    GameplayOptions options, Players.Info player, int startSave) throws Exception {
-        // Return existing running session
-        DoomSession existing = sessions.get(sessionId);
-        if (existing != null && existing.isRunning()) {
-            existing.touch();
-            logger.debug("Returning existing session: {}", sessionId);
-            return existing;
+        DoomSession session;
+        DoomSession starting = null;
+        String wadPath;
+        // The cap counts games still starting, and a slot is taken under this lock before the
+        // engine starts (seconds): requests at once can't all see a free slot and all start
+        synchronized (capLock) {
+            // Return existing running session
+            DoomSession existing = sessions.get(sessionId);
+            if (existing != null && existing.isRunning()) {
+                existing.touch();
+                logger.debug("Returning existing session: {}", sessionId);
+                return existing;
+            }
+            if (existing != null && existing.isStarting()) {
+                starting = existing;   // the same game asked for twice at once: wait for it below
+                session = null;
+                wadPath = null;
+            } else {
+                // Session cap check (single-player sessions + multiplayer matches share the limit)
+                long active = countActiveEngines();
+                if (active >= getMaxSessions()) {
+                    logger.warn("Session cap reached ({}/{}), rejecting session {}", active, getMaxSessions(), sessionId);
+                    return null;
+                }
+
+                // Resolve WAD path
+                wadPath = resolveWad(wadName != null ? wadName : DEFAULT_WAD);
+                if (wadPath == null) {
+                    throw new IllegalArgumentException("WAD not found: " + wadName
+                        + " (expected in " + wadDir + ")");
+                }
+
+                // Resolve optional PWAD path
+                String pwadPath = (pwadName != null && !pwadName.isBlank()) ? resolvePwad(pwadName) : null;
+
+                logger.info("Creating new session: id={}, wad={}, E{}M{} skill={} format={} pwad={} ({})",
+                    sessionId, wadPath, startEp, startMap, skill, frameFormat, pwadPath != null ? pwadPath : "(none)",
+                    options);
+
+                // Create the session: in the map (and counted) from here, started below
+                session = newSession(sessionId, wadPath);
+                String gameKey = Players.gameKey(wadPath, pwadPath);
+                session.setGameKey(gameKey);
+                java.nio.file.Path playerGameDir = player != null ? Players.gameDir(player, gameKey) : null;
+                if (playerGameDir != null) {
+                    // The player's own folder for this game, kept between games
+                    session.setSaveDir(playerGameDir.toFile(), false);
+                    session.setPlayer(player.name, player.dir);
+                } else {
+                    // The game's own save folder, gone when it ends
+                    session.setSaveDir(new File(gamesDir(), sessionId), true);
+                }
+                session.setStartSave(startSave);
+                session.setFrameFormat(frameFormat);
+                session.setPwadPath(pwadPath);
+                // A save holds what the player had: no loadout when starting from one
+                session.setGameplayOptions(startSave >= 0 && options != null ? options.withoutLoadout() : options);
+                sessions.put(sessionId, session);
+            }
         }
-
-        // Session cap check (single-player sessions + multiplayer matches share the limit)
-        long active = countActiveEngines();
-        if (active >= getMaxSessions()) {
-            logger.warn("Session cap reached ({}/{}), rejecting session {}", active, getMaxSessions(), sessionId);
-            return null;
+        if (starting != null) {
+            return starting.awaitStart() ? starting : null;
         }
-
-        // Resolve WAD path
-        String wadPath = resolveWad(wadName != null ? wadName : DEFAULT_WAD);
-        if (wadPath == null) {
-            throw new IllegalArgumentException("WAD not found: " + wadName
-                + " (expected in " + wadDir + ")");
-        }
-
-        // Resolve optional PWAD path
-        String pwadPath = (pwadName != null && !pwadName.isBlank()) ? resolvePwad(pwadName) : null;
-
-        logger.info("Creating new session: id={}, wad={}, E{}M{} skill={} format={} pwad={} ({})",
-            sessionId, wadPath, startEp, startMap, skill, frameFormat, pwadPath != null ? pwadPath : "(none)",
-            options);
-
-        // Create and start session
-        DoomSession session = new DoomSession(sessionId, wadPath, headlessRendererJar);
-        String gameKey = Players.gameKey(wadPath, pwadPath);
-        session.setGameKey(gameKey);
-        java.nio.file.Path playerGameDir = player != null ? Players.gameDir(player, gameKey) : null;
-        if (playerGameDir != null) {
-            // The player's own folder for this game, kept between games
-            session.setSaveDir(playerGameDir.toFile(), false);
-            session.setPlayer(player.name, player.dir);
-            players.touch(player);
-        } else {
-            // The game's own save folder, gone when it ends
-            session.setSaveDir(new File(gamesDir(), sessionId), true);
-        }
-        session.setStartSave(startSave);
-        session.setFrameFormat(frameFormat);
-        session.setPwadPath(pwadPath);
-        // A save holds what the player had: no loadout when starting from one
-        session.setGameplayOptions(startSave >= 0 && options != null ? options.withoutLoadout() : options);
-        sessions.put(sessionId, session);
+        if (player != null) players.touch(player);
         try {
             session.start(startEp, startMap, skill);
         } catch (Exception e) {
@@ -332,31 +347,36 @@ public class SessionManager {
                                     int startEp, int startMap, int skill,
                                     String frameFormat, String pwadName,
                                     GameplayOptions options) throws Exception {
-        // Session cap: reserve numPlayers slots so single-player sessions aren't displaced
-        // once engines start. P2P engines start deferred (after all players join).
-        long activeCount = countActiveEngines();
-        if (activeCount + numPlayers > getMaxSessions()) {
-            logger.warn("Session cap reached ({}/{}, need {}), rejecting match {}",
-                activeCount, getMaxSessions(), numPlayers, matchId);
-            return null;
+        String wadPath;
+        MatchSession match;
+        synchronized (capLock) {
+            // Session cap: a match holds a slot for each player from its lobby on (see
+            // MatchSession.countHeldEngines), so single-player games can't take them meanwhile.
+            // P2P engines start deferred (after all players join).
+            long activeCount = countActiveEngines();
+            if (activeCount + numPlayers > getMaxSessions()) {
+                logger.warn("Session cap reached ({}/{}, need {}), rejecting match {}",
+                    activeCount, getMaxSessions(), numPlayers, matchId);
+                return null;
+            }
+
+            wadPath = resolveWad(wadName != null ? wadName : DEFAULT_WAD);
+            if (wadPath == null) {
+                throw new IllegalArgumentException("WAD not found: " + wadName + " (expected in " + wadDir + ")");
+            }
+
+            // Resolve optional PWAD path
+            String pwadPath = (pwadName != null && !pwadName.isBlank()) ? resolvePwad(pwadName) : null;
+
+            logger.info("Creating match: id={}, wad={}, players={}, E{}M{} skill={} format={} pwad={} ({})",
+                matchId, wadPath, numPlayers, startEp, startMap, skill, frameFormat,
+                pwadPath != null ? pwadPath : "(none)", options);
+            match = new MatchSession(matchId, wadPath, numPlayers, headlessRendererJar);
+            match.setFrameFormat(frameFormat);
+            match.setPwadPath(pwadPath);
+            match.setGameplayOptions(options);
+            matches.put(matchId, match);
         }
-
-        String wadPath = resolveWad(wadName != null ? wadName : DEFAULT_WAD);
-        if (wadPath == null) {
-            throw new IllegalArgumentException("WAD not found: " + wadName + " (expected in " + wadDir + ")");
-        }
-
-        // Resolve optional PWAD path
-        String pwadPath = (pwadName != null && !pwadName.isBlank()) ? resolvePwad(pwadName) : null;
-
-        logger.info("Creating match: id={}, wad={}, players={}, E{}M{} skill={} format={} pwad={} ({})",
-            matchId, wadPath, numPlayers, startEp, startMap, skill, frameFormat,
-            pwadPath != null ? pwadPath : "(none)", options);
-        MatchSession match = new MatchSession(matchId, wadPath, numPlayers, headlessRendererJar);
-        match.setFrameFormat(frameFormat);
-        match.setPwadPath(pwadPath);
-        match.setGameplayOptions(options);
-        matches.put(matchId, match);
         // Store game params; engines are started once all players join via assignSlot()
         match.start(startEp, startMap, skill);
         logger.info("Match created: {} (lobby — engines start when full)", matchId);
@@ -412,12 +432,22 @@ public class SessionManager {
         catch (Exception e) { logger.warn("Error stopping admin-killed match {}", matchId, e); }
     }
 
-    /** Returns the total number of active engine instances (single-player + matches). */
+    /**
+     * Engines against the cap: single-player games running or still starting, and each match's
+     * players (a lobby holds a slot for each; a started match, each player still in it).
+     */
     public long countActiveEngines() {
-        long sp = sessions.values().stream().filter(DoomSession::isRunning).count();
-        // One engine per player still in a match (previously a whole match counted as one).
-        long mp = matches.values().stream().mapToLong(MatchSession::countRunningEngines).sum();
+        long sp = sessions.values().stream().filter(s -> s.isRunning() || s.isStarting()).count();
+        long mp = matches.values().stream().mapToLong(MatchSession::countHeldEngines).sum();
         return sp + mp;
+    }
+
+    /** Taken while checking the cap and taking a slot: see getOrCreate and createMatch. */
+    private final Object capLock = new Object();
+
+    /** A new game's session (tests make one that starts without an engine). */
+    DoomSession newSession(String sessionId, String wadPath) {
+        return new DoomSession(sessionId, wadPath, headlessRendererJar);
     }
 
     /**

@@ -180,6 +180,24 @@ public class MatchSession {
         return n;
     }
 
+    /**
+     * Engines this match holds against the gateway's cap: one for each player from the lobby on (so
+     * filling it can't overshoot the cap), then one for each player still in the game whose engine
+     * is running or starting.
+     */
+    public int countHeldEngines() {
+        if (stopped) return 0;
+        DoomSession[] eng = engines;
+        if (!enginesStarted || eng == null) return numPlayers;
+        int n = 0;
+        for (int s = 0; s < eng.length; s++) {
+            if (hasLeft(s)) continue;
+            DoomSession e = eng[s];
+            if (e == null || e.isRunning() || e.isStarting()) n++;
+        }
+        return n;
+    }
+
     /** Any running engine of this match, or null. */
     public DoomSession anyRunningEngine() {
         DoomSession[] eng = engines;

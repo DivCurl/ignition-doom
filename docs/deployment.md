@@ -276,7 +276,7 @@ overhead is negligible.
 | Gateway process memory | ~18 MB | On top of the gateway's own footprint |
 | Threads | ~3 | Game loop, frame encoder, and their helpers |
 | Network, per viewer | ~2.5 MB/s (PNG, ~20 Mbit/s) or ~1.75 MB/s (JPEG, ~14 Mbit/s) | 35 frames/s; PNG frames ~75 KB, JPEG ~50 KB. Games stream PNG unless started with `format=jpeg` |
-| Web server threads | 1 per viewer | Each viewer's frame stream holds one of Ignition's web server threads (300 by default) |
+| Web server threads | 1 per viewer | Each viewer's frame stream holds one of Ignition's web server threads (300 by default). A game keeps at most 3 frame streams, 3 sound streams and 3 WebSockets: a newer one closes the oldest, so a reload takes over |
 | Start-up | ~0.3 s to start, first frame in ~1 s | |
 | Disk, per signed-in player | Up to six saves per game and mod | A save in E1M3 is about 70 KB and its picture about 6 KB; bigger levels make bigger saves |
 

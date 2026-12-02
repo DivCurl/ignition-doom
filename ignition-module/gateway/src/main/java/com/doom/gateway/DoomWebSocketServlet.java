@@ -154,10 +154,15 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
             this.browser   = browser;
         }
 
+        /** This socket among its game's (a few per game; a newer one closes the oldest). */
+        private volatile GameConnections.Handle slot;
+
         @OnWebSocketOpen
         public void onOpen(Session session) {
             this.wsSession = session;
             log.debug("WS open: session={} match={}", sessionId, matchId);
+            slot = GameConnections.ALL.open("ws:" + (matchId != null ? matchId + "/" : "") + sessionId,
+                () -> closeSocket("A newer connection to this game replaced this one"));
             MatchSession match = currentMatch();
             if (match != null) {
                 match.socketOpened(sessionId);   // presence: an open socket means the player is here
@@ -208,6 +213,7 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
             }
             if (pushThread != null) pushThread.interrupt();
             leaveMatchPresence();
+            releaseSlot();
             log.debug("WS close: session={} status={}", sessionId, statusCode);
         }
 
@@ -216,11 +222,17 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
             closed = true;
             if (pushThread != null) pushThread.interrupt();
             leaveMatchPresence();
+            releaseSlot();
             log.debug("WS error: session={} cause={}", sessionId, cause.getMessage());
         }
 
         /** True while this socket is counted as the player's presence in their match. */
         private boolean countedInMatch = false;
+
+        private void releaseSlot() {
+            GameConnections.Handle h = slot;
+            if (h != null) h.close();
+        }
 
         /** Close and error can both fire: count the socket out once. */
         private synchronized void leaveMatchPresence() {
@@ -261,6 +273,11 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
             boolean wasRunning = false;
 
             while (!closed && !Thread.currentThread().isInterrupted()) {
+                GameConnections.Handle h = slot;
+                if (h != null && h.evicted()) {
+                    closeSocket("A newer connection to this game replaced this one");
+                    break;
+                }
                 try {
                     DoomSession session = resolveSession();
                     if (session == null || !session.isRunning()) {

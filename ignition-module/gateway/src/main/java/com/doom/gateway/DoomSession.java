@@ -47,6 +47,8 @@ public class DoomSession {
     private ISessionRunner     runner;
     private volatile boolean   started = false;
     private volatile boolean   stopped = false;
+    /** Its start failed: neither running nor starting (the cap no longer counts it). */
+    private volatile boolean   failed  = false;
 
     /** Milliseconds since epoch of last client activity — used by the reaper. */
     private volatile long lastActivityMs = System.currentTimeMillis();
@@ -184,6 +186,7 @@ public class DoomSession {
             }
             runner      = null;
             classLoader = null;
+            failed      = true;
             throw e;
         }
     }
@@ -423,6 +426,19 @@ public class DoomSession {
         return started && !stopped && runner != null && runner.isRunning();
     }
 
+    /**
+     * True from the moment the game is made until its engine is up or its start fails: an engine
+     * takes seconds to start, and the cap counts it from the beginning.
+     */
+    public boolean isStarting() {
+        return !started && !stopped && !failed;
+    }
+
+    /** Waits for a start under way (start() holds this game's lock), then answers isRunning(). */
+    synchronized boolean awaitStart() {
+        return isRunning();
+    }
+
     public String getCurrentFrame() {
         if (runner == null) return "";
         try { return runner.getCurrentFrame(); }
@@ -541,6 +557,7 @@ public class DoomSession {
             if (classLoader != null) { try { classLoader.close(); } catch (Exception ex) {
                 logger.warn("Error closing classloader during P2P cleanup", ex); } }
             runner = null; classLoader = null;
+            failed = true;
             throw e;
         }
     }

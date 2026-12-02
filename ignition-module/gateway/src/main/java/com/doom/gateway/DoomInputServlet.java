@@ -798,6 +798,14 @@ public class DoomInputServlet extends HttpServlet {
      * Blocks the Jetty thread for the session lifetime (acceptable for MAX_SESSIONS=4).
      */
     private void streamSoundEvents(DoomSession session, HttpServletResponse resp) throws IOException {
+        // A few per game (GameConnections): a newer stream ends the oldest
+        try (GameConnections.Handle h = GameConnections.ALL.open("events:" + session.getSessionId(), null)) {
+            streamSoundEvents(session, resp, h);
+        }
+    }
+
+    private void streamSoundEvents(DoomSession session, HttpServletResponse resp,
+                                   GameConnections.Handle h) throws IOException {
         resp.setContentType("text/event-stream; charset=UTF-8");
         resp.setHeader("Cache-Control", "no-cache");
         resp.setHeader("Connection", "close");
@@ -808,7 +816,7 @@ public class DoomInputServlet extends HttpServlet {
         MusicStateDTO lastSentMusic = null;
         long lastPingMs = 0;
 
-        while (session.isRunning()) {
+        while (session.isRunning() && !h.evicted()) {
             boolean wrote = false;
 
             SoundEventDTO[] events = session.pollSoundEvents();
@@ -843,6 +851,7 @@ public class DoomInputServlet extends HttpServlet {
         }
         // Notify the client that the session has ended so it can show the overlay,
         // regardless of whether the MJPEG stream fires an error event.
+        if (h.evicted()) return;   // replaced by a newer stream: the game goes on
         try { out.print("event: ended\ndata:\n\n"); out.flush(); } catch (Exception ignored) {}
     }
 
@@ -853,12 +862,20 @@ public class DoomInputServlet extends HttpServlet {
      */
     private void streamMatchSoundEvents(MatchSession match, String browserSid,
                                         HttpServletResponse resp) throws IOException {
+        try (GameConnections.Handle h = GameConnections.ALL.open(
+                "events:" + match.getMatchId() + "/" + browserSid, null)) {
+            streamMatchSoundEvents(match, browserSid, resp, h);
+        }
+    }
+
+    private void streamMatchSoundEvents(MatchSession match, String browserSid,
+                                        HttpServletResponse resp, GameConnections.Handle h) throws IOException {
         int mySlot = browserSid != null ? match.getSlot(browserSid) : -1;
         if (mySlot < 0) return;
         // Wait up to 60 s for this player's engine. (Not for every engine: after another
         // player leaves, the match is no longer fully running, but this player still is.)
         long deadline = System.currentTimeMillis() + 60_000;
-        while (!match.isPlayerRunning(mySlot) && match.isAlive() && System.currentTimeMillis() < deadline) {
+        while (!match.isPlayerRunning(mySlot) && match.isAlive() && !h.evicted() && System.currentTimeMillis() < deadline) {
             try { Thread.sleep(200); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
         }
         if (!match.isPlayerRunning(mySlot)) return;
@@ -876,7 +893,7 @@ public class DoomInputServlet extends HttpServlet {
         MusicStateDTO lastSentMusic = null;
         long lastPingMs = 0;
 
-        while (match.isPlayerRunning(mySlot)) {
+        while (match.isPlayerRunning(mySlot) && !h.evicted()) {
             boolean wrote = false;
 
             SoundEventDTO[] events = slotSession.pollSoundEvents();
@@ -909,6 +926,7 @@ public class DoomInputServlet extends HttpServlet {
             try { Thread.sleep(10); }
             catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
         }
+        if (h.evicted()) return;   // replaced by a newer stream: the game goes on
         try { out.print("event: ended\ndata:\n\n"); out.flush(); } catch (Exception ignored) {}
     }
 
@@ -1436,6 +1454,14 @@ public class DoomInputServlet extends HttpServlet {
      * browser renders each pushed JPEG natively, firing img.onload per frame.
      */
     private void streamFrames(DoomSession session, HttpServletResponse resp) throws IOException {
+        // A few per game (GameConnections): a newer stream ends the oldest
+        try (GameConnections.Handle h = GameConnections.ALL.open("frames:" + session.getSessionId(), null)) {
+            streamFrames(session, resp, h);
+        }
+    }
+
+    private void streamFrames(DoomSession session, HttpServletResponse resp,
+                              GameConnections.Handle h) throws IOException {
         resp.setContentType("multipart/x-mixed-replace; boundary=" + MJPEG_BOUNDARY);
         resp.setHeader("Cache-Control", "no-cache");
         resp.setHeader("Connection", "close");
@@ -1448,7 +1474,7 @@ public class DoomInputServlet extends HttpServlet {
         // produced during JVM/sound-cache warmup inflate newSeq - seq - 1 to ~35–70).
         long lastQualityChangeMs = System.currentTimeMillis();
         boolean firstFrame = true;
-        while (session.isRunning()) {
+        while (session.isRunning() && !h.evicted()) {
             try {
                 byte[] frame = session.waitForNextFrame(seq, 2000);
                 if (frame == null) continue;
@@ -1496,12 +1522,20 @@ public class DoomInputServlet extends HttpServlet {
      */
     private void streamMatchFrames(MatchSession match, String browserSid,
                                    HttpServletResponse resp) throws IOException {
+        try (GameConnections.Handle h = GameConnections.ALL.open(
+                "frames:" + match.getMatchId() + "/" + browserSid, null)) {
+            streamMatchFrames(match, browserSid, resp, h);
+        }
+    }
+
+    private void streamMatchFrames(MatchSession match, String browserSid,
+                                   HttpServletResponse resp, GameConnections.Handle h) throws IOException {
         int slot = browserSid != null ? match.getSlot(browserSid) : 0;
         if (slot < 0) slot = 0;
         // Wait up to 60 s for this player's engine. (Not for every engine: after another
         // player leaves, the match is no longer fully running, but this player still is.)
         long deadline = System.currentTimeMillis() + 60_000;
-        while (!match.isPlayerRunning(slot) && match.isAlive() && System.currentTimeMillis() < deadline) {
+        while (!match.isPlayerRunning(slot) && match.isAlive() && !h.evicted() && System.currentTimeMillis() < deadline) {
             try { Thread.sleep(200); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
         }
         if (!match.isPlayerRunning(slot)) return;
@@ -1518,7 +1552,7 @@ public class DoomInputServlet extends HttpServlet {
         long lastQualityChangeMs = System.currentTimeMillis();
         boolean firstFrame = true;
         DoomSession slotSession = match.getSlotSessionByIndex(slot);
-        while (match.isPlayerRunning(slot)) {
+        while (match.isPlayerRunning(slot) && !h.evicted()) {
             try {
                 byte[] frame = match.waitForNextFrame(slot, seq, 2000);
                 if (frame == null) continue;

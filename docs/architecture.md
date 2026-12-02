@@ -230,8 +230,12 @@ other's classes. `gateway.jar` has no imports of engine types at all.
 
 **Session cap**: `SessionManager` caps the number of running engines across single-player games
 and deathmatch players combined (default 8, set from 1 to 64 under **Max concurrent games** in
-Admin Settings and saved across restarts). Creating a match needs a free slot for each of its
-players. A request over the cap gets HTTP 503 (the Gateway Full page).
+Admin Settings and saved across restarts). A game counts from the moment it's made, not once
+its engine is up (that takes seconds), and the check and the slot are taken under one lock, so
+requests arriving together can't all start. A match holds a slot for each of its players from its
+lobby on. A request over the cap gets HTTP 503 (the Gateway Full page). Each game (or match
+player) keeps at most 3 WebSockets, 3 frame streams and 3 sound streams (`GameConnections`), as
+each holds a thread for the game's life: a newer one closes the oldest.
 
 **Idle timeout**: every minute `SessionManager` ends single-player games and matches nothing has
 asked about for 10 minutes, and drops engines that have stopped. The single-player play page asks
