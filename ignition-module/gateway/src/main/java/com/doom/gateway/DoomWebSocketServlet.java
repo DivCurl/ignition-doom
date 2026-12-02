@@ -100,6 +100,28 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
         factory.setCreator((req, resp) -> {
             String sessionId = req.getHttpServletRequest().getParameter("session");
             String matchId   = req.getHttpServletRequest().getParameter("match");
+            // A game or player belongs to the browser that started or joined it (BrowserId)
+            String browser = BrowserId.peek(req.getHttpServletRequest());
+            SessionManager sm = GatewayHook.getSessionManager();
+            if (sm != null && sessionId != null) {
+                try {
+                    if (matchId != null) {
+                        MatchSession m = sm.getMatch(matchId);
+                        if (m != null && m.isOtherBrowser(sessionId, browser)) {
+                            resp.sendForbidden("This player belongs to another browser");
+                            return null;
+                        }
+                    } else {
+                        DoomSession s = sm.get(sessionId);
+                        if (s != null && !s.ownedBy(browser)) {
+                            resp.sendForbidden("This game belongs to another browser");
+                            return null;
+                        }
+                    }
+                } catch (java.io.IOException e) {
+                    return null;
+                }
+            }
             return new DoomWebSocketHandler(sessionId, matchId);
         });
     }

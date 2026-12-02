@@ -123,6 +123,9 @@ echo "==========================================================================
 
 RESULTS=()
 FAILED=0
+# Each version's browser cookies (a game belongs to the browser that started it)
+COOKIE_DIR="$WORK/cookies"
+mkdir -p "$COOKIE_DIR"
 
 # test_version <tag> <port>  - sets RESULT to "PASS ..." or "FAIL ..."
 test_version() {
@@ -210,15 +213,17 @@ test_version() {
     echo "ok"
 
     local sid; sid=$(uuid)
+    # The game belongs to the browser that started it: keep its cookie, as a browser would
+    local jar; jar=$(hostpath "$COOKIE_DIR/$tag.txt")   # curl is a Windows program in Git Bash
     step "start single-player game"
-    code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 "$base/system/doom/play?wad=DOOM1&session=$sid")
+    code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 -c "$jar" -b "$jar" "$base/system/doom/play?wad=DOOM1&session=$sid")
     [ "$code" = "200" ] || { fail "/play returned $code"; return; }
     echo "ok"
 
     step "engine renders a frame (up to 60s)"
     local bytes=0 t0=$SECONDS
     while [ $((SECONDS - t0)) -lt 60 ]; do
-        bytes=$(curl -s -o /dev/null -w '%{size_download}' -m 5 "$base/system/doom/frame?session=$sid")
+        bytes=$(curl -s -o /dev/null -w '%{size_download}' -m 5 -b "$jar" "$base/system/doom/frame?session=$sid")
         [ "${bytes:-0}" -gt 1000 ] && break
         sleep 2
     done
@@ -228,12 +233,17 @@ test_version() {
     step "sound list loads (up to 30s)"
     local snd="" t1=$SECONDS
     while [ $((SECONDS - t1)) -lt 30 ]; do
-        snd=$(curl -s -m 5 "$base/system/doom/sounds?session=$sid")
+        snd=$(curl -s -m 5 -b "$jar" "$base/system/doom/sounds?session=$sid")
         echo "$snd" | grep -q '"' && break
         sleep 2
     done
     echo "$snd" | grep -q '"' || { fail "sound list empty"; return; }
     echo "ok ($(echo "$snd" | grep -o '"[^"]*"' | wc -l | tr -d ' ') sounds)"
+
+    step "another browser is refused the game"
+    code=$(curl -s -o /dev/null -w '%{http_code}' -m 5 "$base/system/doom/frame?session=$sid")
+    [ "$code" = "403" ] || { fail "a frame without the game's cookie returned $code"; return; }
+    echo "ok"
 
     local errs; errs=$(docker logs "$name" 2>&1 | grep -cE ' E \[D\.')
     RESULT="PASS  gateway ${gw:-$tag}, $((SECONDS - start))s$([ "$errs" -gt 0 ] && echo ", $errs DOOM error log line(s) - check docker logs $name")"

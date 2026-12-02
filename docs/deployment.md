@@ -158,6 +158,10 @@ reset it with the current setup code.
 - **Max concurrent games**, which is saved across restarts.
 - **Change master password.** Other logged-in browsers are logged out.
 - When you're logged in, **End** buttons appear next to running games and matches.
+- **A game belongs to the browser that started it.** Its id is in the play page's address, but
+  only that browser (it keeps a cookie for the gateway) can watch or play it, and the dashboard's
+  games list shows a short reference instead of the id. A match player is tied to their browser
+  the same way. The game pages accept requests from this gateway's own pages only.
 
 **How it's stored.** Settings are saved in `user-lib/doom/doom-settings.properties`. The master
 password is stored as a salted PBKDF2 hash, and the file is readable only by the gateway's user.

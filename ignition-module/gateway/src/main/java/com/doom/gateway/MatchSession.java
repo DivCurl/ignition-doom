@@ -265,6 +265,26 @@ public class MatchSession {
      * Idempotent: if the browser session already has a slot, returns it.
      * When the last slot is filled, fires startEngines() in background threads.
      */
+    /** player id (the page's session) → the browser ({@link BrowserId}) that joined with it */
+    private final ConcurrentHashMap<String, String> browserOfPlayer = new ConcurrentHashMap<>();
+
+    /**
+     * Ties a player id to the browser joining with it. False when another browser already holds
+     * that id: a player's id from a shared URL is no use without that player's browser.
+     */
+    boolean claimPlayer(String browserSessionId, String browser) {
+        if (browserSessionId == null || browser == null) return false;
+        String held = browserOfPlayer.putIfAbsent(browserSessionId, browser);
+        return held == null || held.equals(browser);
+    }
+
+    /** Whether a request naming this player id comes from some other browser than the player's. */
+    boolean isOtherBrowser(String browserSessionId, String browser) {
+        if (browserSessionId == null) return false;
+        String held = browserOfPlayer.get(browserSessionId);
+        return held != null && !held.equals(browser);
+    }
+
     public synchronized int assignSlot(String browserSessionId) {
         // Already assigned?
         Integer existing = slotByBrowser.get(browserSessionId);

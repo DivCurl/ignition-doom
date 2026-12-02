@@ -426,8 +426,6 @@ public class SessionManager {
         json.append("\"activeSessions\":").append(active.size()).append(",");
         json.append("\"maxSessions\":").append(getMaxSessions()).append(",");
         json.append("\"playAuthRequired\":").append(access.isPlayRequired()).append(",");
-        json.append("\"headlessRendererJar\":\"").append(esc(headlessRendererJar.toString())).append("\",");
-        json.append("\"wadDirectory\":\"").append(esc(wadDir)).append("\",");
         json.append("\"availableWads\":[");
         for (int i = 0; i < wads.size(); i++) {
             if (i > 0) json.append(",");
@@ -450,7 +448,7 @@ public class SessionManager {
             if (i > 0) json.append(",");
             DoomSession s = active.get(i);
             json.append("{");
-            json.append("\"id\":\"").append(esc(s.getSessionId())).append("\",");
+            json.append("\"ref\":\"").append(esc(s.getRef())).append("\",");
             json.append("\"wad\":\"").append(esc(s.getWadName())).append("\",");
             json.append("\"idleMs\":").append(s.getIdleMs()).append(",");
             json.append("\"uptimeMs\":").append(s.getUptimeMs());
@@ -731,6 +729,18 @@ public class SessionManager {
      * Forcibly terminates a session by ID and removes it from the session map.
      * Safe to call even if the session is already stopped or not found.
      */
+    /** Ends the game with this public reference ({@link DoomSession#getRef()}); false if none has it. */
+    public boolean killSessionByRef(String ref) {
+        if (ref == null || ref.isBlank()) return false;
+        for (DoomSession s : sessions.values()) {
+            if (s.getRef().equals(ref.trim())) {
+                killSession(s.getSessionId());
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void killSession(String sessionId) {
         DoomSession session = sessions.remove(sessionId);
         if (session == null) {

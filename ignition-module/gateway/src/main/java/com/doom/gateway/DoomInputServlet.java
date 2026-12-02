@@ -158,7 +158,8 @@ public class DoomInputServlet extends HttpServlet {
                 SessionManager fSm = GatewayHook.getSessionManager();
                 if (fSm != null) {
                     DoomSession fSession = fSm.getSession(fSid);
-                    if (fSession != null && "GAME_ENDED".equals(fSession.getCurrentFrame())) {
+                    if (fSession != null && fSession.ownedBy(BrowserId.peek(req))
+                            && "GAME_ENDED".equals(fSession.getCurrentFrame())) {
                         resp.setStatus(HttpServletResponse.SC_GONE); // 410
                         return;
                     }
@@ -203,7 +204,11 @@ public class DoomInputServlet extends HttpServlet {
             return;
         }
 
-        resp.setHeader("Access-Control-Allow-Origin", "*");
+        // Game POSTs come from this gateway's own pages only (no cross-site CORS)
+        if (!isSameOrigin(req)) {
+            resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
 
         if (path.contains("/match")) {
             handleMatchPost(path, req, resp);
@@ -224,9 +229,8 @@ public class DoomInputServlet extends HttpServlet {
 
     @Override
     protected void doOptions(HttpServletRequest req, HttpServletResponse resp) {
-        resp.setHeader("Access-Control-Allow-Origin", "*");
-        resp.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-        resp.setHeader("Access-Control-Allow-Headers", "Content-Type");
+        // No CORS: the pages are served from this gateway, so they never need a preflight
+        resp.setHeader("Allow", "GET, POST, OPTIONS");
         resp.setStatus(200);
     }
 
@@ -411,12 +415,14 @@ public class DoomInputServlet extends HttpServlet {
                 resp.getWriter().write("{\"ok\":true,\"password\":" + jsonStr(ac.generatePlayPassword()) + "}");
                 return;
             case "end": {
-                String sid = req.getParameter("session");
+                // A game by its public reference (the Games table's), a match by its id
+                String ref = req.getParameter("session");
                 String mid = req.getParameter("match");
-                if (sid != null && !sid.isBlank()) sm.killSession(sid);
-                else if (mid != null && !mid.isBlank()) sm.killMatch(mid);
+                if (ref != null && !ref.isBlank()) {
+                    if (!sm.killSessionByRef(ref)) { ownerJson(resp, 404, "That game has already ended."); return; }
+                } else if (mid != null && !mid.isBlank()) sm.killMatch(mid);
                 else { ownerJson(resp, 400, "Nothing to end."); return; }
-                logger.info("Owner ended {} {}", sid != null ? "session" : "match", sid != null ? sid : mid);
+                logger.info("Owner ended {} {}", ref != null ? "game" : "match", ref != null ? ref : mid);
                 ownerOk(resp, null);
                 return;
             }
@@ -526,6 +532,14 @@ public class DoomInputServlet extends HttpServlet {
             return;
         }
 
+        // A game belongs to the browser that started it: its id alone opens nothing elsewhere
+        String browser = BrowserId.get(req, resp);
+        DoomSession existing = sm.get(sessionId);
+        if (existing != null && !existing.ownedBy(browser)) {
+            writeNotYours(resp);
+            return;
+        }
+
         DoomSession session;
         try {
             session = sm.getOrCreate(sessionId, wadName, start[0], start[1], skill, frameFormat, pwadName, options);
@@ -534,7 +548,7 @@ public class DoomInputServlet extends HttpServlet {
             resp.setContentType("text/html; charset=UTF-8");
             resp.getWriter().write(buildErrorPage("WAD not found",
                 "The WAD file '" + escapeHtml(wadName) + "' was not found on the server. "
-                + "Available WADs must be in " + sm.getWadDir()));
+                + "WADs go in the gateway's user-lib/doom/iwads folder."));
             return;
         } catch (Exception e) {
             resp.setStatus(500);
@@ -552,10 +566,23 @@ public class DoomInputServlet extends HttpServlet {
             resp.getWriter().write(buildCapacityPage());
             return;
         }
+        session.setOwnerBrowser(browser);
+        if (!session.ownedBy(browser)) {   // another browser claimed it first
+            writeNotYours(resp);
+            return;
+        }
 
         resp.setContentType("text/html; charset=UTF-8");
         resp.setHeader("Cache-Control", "no-cache");
         resp.getWriter().write(DoomPlayPage.getHTML(sessionId, wadName));
+    }
+
+    /** A game or player id that belongs to another browser. */
+    private static void writeNotYours(HttpServletResponse resp) throws IOException {
+        resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        resp.setContentType("text/html; charset=UTF-8");
+        resp.getWriter().write(buildErrorPage("Not your game",
+            "This game belongs to another browser. Start your own from the start page."));
     }
 
     private static String escHtml(String s) {
@@ -1050,7 +1077,6 @@ public class DoomInputServlet extends HttpServlet {
 
     private void handleMatchPost(String path, HttpServletRequest req,
                                  HttpServletResponse resp) throws IOException {
-        resp.setHeader("Access-Control-Allow-Origin", "*");
         // Keyboard input. Sound events are delivered via WebSocket (/doom-ws), with SSE fallback.
         // POST /match/input?match=ID&session=UUID  →  200 OK (no body)
         // Body: InputMessages lines (key list, m:mouse, opt:...).
@@ -1060,7 +1086,7 @@ public class DoomInputServlet extends HttpServlet {
         SessionManager sm = GatewayHook.getSessionManager();
         if (sm != null && matchId != null && sid != null) {
             MatchSession match = sm.getMatch(matchId);
-            if (match != null) {
+            if (match != null && !match.isOtherBrowser(sid, BrowserId.peek(req))) {
                 InputMessages.dispatchAll(body, InputMessages.forMatchPlayer(match, sid));
             }
         }
@@ -1233,6 +1259,10 @@ public class DoomInputServlet extends HttpServlet {
             return;
         }
 
+        if (!match.claimPlayer(sessionId, BrowserId.get(req, resp))) {
+            writeNotYours(resp);
+            return;
+        }
         int slot = match.assignSlot(sessionId);
         if (slot < 0) {
             resp.setStatus(409);
@@ -1470,6 +1500,13 @@ public class DoomInputServlet extends HttpServlet {
             resp.getWriter().write("Match not found or expired: " + matchId);
             return null;
         }
+        // A player's id works only from the browser that joined with it
+        if (match.isOtherBrowser(req.getParameter("session"), BrowserId.peek(req))) {
+            resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            resp.setContentType("text/plain");
+            resp.getWriter().write("This player belongs to another browser");
+            return null;
+        }
         return match;
     }
 
@@ -1557,8 +1594,13 @@ public class DoomInputServlet extends HttpServlet {
         if (session == null) {
             resp.setStatus(404);
             resp.setContentType("text/plain");
-            resp.getWriter().write("Session not found or expired: " + sid
-                + " — reload the page to start a new session");
+            resp.getWriter().write("Session not found or expired — reload the page to start a new session");
+            return null;
+        }
+        if (!session.ownedBy(BrowserId.peek(req))) {
+            resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            resp.setContentType("text/plain");
+            resp.getWriter().write("This game belongs to another browser");
             return null;
         }
         return session;
@@ -1573,7 +1615,8 @@ public class DoomInputServlet extends HttpServlet {
         if (sid == null) return null;
         SessionManager sm = GatewayHook.getSessionManager();
         if (sm == null) return null;
-        return sm.get(sid);
+        DoomSession session = sm.get(sid);
+        return session != null && session.ownedBy(BrowserId.peek(req)) ? session : null;
     }
 
     // ── HTML page builders ────────────────────────────────────────────────────

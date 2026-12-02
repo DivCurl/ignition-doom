@@ -412,6 +412,33 @@ public class DoomSession {
     // ── Getters ───────────────────────────────────────────────────────────────
 
     public String getSessionId()    { return sessionId; }
+
+    /**
+     * A short, public reference to this game for the start page's Games table (and the admin's
+     * End button): not its id, which only the browser playing it should know.
+     */
+    public String getRef() { return refOf(sessionId); }
+
+    static String refOf(String id) {
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(id.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 5; i++) sb.append(String.format("%02x", h[i]));
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The browser that started this game ({@link BrowserId}); only it may watch or steer it. */
+    private volatile String ownerBrowser;
+
+    void setOwnerBrowser(String browser) { if (ownerBrowser == null) ownerBrowser = browser; }
+
+    /** Whether this browser owns the game (a game nobody claimed yet belongs to no one). */
+    boolean ownedBy(String browser) { return browser != null && browser.equals(ownerBrowser); }
+
     public String getWadPath()      { return wadPath; }
     public long   getLastActivity() { return lastActivityMs; }
     public long   getStartTimeMs()  { return startTimeMs; }
