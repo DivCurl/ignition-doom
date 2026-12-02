@@ -2297,6 +2297,22 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
     /** Told the slot after each save is written (the gateway keeps the picture of that moment). */
     public volatile java.util.function.IntConsumer saveListener;
 
+    /**
+     * True when this game can't save: a match (netgame) has no save folder, and its saves would land
+     * in the gateway's working directory, written by every player's engine at once. Chocolate Doom
+     * saves netgames, but here they'd have nowhere to go.
+     */
+    public boolean savesOff() {
+        return savesOff(netgame, saveDir);
+    }
+
+    static boolean savesOff(boolean netgame, String saveDir) {
+        return netgame && (saveDir == null || saveDir.isEmpty());
+    }
+
+    /** What the menu and the save say when {@link #savesOff()}. */
+    public static final String SAVES_OFF = "you can't save in a match!";
+
     /** The file for a save slot, in {@link #saveDir} when set, else where vanilla puts it. */
     public String saveFile(int slot) {
         String dir = saveDir;
@@ -2309,6 +2325,13 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
     @SourceCode.Suspicious(CauseOfDesyncProbability.LOW)
     @G_Game.C(G_DoSaveGame)
     protected void DoSaveGame() {
+        // Modified for Ignition Gateway: no saves where there's no save folder (matches)
+        if (savesOff()) {
+            gameaction = ga_nothing;
+            savedescription = "";
+            players[consoleplayer].message = SAVES_OFF;
+            return;
+        }
 
         try {
             String name;

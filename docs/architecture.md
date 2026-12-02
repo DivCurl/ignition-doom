@@ -162,7 +162,11 @@ taken from the player's frame a moment after the save. A player signing in mid-g
 saves: they're copied over, and the game saves in the player's folder from then on. Saves of
 players who haven't played for the admin's **Saves kept** days are deleted by an hourly sweep; the
 folder and the sign-in stay. Loading a save from the Saves card starts a new game from it
-(`-loadgame`), so the engine skips its title screen.
+(`-loadgame`), so the engine skips its title screen. A match has no save folder, so its engines
+refuse to save ("you can't save in a match!"); vanilla would write `doomsavN.dsg` into the
+gateway's working directory from every player's engine at once. An engine's config folder in the
+temp folder gets a random name the gateway makes, and cleanup deletes links there without
+following them.
 
 **The play page.** `DoomPlayPage` serves the page with the game's id in it and keeps the
 transport: the frame stream, the WebSocket, the keyboard, Web Audio. `play.js` owns the bar and

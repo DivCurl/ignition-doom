@@ -188,7 +188,9 @@ reset it with the current setup code.
   only that browser (it keeps a cookie for the gateway) can watch or play it, and the start page's
   Games list shows a short reference instead of the id. A match player is tied to their browser
   the same way. The game pages accept requests from this gateway's own pages only.
-- **One game per browser**: starting another ends the first.
+- **One game per browser**: starting another ends the first. So a link from another site can't
+  start a game or create a match, and a match link opened from another site (webmail, a chat in
+  the browser) asks once before joining.
 - **Signed-in players** are a name and a password, kept as nothing but a folder: its name comes from
   a slow salted hash of both (PBKDF2, with a key kept in the settings file), and the password
   itself isn't stored. Two players can share a name if their passwords differ.

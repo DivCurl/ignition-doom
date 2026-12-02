@@ -150,10 +150,9 @@ public class DoomSession {
                 if (!dir.isDirectory() && !dir.mkdirs()) {
                     // Never fail a game over its saves: a private temporary folder instead, so saves
                     // still don't land in the gateway's working directory
-                    File fallback = new File(System.getProperty("java.io.tmpdir"), "doom-saves/" + sessionId);
+                    File fallback = newTempDir("doom-saves-");
                     logger.warn("Can't make the save folder {} (is user-lib/doom writable by the gateway?);"
                         + " this game's saves go in {} and end with it", dir, fallback);
-                    fallback.mkdirs();
                     dir = fallback;
                     saveDir = fallback;
                     savesEndWithGame = true;
@@ -164,8 +163,7 @@ public class DoomSession {
             }
 
             // 3. Start the engine (blocks until init completes or 30s timeout)
-            configDir().mkdirs();
-            String configDir = configDir().getAbsolutePath() + File.separator;
+            String configDir = makeConfigDir().getAbsolutePath() + File.separator;
             runner.start(wadPath, configDir, 640, 400, startEp, startMap, skill);
 
             started = true;
@@ -210,7 +208,8 @@ public class DoomSession {
             catch (Exception e) { logger.warn("Error closing ClassLoader for {}", sessionId, e); }
             classLoader = null;
         }
-        deleteTree(configDir());
+        File config = configDir;
+        if (config != null) deleteTree(config);
         File dir;
         boolean temporary;
         synchronized (this) {   // as becomePlayers sees them: never a player's folder taken for the game's own
@@ -359,14 +358,68 @@ public class DoomSession {
     }
 
     /** The engine's own folder (its config), in the temp folder; deleted when the game stops. */
-    private File configDir() {
-        return new File(System.getProperty("java.io.tmpdir"), "doom-session-" + sessionId);
+    private volatile File configDir;
+
+    private File makeConfigDir() throws java.io.IOException {
+        File dir = newTempDir("doom-session-");
+        configDir = dir;
+        return dir;
     }
 
+    /**
+     * A new folder of this game's own in the temp folder: a random name the gateway makes (owner-only
+     * on POSIX), never one from the browser's game id, which a local user could have made first.
+     */
+    static File newTempDir(String prefix) throws java.io.IOException {
+        return java.nio.file.Files.createTempDirectory(
+            java.nio.file.Paths.get(System.getProperty("java.io.tmpdir")), prefix).toFile();
+    }
+
+    /**
+     * Deletes a folder and what's in it, or a file. A symbolic link (or a Windows junction) is
+     * deleted itself, never followed: what it points to is left alone.
+     */
     static void deleteTree(File f) {
-        File[] kids = f.listFiles();
-        if (kids != null) for (File k : kids) deleteTree(k);
-        if (!f.delete() && f.exists()) logger.warn("Couldn't delete {}", f);
+        java.nio.file.Path root = f.toPath();
+        if (!java.nio.file.Files.exists(root, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        try {
+            java.nio.file.Files.walkFileTree(root, new java.nio.file.SimpleFileVisitor<java.nio.file.Path>() {
+                @Override
+                public java.nio.file.FileVisitResult preVisitDirectory(java.nio.file.Path dir,
+                        java.nio.file.attribute.BasicFileAttributes attrs) throws java.io.IOException {
+                    if (attrs.isOther() || attrs.isSymbolicLink()) {   // a junction: the link only
+                        java.nio.file.Files.delete(dir);
+                        return java.nio.file.FileVisitResult.SKIP_SUBTREE;
+                    }
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public java.nio.file.FileVisitResult visitFile(java.nio.file.Path file,
+                        java.nio.file.attribute.BasicFileAttributes attrs) throws java.io.IOException {
+                    java.nio.file.Files.delete(file);   // a file, or a symbolic link itself
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public java.nio.file.FileVisitResult visitFileFailed(java.nio.file.Path file, java.io.IOException e) {
+                    logger.warn("Couldn't delete {}: {}", file, e.toString());
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public java.nio.file.FileVisitResult postVisitDirectory(java.nio.file.Path dir, java.io.IOException e) {
+                    try {
+                        java.nio.file.Files.deleteIfExists(dir);
+                    } catch (java.io.IOException ex) {
+                        logger.warn("Couldn't delete {}: {}", dir, ex.toString());
+                    }
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (java.io.IOException e) {
+            logger.warn("Couldn't delete {}: {}", f, e.toString());
+        }
     }
 
     /** Updates the last-activity timestamp (called on every client request). */
@@ -541,8 +594,7 @@ public class DoomSession {
             runner.setGameplayOptions(gameplayOptions);
             runner.setCrosshair(crosshair);
 
-            configDir().mkdirs();
-            String configDir = configDir().getAbsolutePath() + File.separator;
+            String configDir = makeConfigDir().getAbsolutePath() + File.separator;
             runner.startP2P(wadPath, configDir, 640, 400, startEp, startMap, skill,
                             numPlayers, bus, playerSlot);
 

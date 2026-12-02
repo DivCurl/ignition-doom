@@ -498,6 +498,11 @@ public class Menu<T, V> extends AbstractDoomMenu<T, V> {
                 StartMessage(SAVEDEAD, null, false);
                 return;
             }
+            // Modified for Ignition Gateway: a match has nowhere to keep saves
+            if (DOOM.savesOff()) {
+                StartMessage(DoomMain.SAVES_OFF + "\n\n" + englsh.PRESSKEY, null, false);
+                return;
+            }
 
             if (DOOM.gamestate != gamestate_t.GS_LEVEL)
                 return;
@@ -525,6 +530,11 @@ public class Menu<T, V> extends AbstractDoomMenu<T, V> {
     private void QuickSave() {
         if (!DOOM.usergame) {
             DOOM.doomSound.StartSound(null, sfxenum_t.sfx_oof);
+            return;
+        }
+        // Modified for Ignition Gateway: a match has nowhere to keep saves
+        if (DOOM.savesOff()) {
+            StartMessage(DoomMain.SAVES_OFF + "\n\n" + englsh.PRESSKEY, null, false);
             return;
         }
 

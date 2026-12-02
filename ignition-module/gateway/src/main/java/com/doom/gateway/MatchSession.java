@@ -290,16 +290,29 @@ public class MatchSession {
     private final ConcurrentHashMap<String, String> browserOfPlayer = new ConcurrentHashMap<>();
 
     /**
-     * Ties a player id to the browser joining with it. False when another browser already holds
-     * that id: a player's id from a shared URL is no use without that player's browser.
+     * {@link #join} answers: the player id is another browser's (a player's id from a shared URL is
+     * no use without that player's browser).
      */
-    boolean claimPlayer(String browserSessionId, String browser) {
-        if (browserSessionId == null || browser == null) return false;
-        String held = browserOfPlayer.putIfAbsent(browserSessionId, browser);
-        return held == null || held.equals(browser);
+    static final int NOT_YOURS = -2;
+
+    /**
+     * A browser joins with a player id: the id is claimed for the browser and given a slot, or,
+     * when the match is full or under way (-1) or the id is another browser's ({@link #NOT_YOURS}),
+     * nothing is kept, so refused joins can't pile up entries.
+     */
+    synchronized int join(String browserSessionId, String browser) {
+        if (browserSessionId == null || browser == null) return NOT_YOURS;
+        String held = browserOfPlayer.get(browserSessionId);
+        if (held != null && !held.equals(browser)) return NOT_YOURS;
+        if (held == null) browserOfPlayer.put(browserSessionId, browser);
+        int slot = assignSlot(browserSessionId);
+        if (slot < 0 && held == null) browserOfPlayer.remove(browserSessionId);
+        return slot;
     }
 
-    /** Whether a request naming this player id comes from some other browser than the player's. */
+    /** Player ids claimed (tests). */
+    int claimedPlayers() { return browserOfPlayer.size(); }
+
     /** True only if this player was claimed by this browser (unknown players are no one's). */
     boolean isPlayersBrowser(String browserSessionId, String browser) {
         if (browserSessionId == null || browser == null) return false;

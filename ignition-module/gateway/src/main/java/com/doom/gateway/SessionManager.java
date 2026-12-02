@@ -140,8 +140,9 @@ public class SessionManager {
         this.players = new Players(new File(baseDir, "players").toPath(), access.playersKey());
 
         // Engines' config folders and the save fallback left in the temp folder: leftovers too
+        // (deleteTree deletes a link there, never what it points to)
         File[] temps = new File(System.getProperty("java.io.tmpdir")).listFiles(
-            (d, n) -> n.startsWith("doom-session-") || n.equals("doom-saves"));
+            (d, n) -> n.startsWith("doom-session-") || n.startsWith("doom-saves"));
         if (temps != null) for (File f : temps) DoomSession.deleteTree(f);
 
         // Games' own folders left by a restart or a crash: no game runs yet, so all are leftovers

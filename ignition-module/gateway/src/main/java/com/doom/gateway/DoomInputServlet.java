@@ -471,13 +471,38 @@ public class DoomInputServlet extends HttpServlet {
      * start a game. Starting one ends the browser's running game, so only this gateway's pages, a
      * bookmark or a typed address may (the browser's Sec-Fetch-Site header; older browsers send none).
      */
-    private static boolean refuseCrossSiteStart(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    static boolean refuseCrossSiteStart(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (!isCrossSite(req)) return false;
         resp.setStatus(403);
         resp.setContentType("text/html; charset=UTF-8");
         resp.setHeader("Cache-Control", "no-store");
         resp.getWriter().write(buildErrorPage("Start Games from the Start Page",
             "A link from another site tried to start a game. Games start from the start page."));
+        return true;
+    }
+
+    /**
+     * True (and answers with a page asking the player to confirm) when a link on another site asked
+     * to join a match. Joining ends the browser's running game (an anonymous one's saves with it),
+     * so it happens only from this gateway's pages: the page's [Join Match] is a same-origin click.
+     * Shared match links still work, one click later.
+     */
+    static boolean refuseCrossSiteJoin(HttpServletRequest req, HttpServletResponse resp,
+                                       String matchId, String wadName) throws IOException {
+        if (!isCrossSite(req)) return false;
+        String id = matchId == null ? "" : matchId.trim();
+        resp.setStatus(403);
+        resp.setContentType("text/html; charset=UTF-8");
+        resp.setHeader("Cache-Control", "no-store");
+        resp.setHeader("X-Frame-Options", "DENY");
+        String href = "/system/doom/match/join?match=" + escUrl(id) + "&wad=" + escUrl(wadName);
+        resp.getWriter().write("<!DOCTYPE html><html><head><meta charset='UTF-8'>"
+            + "<title>Ignition DOOM - Join Match</title>"
+            + smallPageBody("Join Match " + escapeHtml(id) + "?",
+                "A link from another site asked to join match " + escapeHtml(id) + ". Joining ends any game"
+                + " running in this browser.</p><p><a href='" + escHtml(href) + "'>Join Match " + escapeHtml(id) + "</a>"
+                + " &nbsp; <a href='/system/doom/'>Back to the Start Page</a>")
+            + "</body></html>");
         return true;
     }
 
@@ -1230,6 +1255,8 @@ public class DoomInputServlet extends HttpServlet {
     private void serveMatchCreate(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         if (!checkPlayAuth(req, resp)) return;
+        // Matches are created from the start page, never from a link on another site
+        if (refuseCrossSiteStart(req, resp)) return;
         String sessionId = req.getParameter("session");
         if (sessionId == null || !sessionId.matches(
                 "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")) {
@@ -1342,6 +1369,10 @@ public class DoomInputServlet extends HttpServlet {
         String wadName   = req.getParameter("wad");
         if (wadName == null) wadName = SessionManager.DEFAULT_WAD;
 
+        // A link from another site doesn't join by itself (joining ends this browser's game):
+        // the player confirms on a page of this gateway's, whose click is same-origin
+        if (refuseCrossSiteJoin(req, resp, matchId, wadName)) return;
+
         if (sessionId == null || !sessionId.matches(
                 "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")) {
             resp.setContentType("text/html; charset=UTF-8");
@@ -1374,11 +1405,11 @@ public class DoomInputServlet extends HttpServlet {
             return;
         }
 
-        if (!match.claimPlayer(sessionId, BrowserId.get(req, resp))) {
+        int slot = match.join(sessionId, BrowserId.get(req, resp));
+        if (slot == MatchSession.NOT_YOURS) {
             writeNotYours(resp);
             return;
         }
-        int slot = match.assignSlot(sessionId);
         if (slot < 0) {
             resp.setStatus(409);
             resp.setContentType("text/html; charset=UTF-8");
