@@ -80,6 +80,23 @@ public class BufferedRenderer extends SoftwareIndexedVideoRenderer {
         this.currentscreen = new BufferedImage(cmaps[usegamma][usepalette], rasters[DoomScreen.FG.ordinal()], true, null);
     }
 
+    /** Each of PLAYPAL's palettes, cut out once (768 bytes each). */
+    private byte[][] palettes;
+
+    /** The 768 bytes of the palette in use (usepalette), or the whole PLAYPAL if it's too short. */
+    private byte[] paletteInUse() {
+        byte[] all = this.palette;
+        int n = all.length / 768;
+        if (n < 1) return all;
+        if (palettes == null || palettes.length != n) {
+            byte[][] p = new byte[n][];
+            for (int i = 0; i < n; i++) p[i] = java.util.Arrays.copyOfRange(all, i * 768, (i + 1) * 768);
+            palettes = p;
+        }
+        int i = usepalette;
+        return palettes[i >= 0 && i < n ? i : 0];
+    }
+
     /**
      * Override getScreenImage to support headless mode.
      * In headless mode, invokes the frame callback instead of returning a BufferedImage.
@@ -90,7 +107,10 @@ public class BufferedRenderer extends SoftwareIndexedVideoRenderer {
         if (callback != null) {
             try {
                 byte[] framebuffer = screens.get(DoomScreen.FG);
-                byte[] currentPalette = this.palette;
+                // Modified for Ignition Gateway: the palette the game has set, not PLAYPAL's first.
+                // PLAYPAL holds 14 (the normal one, the red damage and berserk ones, the gold pickup
+                // ones, the radiation suit's), and the status bar picks one each frame
+                byte[] currentPalette = paletteInUse();
 
                 FrameData frameData = new FrameData(
                     framebuffer,

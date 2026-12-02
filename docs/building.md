@@ -233,13 +233,15 @@ These run real engines (no gateway needed) with the shareware `DOOM1.WAD` from `
 - `CheatsEngineIT` types cheat codes the way the play page sends keys: the ones with an S in
   them (IDSPISPOPD, IDBEHOLDS, IDCHOPPERS) while W and S still move, and cheats typed fast, with
   keys overlapping and several presses between two tics, as a quick typist does.
+- `PaletteEngineIT` checks that the frames carry the palette the game has set: the red damage
+  flash, the gold pickup flash and the radiation suit's green tint, then the plain palette again.
 
 They are not part of the normal build (`mvn package` runs only the fast unit tests). Build
 first, then run them on their own; together they take about a minute:
 
 ```bash
 cd ignition-module && mvn install -DskipTests
-cd ../headless-renderer && mvn test -Dtest='MouselookEngineIT,DeathmatchLeaveIT,LoadoutEngineIT,CheatsEngineIT'
+cd ../headless-renderer && mvn test -Dtest='MouselookEngineIT,DeathmatchLeaveIT,LoadoutEngineIT,CheatsEngineIT,PaletteEngineIT'
 ```
 
 ---
