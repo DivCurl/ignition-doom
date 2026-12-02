@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2017 Good Sign
- * Modified 2026 by Mike Dillmann (DivCurl) for Ignition Perspective DOOM.
+ * Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -1,3 +1,20 @@
+/*
+ * Copyright (C) 2026 Mike Dillmann (DivCurl)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package com.doom.headless;
 
 import com.doom.common.GameplayOptions;
@@ -119,7 +136,7 @@ public class MouselookEngineIT {
         r.start(wad, newConfigDir("doom-it-sp"), 640, 400, 1, 1, 2);
         try {
             waitTics(r, 70);
-            assertEquals("view starts centred", 0, lookdir(r, 0));
+            assertEquals("view starts centered", 0, lookdir(r, 0));
 
             // 400 px of upward movement = 400 / MLOOKUNIT(8) = 50 look units, however it is split up.
             for (int i = 0; i < 20; i++) {
@@ -139,12 +156,12 @@ public class MouselookEngineIT {
             waitTics(r, 10);
             assertEquals("clamped at -LOOKDIRMIN", -110, lookdir(r, 0));
 
-            // End key (Heretic TOCENTER) recentres over a few tics.
+            // End key (Heretic TOCENTER) recenters over a few tics.
             r.updatePressedKeys(Collections.singleton(35));
             waitTics(r, 25);
             r.updatePressedKeys(Collections.emptySet());
             waitTics(r, 5);
-            assertEquals("End centres the view", 0, lookdir(r, 0));
+            assertEquals("End centers the view", 0, lookdir(r, 0));
 
             // Horizontal movement turns: 1000 px * 8 angle units, shifted into the 32-bit angle.
             long a0 = (Long) get(get(player(r, 0), "mo"), "angle");

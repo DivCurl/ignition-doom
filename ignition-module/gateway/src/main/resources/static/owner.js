@@ -1,10 +1,9 @@
-/*
- * Ignition DOOM dashboard — owner features: first-run setup, master-password login,
- * Admin Settings panel (play password, max engines, master password), and ending games.
- * Loaded by the landing page (DoomLandingPage). Talks to /system/doom/owner/*.
- *
- * Copyright (C) 2026 Mike Dillmann (DivCurl) — GNU GPL v3 or later.
- */
+// Copyright (C) 2026 Mike Dillmann (DivCurl)
+// GNU General Public License v3 or later; see LICENSE.
+//
+// The start page's admin features: first-run setup, master-password login, the Admin Settings
+// panel (play password, max games, how long saves are kept, master password), and ending games.
+// Loaded by the start page (DoomLandingPage). Talks to /system/doom/owner/*.
 (function () {
   'use strict';
 
@@ -151,6 +150,20 @@
     pw.value = s.playPassword || '';
     var max = input('sMax', 'number', { min: '1', max: '64' });
     max.value = s.maxSessions;
+    var kept = el('select', { id: 'sKept', 'class': 'o-input' });
+    var keptChoices = [[1, '1 day'], [3, '3 days'], [7, '7 days'], [14, '14 days'], [30, '30 days'], [90, '90 days'], [0, 'Forever']];
+    // A value set another way (the settings file) stays as it is unless the admin picks another
+    if (typeof s.savesKeptDays === 'number' && !keptChoices.some(function (o) { return o[0] === s.savesKeptDays; })) {
+      keptChoices.push([s.savesKeptDays, s.savesKeptDays + (s.savesKeptDays === 1 ? ' day' : ' days')]);
+      keptChoices.sort(function (a, b) { return (a[0] || 1e9) - (b[0] || 1e9); });
+    }
+    keptChoices.forEach(function (o) {
+      var opt = el('option', { value: String(o[0]), text: o[1] });
+      if (o[0] === s.savesKeptDays) opt.selected = true;
+      kept.appendChild(opt);
+    });
+    var proxies = input('sProxies', 'text', { placeholder: 'None', spellcheck: 'false' });
+    proxies.value = s.proxies || '';
 
     openModal(el('div', { 'class': 'o-settings' }, [
       el('div', { 'class': 'auth-title', text: 'Admin Settings' }),
@@ -170,6 +183,15 @@
 
       el('div', { 'class': 'o-section', text: 'Engines' }),
       field('Max concurrent games', max, 'Each single-player game or deathmatch player uses one engine.'),
+
+      el('div', { 'class': 'o-section', text: 'Players' }),
+      field('Saves kept', kept, 'How long a signed-in player\'s saves stay on the gateway after their last game. Anonymous players\' saves end with their game.'),
+
+      el('div', { 'class': 'o-section', text: 'Reverse proxy' }),
+      field('Trusted proxies', proxies, 'Reverse proxies in front of the gateway, by address or range (10.20.0.5, 10.30.0.0/16). '
+        + 'Their X-Forwarded-For is believed, so password lockouts and sign-in limits count each player\'s own address; '
+        + 'anyone else\'s is ignored, as anyone can send one. This browser: ' + (s.you || 'unknown')
+        + (s.via ? ', via proxy ' + s.via + '.' : ', direct.')),
 
       msg('sMsg'),
       el('div', { 'class': 'o-actions' }, [
@@ -193,7 +215,8 @@
     var required = $('sReq').checked;
     var pw = $('sPlayPw').value.trim();
     showMsg('sMsg', 'Saving…', true);
-    post('settings', { playRequired: required, playPassword: pw, maxSessions: $('sMax').value })
+    post('settings', { playRequired: required, playPassword: pw, maxSessions: $('sMax').value, savesKeptDays: $('sKept').value,
+      proxies: $('sProxies').value.trim() })
       .then(function (d) {
         return refreshState().then(function () {
           if (lastState.playPassword) $('sPlayPw').value = lastState.playPassword;

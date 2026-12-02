@@ -6,7 +6,7 @@ package st;
 // $Id: StatusBar.java,v 1.47 2011/11/01 23:46:37 velktron Exp $
 //
 // Copyright (C) 1993-1996 by id Software, Inc.
-// Modified 2026 by Mike Dillmann (DivCurl) for Ignition Perspective DOOM.
+// Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License

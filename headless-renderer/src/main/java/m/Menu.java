@@ -1,3 +1,4 @@
+// Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
 package m;
 
 import static data.Defines.HU_FONTSIZE;
@@ -5,11 +6,9 @@ import static data.Defines.HU_FONTSTART;
 import static data.Defines.PU_CACHE;
 import static data.Defines.SAVESTRINGSIZE;
 import static data.dstrings.NUM_QUITMESSAGES;
-import static data.dstrings.SAVEGAMENAME;
 import static data.dstrings.endmsg;
 import data.sounds.sfxenum_t;
 import defines.*;
-import doom.CommandVariable;
 import doom.DoomMain;
 import doom.SourceCode;
 import doom.SourceCode.M_Menu;
@@ -118,6 +117,10 @@ public class Menu<T, V> extends AbstractDoomMenu<T, V> {
 
     /** we are going to be entering a savegame string */
     boolean saveStringEnter;
+
+    // Modified for Ignition Gateway: the gateway sends W and S as letters while a name is typed
+    @Override
+    public boolean isEnteringText() { return saveStringEnter; }
 
     int saveSlot; // which slot to save in
 
@@ -368,10 +371,7 @@ public class Menu<T, V> extends AbstractDoomMenu<T, V> {
         String name;
 
         for (i = 0; i < load_end; i++) {
-            if (DOOM.cVarManager.bool(CommandVariable.CDROM))
-                name = "c:\\doomdata\\" + SAVEGAMENAME + (i) + ".dsg";
-            else
-                name = SAVEGAMENAME + (i) + ".dsg";
+            name = DOOM.saveFile(i);   // Modified for Ignition Gateway: the game's save folder
 
             try {
                 handle = new DataInputStream(new BufferedInputStream(new FileInputStream(name)));
@@ -540,6 +540,39 @@ public class Menu<T, V> extends AbstractDoomMenu<T, V> {
         }
         tempstring = String.format(QSPROMPT,C2JUtils.nullTerminatedString(savegamestrings[quickSaveSlot]));
         StartMessage(tempstring,this.QuickSaveResponse,true);
+    }
+
+    /**
+     * Modified for Ignition Gateway: the play page's [Quick Save] button. The click is the
+     * confirmation, so it saves to the quick-save slot without vanilla's "quicksave over your
+     * game?" prompt. With no slot picked yet it takes the first empty one, named QUICK SAVE, and
+     * keeps it as the quick-save slot (F6 then uses it too); with every slot taken it opens the
+     * Save menu, as F6 does. Game thread only.
+     */
+    @Override
+    public void quickSaveNow() {
+        // Not in a level, or a menu is up (a save's name being typed, a prompt): refuse, as F6 would
+        if (!DOOM.usergame || DOOM.gamestate != gamestate_t.GS_LEVEL || DOOM.menuactive
+                || saveStringEnter || messageToPrint) {
+            DOOM.doomSound.StartSound(null, sfxenum_t.sfx_oof);
+            return;
+        }
+        ReadSaveStrings();
+        if (quickSaveSlot < 0) {
+            for (int i = 0; i < load_end; i++) {
+                if (LoadMenu[i].status == 0) {
+                    savegamestrings[i] = java.util.Arrays.copyOf("QUICK SAVE".toCharArray(), SAVESTRINGSIZE);
+                    quickSaveSlot = i;
+                    break;
+                }
+            }
+        }
+        if (quickSaveSlot < 0) {
+            QuickSave();
+            return;
+        }
+        DoSave(quickSaveSlot);
+        DOOM.doomSound.StartSound(null, sfxenum_t.sfx_swtchx);
     }
 
     //
@@ -1747,10 +1780,7 @@ public class Menu<T, V> extends AbstractDoomMenu<T, V> {
         public void invoke(int choice) {
             String name;
 
-            if (DOOM.cVarManager.bool(CommandVariable.CDROM))
-                name = ("c:\\doomdata\\" + SAVEGAMENAME + (choice) + ".dsg");
-            else
-                name = (SAVEGAMENAME + (choice) + ".dsg");
+            name = DOOM.saveFile(choice);   // Modified for Ignition Gateway: the game's save folder
             DOOM.LoadGame(name);
             ClearMenus();
         }

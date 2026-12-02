@@ -10,6 +10,7 @@ import doom.event_t;
 // $Id: IDoomMenu.java,v 1.5 2011/09/29 15:16:23 velktron Exp $
 //
 // Copyright (C) 1993-1996 by id Software, Inc.
+// Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -72,6 +73,15 @@ public interface IDoomMenu {
     public boolean getShowMessages();
 
     public void setShowMessages(boolean val);
+
+    /**
+     * Modified for Ignition Gateway: whether the player is typing a save's name (keys are
+     * letters then, not movement).
+     */
+    default boolean isEnteringText() { return false; }
+
+    /** Modified for Ignition Gateway: the play page's Quick Save (see Menu). Game thread only. */
+    default void quickSaveNow() {}
     
     public int getScreenBlocks();
     

@@ -101,28 +101,33 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
             String sessionId = req.getHttpServletRequest().getParameter("session");
             String matchId   = req.getHttpServletRequest().getParameter("match");
             // A game or player belongs to the browser that started or joined it (BrowserId)
+            // Only this gateway's pages, and only for a game or match player that exists and is
+            // this browser's: the socket steers the game and hears its sounds
             String browser = BrowserId.peek(req.getHttpServletRequest());
             SessionManager sm = GatewayHook.getSessionManager();
-            if (sm != null && sessionId != null) {
-                try {
-                    if (matchId != null) {
-                        MatchSession m = sm.getMatch(matchId);
-                        if (m != null && m.isOtherBrowser(sessionId, browser)) {
-                            resp.sendForbidden("This player belongs to another browser");
-                            return null;
-                        }
-                    } else {
-                        DoomSession s = sm.get(sessionId);
-                        if (s != null && !s.ownedBy(browser)) {
-                            resp.sendForbidden("This game belongs to another browser");
-                            return null;
-                        }
-                    }
-                } catch (java.io.IOException e) {
+            try {
+                if (sm == null || sessionId == null || browser == null
+                        || !DoomInputServlet.isSameOrigin(req.getHttpServletRequest())) {
+                    resp.sendForbidden("Not from this gateway's game page");
                     return null;
                 }
+                if (matchId != null) {
+                    MatchSession m = sm.getMatch(matchId);
+                    if (m == null || !m.isPlayersBrowser(sessionId, browser)) {
+                        resp.sendForbidden("No such player in this browser");
+                        return null;
+                    }
+                } else {
+                    DoomSession s = sm.get(sessionId);
+                    if (s == null || !s.ownedBy(browser)) {
+                        resp.sendForbidden("No such game in this browser");
+                        return null;
+                    }
+                }
+            } catch (java.io.IOException e) {
+                return null;
             }
-            return new DoomWebSocketHandler(sessionId, matchId);
+            return new DoomWebSocketHandler(sessionId, matchId, browser);
         });
     }
 
@@ -135,15 +140,18 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
 
         private final String sessionId;
         private final String matchId;
+        /** The browser that opened the socket: each lookup checks the game is still its own. */
+        private final String browser;
 
         private volatile Session wsSession;
         private volatile boolean closed = false;
 
         private Thread pushThread;
 
-        DoomWebSocketHandler(String sessionId, String matchId) {
+        DoomWebSocketHandler(String sessionId, String matchId, String browser) {
             this.sessionId = sessionId;
             this.matchId   = matchId;
+            this.browser   = browser;
         }
 
         @OnWebSocketOpen
@@ -183,10 +191,11 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
             if (sm == null || sessionId == null) return null;
             if (matchId != null) {
                 MatchSession match = sm.getMatch(matchId);
-                return match != null ? InputMessages.forMatchPlayer(match, sessionId) : null;
+                return match != null && match.isPlayersBrowser(sessionId, browser)
+                    ? InputMessages.forMatchPlayer(match, sessionId) : null;
             }
             DoomSession session = sm.getSession(sessionId);
-            return session != null ? InputMessages.forSession(session) : null;
+            return session != null && session.ownedBy(browser) ? InputMessages.forSession(session) : null;
         }
 
         @OnWebSocketClose
@@ -235,6 +244,17 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
         private boolean stallSent = false;
         private static final long STALL_NOTICE_MS = 2000;
 
+        /** A socket whose game hasn't run within this time is closed (it holds a thread). */
+        private static final long NEVER_RAN_MS = 90_000;
+        private final long openedAt = System.currentTimeMillis();
+
+        private void closeSocket(String reason) {
+            Session s = wsSession;
+            if (s != null && s.isOpen()) {
+                try { s.close(1000, reason, Callback.NOOP); } catch (Exception e) { /* closing anyway */ }
+            }
+        }
+
         private void pushLoop() {
             MusicStateDTO lastSentMusic = null;
             float lastSentQuality = -1f;
@@ -244,10 +264,18 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
                 try {
                     DoomSession session = resolveSession();
                     if (session == null || !session.isRunning()) {
+                        if (!wasRunning && System.currentTimeMillis() - openedAt > NEVER_RAN_MS) {
+                            closeSocket("The game never started");
+                            break;
+                        }
                         if (wasRunning) {
                             // Session was running but has now stopped — notify client immediately
                             // so the "GAME ENDED" overlay appears regardless of MJPEG stream state.
-                            sendText("ended");
+                            // "ended:quit": the game quit from its own menu (the engine left its
+                            // sentinel); "ended": the gateway stopped it (End Game, idle, admin).
+                            // "ended:error" when the engine stopped on an error (the page keeps it up)
+                            sendText(session == null || !"GAME_ENDED".equals(session.getCurrentFrame()) ? "ended"
+                                : session.endedWithError() ? "ended:error" : "ended:quit");
                             break;
                         }
                         Thread.sleep(100);
@@ -304,9 +332,11 @@ public class DoomWebSocketServlet extends JettyWebSocketServlet {
             if (sm == null || sessionId == null) return null;
             if (matchId != null) {
                 MatchSession match = sm.getMatch(matchId);
-                return match != null ? match.getSlotSession(sessionId) : null;
+                return match != null && match.isPlayersBrowser(sessionId, browser)
+                    ? match.getSlotSession(sessionId) : null;
             }
-            return sm.getSession(sessionId);
+            DoomSession s = sm.getSession(sessionId);
+            return s != null && s.ownedBy(browser) ? s : null;
         }
 
         private void sendText(String msg) {

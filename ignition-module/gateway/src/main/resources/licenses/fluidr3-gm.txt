@@ -1,0 +1,10 @@
+FluidR3_GM soundfont, the instruments of the game's music in the browser. Not part of the module:
+fetched by scripts/get-assets (from https://github.com/gleitz/midi-js-soundfonts, the percussion
+from https://github.com/paulrosen/midi-js-soundfonts) into the gateway's user-lib/doom/soundfonts
+folder, and served from there by the module.
+
+FluidR3_GM, Copyright (C) 2000-2002 Frank Wen <getfrank@gmail.com>
+Licensed under the Creative Commons Attribution 3.0 Unported License (CC BY 3.0):
+https://creativecommons.org/licenses/by/3.0/
+The files served are the midi-js-soundfonts projects' conversions of it into MP3 samples in
+JavaScript files.

@@ -95,6 +95,19 @@ public class DoomInputServlet extends HttpServlet {
             handleOwnerGet(ownerAction, req, resp);
             return;
         }
+        // The player's and the play page's routes: before "play" below, which "player" contains
+        String playerRoute = PlayerRoutes.route(path);
+        if (playerRoute != null) {
+            PlayerRoutes.get(playerRoute, req, resp);
+            return;
+        }
+        // The licenses page and texts: before the routes below ("soundfont-player.txt" holds "play")
+        String licensesPath = path.startsWith("/doom/") ? path.substring("/doom/".length())
+            : path.startsWith("/") ? path.substring(1) : path;
+        if (licensesPath.equals("licenses") || licensesPath.startsWith("licenses/")) {
+            LicensesPage.serve(licensesPath.equals("licenses") ? null : licensesPath.substring("licenses/".length()), resp);
+            return;
+        }
 
         if (path.contains("static/")) {
             String fileName = path.substring(path.indexOf("static/") + "static/".length());
@@ -203,6 +216,11 @@ public class DoomInputServlet extends HttpServlet {
             handleOwnerPost(ownerAction, req, resp);
             return;
         }
+        String playerRoute = PlayerRoutes.route(path);
+        if (playerRoute != null) {
+            PlayerRoutes.post(playerRoute, req, resp);
+            return;
+        }
 
         // Game POSTs come from this gateway's own pages only (no cross-site CORS)
         if (!isSameOrigin(req)) {
@@ -250,7 +268,7 @@ public class DoomInputServlet extends HttpServlet {
         AccessControl ac = sm.getAccess();
         // Separate throttle buckets: behind NAT/Docker every client shares one address, so
         // players mistyping the play password must not lock the owner out (and vice versa).
-        String addr = "play:" + req.getRemoteAddr();
+        String addr = "play:" + clientAddress(req);
         if (ac.isPlayRequired() && ac.isLockedOut(addr)) {
             resp.setStatus(429);
             resp.setContentType("text/plain");
@@ -286,12 +304,10 @@ public class DoomInputServlet extends HttpServlet {
         resp.setContentType("text/html; charset=UTF-8");
         resp.setHeader("Cache-Control", "no-store");
         resp.getWriter().write("<!DOCTYPE html><html><head><meta charset='UTF-8'>"
-            + "<title>DOOM — Password required</title></head>"
-            + "<body style='background:#0d0d0d;color:#c8c8c8;font-family:monospace;padding:24px'>"
-            + "<h2 style='color:#ff4444;letter-spacing:3px'>PASSWORD REQUIRED</h2>"
-            + "<p>This gateway requires a play password. Open the "
-            + "<a href='/system/doom/' style='color:#ff6b6b'>Ignition DOOM dashboard</a>, "
-            + "enter the password, then start or join the game again.</p>"
+            + "<title>Ignition DOOM - Password Required</title>"
+            + smallPageBody("Password Required",
+                "This gateway asks for a play password. Open the "
+                + "<a href='/system/doom/'>start page</a>, enter the password, then start the game again.")
             + "</body></html>");
         return false;
     }
@@ -329,6 +345,12 @@ public class DoomInputServlet extends HttpServlet {
         if (owner) {
             j.append(",\"playPassword\":").append(jsonStr(ac.getPlayPassword()));
             j.append(",\"maxSessions\":").append(SessionManager.getMaxSessions());
+            j.append(",\"savesKeptDays\":").append(ac.getSavesKeptDays());
+            TrustedProxies px = ac.proxies();
+            String via = px.via(req);
+            j.append(",\"proxies\":").append(jsonStr(px.text()));
+            j.append(",\"you\":").append(jsonStr(px.address(req)));
+            j.append(",\"via\":").append(via == null ? "null" : jsonStr(via));
         }
         j.append("}");
         resp.setContentType("application/json; charset=UTF-8");
@@ -345,7 +367,7 @@ public class DoomInputServlet extends HttpServlet {
         if (sm == null) { resp.setStatus(503); return; }
         if (!isSameOrigin(req)) { ownerJson(resp, 403, "Cross-origin request rejected."); return; }
         AccessControl ac = sm.getAccess();
-        String addr = "owner:" + req.getRemoteAddr();
+        String addr = "owner:" + clientAddress(req);
 
         switch (action) {
             case "setup": {   // set (first run) or reset (forgotten) the master password with the setup code
@@ -395,10 +417,22 @@ public class DoomInputServlet extends HttpServlet {
                 return;
             }
             case "settings": {
+                String proxyText = req.getParameter("proxies");
+                if (proxyText != null) {
+                    String perr = ac.setTrustedProxies(proxyText);
+                    if (perr != null && !AccessControl.isSaveWarning(perr)) { ownerJson(resp, 400, perr); return; }
+                }
                 String maxStr = req.getParameter("maxSessions");
                 if (maxStr != null) {
                     try { SessionManager.setMaxSessions(Integer.parseInt(maxStr.trim())); }
                     catch (NumberFormatException e) { ownerJson(resp, 400, "Max engines must be a number."); return; }
+                }
+                String keptStr = req.getParameter("savesKeptDays");
+                if (keptStr != null) {
+                    String kerr;
+                    try { kerr = ac.setSavesKeptDays(Integer.parseInt(keptStr.trim())); }
+                    catch (NumberFormatException e) { kerr = "Saves kept must be a number of days."; }
+                    if (kerr != null && !AccessControl.isSaveWarning(kerr)) { ownerJson(resp, 400, kerr); return; }
                 }
                 String required = req.getParameter("playRequired");
                 String pw = req.getParameter("playPassword");
@@ -432,19 +466,58 @@ public class DoomInputServlet extends HttpServlet {
     }
 
     /** POSTs that change owner state must come from a page served by this gateway. */
-    private static boolean isSameOrigin(HttpServletRequest req) {
+    /**
+     * True (and answers with a page linking the start page) when a link on another site asked to
+     * start a game. Starting one ends the browser's running game, so only this gateway's pages, a
+     * bookmark or a typed address may (the browser's Sec-Fetch-Site header; older browsers send none).
+     */
+    private static boolean refuseCrossSiteStart(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (!isCrossSite(req)) return false;
+        resp.setStatus(403);
+        resp.setContentType("text/html; charset=UTF-8");
+        resp.setHeader("Cache-Control", "no-store");
+        resp.getWriter().write(buildErrorPage("Start Games from the Start Page",
+            "A link from another site tried to start a game. Games start from the start page."));
+        return true;
+    }
+
+    /** A navigation from a link on another site (Sec-Fetch-Site; older browsers send none: not cross-site). */
+    private static boolean isCrossSite(HttpServletRequest req) {
+        String site = req.getHeader("Sec-Fetch-Site");
+        return site != null && !site.equals("same-origin") && !site.equals("none");
+    }
+
+    /**
+     * A request from this gateway's own pages: its Origin is where the browser addressed the
+     * gateway (the Host header, or from a trusted proxy what it says the browser asked for; see
+     * TrustedProxies.sameHost). No Origin: same-origin GET-style tools (cookies are SameSite=Strict).
+     */
+    static boolean isSameOrigin(HttpServletRequest req) {
         String origin = req.getHeader("Origin");
-        if (origin == null) return true;            // same-origin GET-style tools; cookie is SameSite=Strict anyway
-        String host = req.getHeader("Host");
+        if (origin == null) return true;
+        String authority;
         try {
-            String authority = java.net.URI.create(origin).getRawAuthority();
-            return authority != null && host != null && authority.equalsIgnoreCase(host);
+            authority = java.net.URI.create(origin).getRawAuthority();
         } catch (IllegalArgumentException e) {
             return false;
         }
+        return proxies().sameHost(req, authority);
     }
 
-    private static String ownerCookie(HttpServletRequest req) {
+    /**
+     * The client's address, for the lockouts and per-address limits: behind a trusted proxy, the
+     * address it forwards (X-Forwarded-For, read from the right); otherwise the remote address.
+     */
+    static String clientAddress(HttpServletRequest req) {
+        return proxies().address(req);
+    }
+
+    private static TrustedProxies proxies() {
+        SessionManager sm = GatewayHook.getSessionManager();
+        return sm != null ? sm.getAccess().proxies() : TrustedProxies.NONE;
+    }
+
+    static String ownerCookie(HttpServletRequest req) {
         jakarta.servlet.http.Cookie[] cookies = req.getCookies();
         if (cookies == null) return null;
         for (jakarta.servlet.http.Cookie c : cookies) {
@@ -453,10 +526,15 @@ public class DoomInputServlet extends HttpServlet {
         return null;
     }
 
+    /** HTTPS to the browser: the gateway's own TLS, or a proxy's that says so (X-Forwarded-Proto). */
+    static boolean isHttps(HttpServletRequest req) {
+        return req.isSecure() || "https".equalsIgnoreCase(String.valueOf(req.getHeader("X-Forwarded-Proto")).trim());
+    }
+
     // Written by hand: Servlet 5 Cookie has no SameSite attribute.
     private static void setOwnerCookie(HttpServletRequest req, HttpServletResponse resp, String token) {
         resp.addHeader("Set-Cookie", OWNER_COOKIE + "=" + token + "; Path=/system/doom; Max-Age="
-            + AccessControl.ownerSessionSeconds() + "; HttpOnly; SameSite=Strict" + (req.isSecure() ? "; Secure" : ""));
+            + AccessControl.ownerSessionSeconds() + "; HttpOnly; SameSite=Strict" + (isHttps(req) ? "; Secure" : ""));
     }
 
     private static void clearOwnerCookie(HttpServletRequest req, HttpServletResponse resp) {
@@ -517,6 +595,7 @@ public class DoomInputServlet extends HttpServlet {
         if (sessionId == null || !sessionId.matches(
                 "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")) {
             // Send back a page that generates a UUID and redirects to itself with it
+            if (refuseCrossSiteStart(req, resp)) return;
             resp.setContentType("text/html; charset=UTF-8");
             resp.setHeader("Cache-Control", "no-cache");
             resp.getWriter().write(buildSessionInitPage(wadName, frameFormat, pwadName, skill, start, options));
@@ -540,9 +619,13 @@ public class DoomInputServlet extends HttpServlet {
             return;
         }
 
+        // Another site can't start a game in this browser (it would end the one already running)
+        if (existing == null && refuseCrossSiteStart(req, resp)) return;
+        // A new game is the signed-in player's (their saves), or anonymous
+        Players.Info player = existing == null ? PlayerRoutes.signedIn(sm, req) : null;
         DoomSession session;
         try {
-            session = sm.getOrCreate(sessionId, wadName, start[0], start[1], skill, frameFormat, pwadName, options);
+            session = sm.getOrCreate(sessionId, wadName, start[0], start[1], skill, frameFormat, pwadName, options, player);
         } catch (IllegalArgumentException e) {
             resp.setStatus(404);
             resp.setContentType("text/html; charset=UTF-8");
@@ -571,10 +654,13 @@ public class DoomInputServlet extends HttpServlet {
             writeNotYours(resp);
             return;
         }
+        if (existing == null) {
+            sm.endOtherGamesOf(browser, sessionId);   // one game per browser (one named game tab)
+        }
 
         resp.setContentType("text/html; charset=UTF-8");
         resp.setHeader("Cache-Control", "no-cache");
-        resp.getWriter().write(DoomPlayPage.getHTML(sessionId, wadName));
+        resp.getWriter().write(DoomPlayPage.getHTML(sessionId, wadName, session.getPwadFileName(), session.getPlayerName()));
     }
 
     /** A game or player id that belongs to another browser. */
@@ -890,7 +976,9 @@ public class DoomInputServlet extends HttpServlet {
                 resp.getWriter().write("Static resource not found: " + fileName);
                 return;
             }
-            resp.setContentType(fileName.endsWith(".png") ? "image/png" : "application/javascript; charset=UTF-8");
+            resp.setContentType(fileName.endsWith(".png") ? "image/png"
+                : fileName.endsWith(".css") ? "text/css; charset=UTF-8"
+                : "application/javascript; charset=UTF-8");
             resp.setHeader("Cache-Control", "public, max-age=86400");
             byte[] data = is.readAllBytes();
             resp.setContentLength(data.length);
@@ -1077,6 +1165,15 @@ public class DoomInputServlet extends HttpServlet {
 
     private void handleMatchPost(String path, HttpServletRequest req,
                                  HttpServletResponse resp) throws IOException {
+        // POST /match/leave?match=ID&session=UUID: the player's [Leave]
+        if (path.endsWith("/leave")) {
+            SessionManager sm = GatewayHook.getSessionManager();
+            MatchSession match = sm != null ? sm.getMatch(req.getParameter("match")) : null;
+            String sid = req.getParameter("session");
+            if (match != null && match.isPlayersBrowser(sid, BrowserId.peek(req))) match.leave(sid);
+            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            return;
+        }
         // Keyboard input. Sound events are delivered via WebSocket (/doom-ws), with SSE fallback.
         // POST /match/input?match=ID&session=UUID  →  200 OK (no body)
         // Body: InputMessages lines (key list, m:mouse, opt:...).
@@ -1086,7 +1183,7 @@ public class DoomInputServlet extends HttpServlet {
         SessionManager sm = GatewayHook.getSessionManager();
         if (sm != null && matchId != null && sid != null) {
             MatchSession match = sm.getMatch(matchId);
-            if (match != null && !match.isOtherBrowser(sid, BrowserId.peek(req))) {
+            if (match != null && match.isPlayersBrowser(sid, BrowserId.peek(req))) {
                 InputMessages.dispatchAll(body, InputMessages.forMatchPlayer(match, sid));
             }
         }
@@ -1187,7 +1284,7 @@ public class DoomInputServlet extends HttpServlet {
             resp.setStatus(404);
             resp.setContentType("text/html; charset=UTF-8");
             resp.getWriter().write(buildErrorPage("WAD not found",
-                "WAD '" + escapeHtml(wadName) + "' not found in " + sm.getWadDir()));
+                "WAD '" + escapeHtml(wadName) + "' isn't on this gateway (its user-lib/doom/iwads folder)."));
             return;
         } catch (Exception e) {
             resp.setStatus(500);
@@ -1272,7 +1369,7 @@ public class DoomInputServlet extends HttpServlet {
                 resp.getWriter().write(buildErrorPage("Match in progress",
                     "This match is already under way"
                     + (match.getLeftCount() > 0 ? " and " + match.getLeftCount() + " player(s) have left it" : "")
-                    + ". A match can't be joined or rejoined once it has started: start a new match from the dashboard."));
+                    + ". A match can't be joined or rejoined once it has started: start a new match from the start page."));
             } else {
                 resp.getWriter().write(buildErrorPage("Match full",
                     "All " + match.getNumPlayers() + " player slots are taken for this match."));
@@ -1285,15 +1382,18 @@ public class DoomInputServlet extends HttpServlet {
             resp.setContentType("text/html; charset=UTF-8");
             resp.getWriter().write(buildErrorPage("You left this match",
                 "You left this match, and a match can't be rejoined once it has started. "
-                + "Start a new match from the dashboard."));
+                + "Start a new match from the start page."));
             return;
         }
+        // One game per browser: a match ends the browser's single-player game, as a new game does.
+        // Not when the link came from another site (that would let any page end it)
+        if (!isCrossSite(req)) GatewayHook.getSessionManager().endOtherGamesOf(BrowserId.peek(req), null);
 
         resp.setContentType("text/html; charset=UTF-8");
         resp.setHeader("Cache-Control", "no-cache");
         resp.getWriter().write(DoomPlayPage.getMatchHTML(
             matchId, sessionId, slot, match.getNumPlayers(), match.getWadName(),
-            match.getGameplayOptions()));
+            match.getGameplayOptions(), match.getPwadFileName()));
     }
 
     /** GET /match/frame?match=ID&session=UUID — serves this player's POV frame. */
@@ -1327,6 +1427,7 @@ public class DoomInputServlet extends HttpServlet {
 
     private static final String MJPEG_BOUNDARY  = "DOOM_FRAME";
     private static final byte[] MJPEG_DELIMITER = ("--" + MJPEG_BOUNDARY + "\r\n").getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] CRLF = "\r\n".getBytes(StandardCharsets.US_ASCII);
 
     /**
      * Streams MJPEG frames for a single-player session.
@@ -1339,6 +1440,7 @@ public class DoomInputServlet extends HttpServlet {
         resp.setHeader("Cache-Control", "no-cache");
         resp.setHeader("Connection", "close");
         OutputStream out = resp.getOutputStream();
+        writePartStart(out, session.getFrameContentType());
         int seq = session.getFrameSeq();
         double lagEma = 0.0;
         // Seed cooldown so quality is never adjusted until 5s after stream opens.
@@ -1407,6 +1509,7 @@ public class DoomInputServlet extends HttpServlet {
         resp.setHeader("Cache-Control", "no-cache");
         resp.setHeader("Connection", "close");
         OutputStream out = resp.getOutputStream();
+        writePartStart(out, match.getPlayerFrameContentType(slot));
         int seq = match.getPlayerFrameSeq(slot);
         double lagEma = 0.0;
         // Seed cooldown so quality is never adjusted until 5s after stream opens.
@@ -1446,13 +1549,23 @@ public class DoomInputServlet extends HttpServlet {
         }
     }
 
+    /**
+     * A frame, then the next part's delimiter and headers right behind it. A browser shows a part
+     * only once the next part's headers arrive (Chrome finishes the image there), so headers sent
+     * with the next frame held every frame back a whole tic. The parts carry no Content-Length,
+     * which isn't known ahead: the boundary ends each one.
+     */
     private void writeFramePart(OutputStream out, byte[] frame, String contentType) throws IOException {
-        out.write(MJPEG_DELIMITER);
-        String headers = "Content-Type: " + contentType + "\r\nContent-Length: " + frame.length + "\r\n\r\n";
-        out.write(headers.getBytes(StandardCharsets.US_ASCII));
         out.write(frame);
-        out.write("\r\n".getBytes(StandardCharsets.US_ASCII));
+        out.write(CRLF);
+        writePartStart(out, contentType);
         out.flush();
+    }
+
+    /** A part's delimiter and headers (the first part's when the stream opens). */
+    private static void writePartStart(OutputStream out, String contentType) throws IOException {
+        out.write(MJPEG_DELIMITER);
+        out.write(("Content-Type: " + contentType + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
     }
 
     /** GET /match/status?match=ID&session=UUID — match state as JSON. */
@@ -1500,11 +1613,11 @@ public class DoomInputServlet extends HttpServlet {
             resp.getWriter().write("Match not found or expired: " + matchId);
             return null;
         }
-        // A player's id works only from the browser that joined with it
-        if (match.isOtherBrowser(req.getParameter("session"), BrowserId.peek(req))) {
+        // Only a player who joined, from the browser that joined (no id: no one's view)
+        if (!match.isPlayersBrowser(req.getParameter("session"), BrowserId.peek(req))) {
             resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
             resp.setContentType("text/plain");
-            resp.getWriter().write("This player belongs to another browser");
+            resp.getWriter().write("Not a player of this match in this browser");
             return null;
         }
         return match;
@@ -1515,21 +1628,21 @@ public class DoomInputServlet extends HttpServlet {
     private static String buildMatchInitPage(String wad, String players, String warp, String skill, String format, String pwad, String matchId,
                                              GameplayOptions options) {
         return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
-            + "<title>DOOM — Creating match...</title></head><body style='background:#1a1a1a;color:#0f0;font-family:monospace;padding:20px'>"
-            + "<p>Initializing match...</p>"
+            + "<title>Ignition DOOM</title></head>" + LOADING_BODY
+            + "<p>Creating the match&hellip;</p>"
             + "<script>\n"
             + "function uuid4() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c=='x'?r:(r&0x3|0x8);return v.toString(16);}); }\n"
-            + "var sid = sessionStorage.getItem('doomSessionId') || uuid4();\n"
+            + "var sid = uuid4();\n"
             + "sessionStorage.setItem('doomSessionId', sid);\n"
             + "var auth = sessionStorage.getItem('doomPlayToken') || '';\n"
             + "window.location.replace('/system/doom/match/create?session='+sid"
-            + "+'&wad='+" + escapeJsString(wad)
-            + "+'&players='+" + escapeJsString(players)
-            + (warp.isEmpty()    ? "" : "+'&warp='+"    + escapeJsString(warp))
-            + (skill.isEmpty()   ? "" : "+'&skill='+"   + escapeJsString(skill))
-            + (format.isEmpty()  ? "" : "+'&format='+"  + escapeJsString(format))
-            + (pwad.isEmpty()    ? "" : "+'&pwad='+"    + escapeJsString(pwad))
-            + (matchId.isEmpty() ? "" : "+'&matchId='+" + escapeJsString(matchId))
+            + "+'&wad='+" + jsUrlParam(wad)
+            + "+'&players='+" + jsUrlParam(players)
+            + (warp.isEmpty()    ? "" : "+'&warp='+"    + jsUrlParam(warp))
+            + (skill.isEmpty()   ? "" : "+'&skill='+"   + jsUrlParam(skill))
+            + (format.isEmpty()  ? "" : "+'&format='+"  + jsUrlParam(format))
+            + (pwad.isEmpty()    ? "" : "+'&pwad='+"    + jsUrlParam(pwad))
+            + (matchId.isEmpty() ? "" : "+'&matchId='+" + jsUrlParam(matchId))
             + "+'" + options.toQuery() + "'"
             + "+(auth?'&auth='+encodeURIComponent(auth):'')"
             + ");\n"
@@ -1548,18 +1661,18 @@ public class DoomInputServlet extends HttpServlet {
         // Auth token is server-injected so it survives into a fresh browser tab where sessionStorage is empty.
         String safeAuth = (authToken != null && !authToken.isEmpty()) ? escUrl(authToken) : "";
         return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
-            + "<title>DOOM — Joining match...</title></head><body style='background:#1a1a1a;color:#0f0;font-family:monospace;padding:20px'>"
-            + "<p>Joining match...</p>"
+            + "<title>Ignition DOOM</title></head>" + LOADING_BODY
+            + "<p>Joining the match&hellip;</p>"
             + "<script>\n"
             + "function uuid4() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c=='x'?r:(r&0x3|0x8);return v.toString(16);}); }\n"
-            + "var sid = sessionStorage.getItem('doomSessionId') || uuid4();\n"
+            + "var sid = uuid4();\n"
             + "sessionStorage.setItem('doomSessionId', sid);\n"
             + "var _serverAuth = " + escapeJsString(safeAuth) + ";\n"
             + "var auth = _serverAuth || sessionStorage.getItem('doomPlayToken') || '';\n"
             + "if (auth) sessionStorage.setItem('doomPlayToken', auth);\n"
             + "window.location.replace('/system/doom/match/join?session='+sid"
-            + "+'&match='+" + escapeJsString(matchId != null ? matchId : "")
-            + "+'&wad='+"   + escapeJsString(wadName)
+            + "+'&match='+" + jsUrlParam(matchId != null ? matchId : "")
+            + "+'&wad='+"   + jsUrlParam(wadName)
             + "+(auth?'&auth='+encodeURIComponent(auth):'')"
             + ");\n"
             + "</script></body></html>";
@@ -1635,8 +1748,8 @@ public class DoomInputServlet extends HttpServlet {
         String pwadParam = (pwadName != null && !pwadName.isBlank())
             ? "+'&pwad='+encodeURIComponent(" + escapeJsString(pwadName) + ")" : "";
         return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
-            + "<title>DOOM — Starting session...</title></head><body style='background:#1a1a1a;color:#0f0;font-family:monospace;padding:20px'>"
-            + "<p>Initializing DOOM session...</p>"
+            + "<title>Ignition DOOM</title></head>" + LOADING_BODY
+            + "<p>Starting the game&hellip;</p>"
             + "<script>\n"
             + "function uuid4() {\n"
             + "  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {\n"
@@ -1644,7 +1757,7 @@ public class DoomInputServlet extends HttpServlet {
             + "    return v.toString(16);\n"
             + "  });\n"
             + "}\n"
-            + "var sid = sessionStorage.getItem('doomSessionId') || uuid4();\n"
+            + "var sid = uuid4();\n"
             + "sessionStorage.setItem('doomSessionId', sid);\n"
             + "var wad = " + escapeJsString(wadName) + ";\n"
             + "var auth = sessionStorage.getItem('doomPlayToken') || '';\n"
@@ -1656,22 +1769,33 @@ public class DoomInputServlet extends HttpServlet {
 
     private static String buildCapacityPage() {
         return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
-            + "<title>DOOM — Server at capacity</title></head>"
-            + "<body style='background:#1a1a1a;color:#f00;font-family:monospace;padding:20px'>"
-            + "<h2>DOOM: Server at capacity</h2>"
-            + "<p>Maximum " + SessionManager.getMaxSessions() + " concurrent sessions active.</p>"
-            + "<p>Try again later or close another tab.</p>"
-            + "<p><a href='javascript:location.reload()' style='color:#f00'>Retry</a></p>"
+            + "<title>Ignition DOOM - Gateway Full</title>"
+            + smallPageBody("Gateway Full",
+                "All " + SessionManager.getMaxSessions() + " games on this gateway are in use. "
+                + "Try again in a while, or end a game from the <a href='/system/doom/'>start page</a>."
+                + "</p><p><a href='javascript:location.reload()'>Try Again</a>")
             + "</body></html>";
     }
 
     private static String buildErrorPage(String title, String detail) {
         return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
-            + "<title>DOOM — " + escapeHtml(title) + "</title></head>"
-            + "<body style='background:#1a1a1a;color:#f88;font-family:monospace;padding:20px'>"
-            + "<h2>" + escapeHtml(title) + "</h2>"
-            + "<p>" + escapeHtml(detail) + "</p>"
+            + "<title>Ignition DOOM - " + escapeHtml(title) + "</title>"
+            + smallPageBody(escapeHtml(title), escapeHtml(detail)
+                + "</p><p><a href='/system/doom/'>Back to the Start Page</a>")
             + "</body></html>";
+    }
+
+    /** The loading pages' body: plain text on the play page's black while the game starts. */
+    private static final String LOADING_BODY =
+        "<body style='background:#000;color:#8a8a8a;font-family:\"Courier New\",monospace;font-size:13px;padding:20px'>";
+
+    /** A small page's body in the start page's look: a title in the accent, then a paragraph (HTML). */
+    private static String smallPageBody(String title, String html) {
+        return "<style>body{background:#0d0d0d;color:#c8c8c8;font-family:'Courier New',monospace;font-size:14px;"
+            + "padding:28px;line-height:1.6;max-width:720px}"
+            + "h2{color:#ff4444;font-size:15px;text-transform:uppercase;letter-spacing:4px;margin:0 0 14px}"
+            + "a{color:#e8a33d}a:hover{color:#ffc266}</style></head><body>"
+            + "<h2>" + title + "</h2><p>" + html + "</p>";
     }
 
     // ── Misc helpers ──────────────────────────────────────────────────────────
@@ -1700,8 +1824,28 @@ public class DoomInputServlet extends HttpServlet {
     }
 
     /** Wraps a Java string as a JS string literal (single-quoted). */
+    /**
+     * A string as a JavaScript string literal, safe inside a script element: quotes, backslashes,
+     * {@code < > &}, control characters and the two line separators become \\uXXXX escapes, so
+     * nothing from a request can close the script or the string.
+     */
     private static String escapeJsString(String s) {
         if (s == null) return "''";
-        return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'";
+        StringBuilder b = new StringBuilder(s.length() + 2).append('\'');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < 0x20 || c == '\'' || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&'
+                    || c == '\u2028' || c == '\u2029') {
+                b.append(String.format("\\u%04x", (int) c));
+            } else {
+                b.append(c);
+            }
+        }
+        return b.append('\'').toString();
+    }
+
+    /** A request value for a URL built in a page's script: escaped, then URL-encoded by the browser. */
+    private static String jsUrlParam(String s) {
+        return "encodeURIComponent(" + escapeJsString(s) + ")";
     }
 }

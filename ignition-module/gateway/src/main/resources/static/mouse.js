@@ -1,5 +1,7 @@
+// Copyright (C) 2026 Mike Dillmann (DivCurl)
+// GNU General Public License v3 or later; see LICENSE.
 /*
- * DOOM on Ignition: mouse input for the play pages (single-player and match).
+ * Ignition DOOM: mouse input for the play pages (single-player and match).
  *
  * Pointer lock + relative movement, as in browser FPS games and source ports:
  *   - click the game view to capture the mouse; Esc releases it (browser rule)

@@ -1,45 +1,51 @@
-#!/bin/bash
-# ============================================================================
-# Turn the Ignition gateway's "allow unsigned modules" setting on or off in an
-# existing container, or show its current state.
+#!/usr/bin/env bash
+# Turn a test gateway's "allow unsigned modules" setting on or off, or show it.
 #
-# Usage:  scripts/set-unsigned-modules.sh <container-name> on|off|status [--no-restart]
+# Usage: scripts/set-unsigned-modules.sh <container-name> on|off|status [--no-restart]
+#        (Windows: Git Bash, or scripts\set-unsigned-modules.ps1)
 #
-#   on / off   edit ignition.conf, then restart the container so it takes effect
-#              (--no-restart skips the restart; the change applies on next start)
-#   status     print the current setting
+#   on, off        change it in the gateway's ignition.conf, then restart the container
+#   status         show it
+#   --no-restart   don't restart; the change applies at the next start
 #
-# Signed modules (see ignition-module/signing/) install with this setting off.
-# ============================================================================
+# A container made by setup-ignition-container without --signed allows unsigned modules from its
+# command line, which this can't change: recreate it with --signed instead. Signed modules install
+# with the setting off.
+set -euo pipefail
+. "$(dirname "$0")/lib/gateway.sh"
 
-cd "$(dirname "$0")/.." || exit 1
-export MSYS_NO_PATHCONV=1     # Git Bash: don't rewrite container paths as Windows paths
+usage() { sed -n '2,13p' "$0"; exit 1; }
+[ $# -ge 2 ] && [ "${1#-}" = "$1" ] || usage
+NAME="$1"; ACTION="$2"; shift 2
+case "$ACTION" in on|off|status) ;; *) usage ;; esac
+RESTART=true
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --no-restart) RESTART=false ;;
+        *) die "unknown option $1" ;;
+    esac
+    shift
+done
 
-USAGE="Usage: scripts/set-unsigned-modules.sh <container-name> on|off|status [--no-restart]"
-CONTAINER_NAME="$1"; ACTION="$2"; OPT="$3"
-if [ -z "$CONTAINER_NAME" ] || [ "${CONTAINER_NAME#-}" != "$CONTAINER_NAME" ]; then echo "$USAGE"; exit 1; fi
-case "$ACTION" in on|off|status) ;; *) echo "$USAGE"; exit 1 ;; esac
-case "$OPT" in ""|--no-restart) ;; *) echo "ERROR: Unknown option: $OPT"; echo "$USAGE"; exit 1 ;; esac
-
-if [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER_NAME" 2>/dev/null)" != "true" ]; then
-    echo "ERROR: Container '$CONTAINER_NAME' is not running."
-    exit 1
-fi
-
-RESULT=$(docker exec -i "$CONTAINER_NAME" bash -s -- "$ACTION" < scripts/lib/unsigned-modules.sh) || {
-    echo "ERROR: Failed to update ignition.conf: $RESULT"; exit 1; }
-
-if [ "$ACTION" = "status" ]; then
-    echo "Unsigned modules: $RESULT"
+require_docker
+require_running "$NAME"
+from_args=false
+[[ "$(docker inspect -f '{{json .Args}}' "$NAME")" == *-Dignition.allowunsignedmodules=true* ]] && from_args=true
+if $from_args; then
+    [ "$ACTION" = off ] && die "'$NAME' allows unsigned modules from its command line (setup-ignition-container without --signed); recreate it with --signed"
+    echo "Unsigned modules: on (from the container's command line)"
     exit 0
 fi
-echo "Unsigned modules: $RESULT"
-case "$RESULT" in already*) exit 0 ;; esac
 
-if [ "$OPT" = "--no-restart" ]; then
-    echo "Restart the container for the change to take effect."
+# The ignition.conf logic is in lib/unsigned-modules.sh, run inside the container
+result=$(tr -d '\r' < "$ROOT/scripts/lib/unsigned-modules.sh" | docker exec -i "$NAME" bash -s -- "$ACTION") ||
+    die "could not update ignition.conf: $result"
+echo "Unsigned modules: $result"
+[ "$ACTION" != status ] || exit 0
+case "$result" in already*) exit 0 ;; esac
+if $RESTART; then
+    docker restart "$NAME" >/dev/null
+    echo "Restarted $NAME."
 else
-    echo "Restarting container to apply..."
-    docker restart "$CONTAINER_NAME" >/dev/null || { echo "ERROR: Failed to restart container"; exit 1; }
-    echo "Done."
+    echo "Restart the container for the change to take effect."
 fi

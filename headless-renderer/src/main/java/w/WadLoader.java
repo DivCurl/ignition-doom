@@ -4,6 +4,7 @@
 // $Id: WadLoader.java,v 1.64 2014/03/28 00:55:32 velktron Exp $
 //
 // Copyright (C) 1993-1996 by id Software, Inc.
+// Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -667,8 +668,11 @@ public class WadLoader implements IWadLoader {
      * @throws IOException
      */
 
+	// Modified for Ignition Gateway: synchronized. The gateway reads the game's sounds through
+	// this loader (its sound cache) while the game thread loads the level from the same seek-and-
+	// read stream; unsynchronized, one read moved the other's position and the level loaded garbage.
 	@Override
-	public final void ReadLump(int lump, byte[] buf, int offset) {
+	public final synchronized void ReadLump(int lump, byte[] buf, int offset) {
 		int c=0;
 		lumpinfo_t l;
 		InputStream handle = null;

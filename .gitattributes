@@ -10,3 +10,7 @@
 *.modl binary
 *.p12  binary
 *.p7b  binary
+
+# Images: never touch line endings or attempt diffs
+*.jpg  binary
+*.png  binary

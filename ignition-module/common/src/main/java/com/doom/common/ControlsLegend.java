@@ -89,7 +89,7 @@ public final class ControlsLegend {
 
         new Section("Looking with the keyboard", null,
             new Row("Page Up / Page Down", "Look up / down", 33, 34),
-            new Row("End", "Centre the view", 35)),
+            new Row("End", "Center the view", 35)),
 
         new Section("Map and screen", null,
             new Row("Tab", "Automap on / off", 9),

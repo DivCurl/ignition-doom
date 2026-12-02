@@ -119,6 +119,41 @@ public interface ISessionRunner {
     /** Warps to ep/map at the given skill. Thread-safe. */
     void warp(int episode, int map, int skill);
 
+    // ── Saves ────────────────────────────────────────────────────────────────
+
+    /**
+     * The folder this game's saves go in (absolute, ending in a separator). Call before
+     * {@code start}; without one the engine saves in the working directory, as vanilla does.
+     */
+    default void setSaveDir(String dir) {}
+
+    /** Told the slot (0-5) after each save is written, on the game thread. Call before {@code start}. */
+    default void setSaveListener(java.util.function.IntConsumer listener) {}
+
+    /** True once the game has ended on an error (not a quit or End Game from its menu). */
+    default boolean endedWithError() { return false; }
+
+    /**
+     * A save slot (0-5) of the save folder to start the game from, instead of the title screen.
+     * Call before {@code start}, with {@link #setSaveDir}.
+     */
+    default void setStartSave(int slot) {}
+
+    /**
+     * Where the game is: {episode, map, state, skill} with state 0 in a level, 1 at the
+     * intermission, 2 at the finale, 3 at the title and demos, and skill 0-4 (-1 if unknown); null
+     * before the engine is up. Thread-safe (a
+     * snapshot of fields the game thread writes).
+     */
+    default int[] currentLevel() { return null; }
+
+    /**
+     * Quick save, as the play page's [Quick Save]: to the quick-save slot without the game's
+     * prompt, or the first empty slot. Runs on the game thread at its next frame. False if the
+     * game isn't in a level (the title and its demos count as not) or a menu is open.
+     */
+    default boolean quickSave() { return false; }
+
     /**
      * True if the loaded WAD is a commercial title (DOOM2/Final DOOM).
      * Affects map addressing (MAP01-MAP32) and cheat codes (IDCLIP vs IDSPISPOPD).

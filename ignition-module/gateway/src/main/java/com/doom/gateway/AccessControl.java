@@ -85,6 +85,16 @@ public class AccessControl {
     private volatile boolean playRequired;     // default false
     private volatile String  playPassword;     // null until one is set
     private volatile boolean persistent = true;
+    /** The gateway's own key for players' ids (Players): made once, kept with the settings */
+    private volatile String  playersKey;       // hex
+    /** Days a signed-in player's saves are kept after their last game; 0: forever */
+    private volatile int     savesKeptDays = DEFAULT_SAVES_KEPT_DAYS;
+    public static final int DEFAULT_SAVES_KEPT_DAYS = 7;
+    /** Reverse proxies in front of the gateway: only theirs is X-Forwarded-For believed */
+    private volatile TrustedProxies proxies = TrustedProxies.NONE;
+
+    /** Slow hashes (sign-ins) at once: a burst of them can't take the gateway's CPU */
+    private final java.util.concurrent.Semaphore hashing = new java.util.concurrent.Semaphore(2);
 
     // ── in memory ──
     private volatile String setupCode;
@@ -152,7 +162,7 @@ public class AccessControl {
         return MessageDigest.isEqual(expected, actual);
     }
 
-    private static byte[] pbkdf2(String password, byte[] salt, int iterations) {
+    static byte[] pbkdf2(String password, byte[] salt, int iterations) {
         try {
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
@@ -256,10 +266,110 @@ public class AccessControl {
         Deque<Long> d = failures.computeIfAbsent(addr, k -> new ArrayDeque<>());
         synchronized (d) { prune(d); d.addLast(System.currentTimeMillis()); }
         logger.warn("DOOM: failed password/code attempt from {}", addr);
-        if (failures.size() > 1000) failures.clear();                 // bound memory
+        boundFailures();
     }
 
     public void clearFailures(String addr) { failures.remove(addr); }
+
+    /**
+     * Counts an attempt before it's checked (sign-ins: every guess counts, so the answer can't be
+     * timed or retried for free). False if the address must wait first.
+     */
+    public boolean beginAttempt(String addr) {
+        Deque<Long> d = failures.computeIfAbsent(addr, k -> new ArrayDeque<>());
+        synchronized (d) {
+            prune(d);
+            if (d.size() >= MAX_FAILURES) return false;
+            d.addLast(System.currentTimeMillis());
+        }
+        boundFailures();
+        return true;
+    }
+
+    /** Most counted uses an address gets in the window: sign-ins, found or not (each is a slow hash). */
+    public static final int MAX_SIGN_INS = 20;
+
+    /**
+     * Counts one use of something limited per address, whatever its outcome (a sign-in's slow
+     * hash): false once the address has had {@code max} in the window.
+     */
+    public boolean tryUse(String key, int max) {
+        Deque<Long> d = failures.computeIfAbsent(key, k -> new ArrayDeque<>());
+        synchronized (d) {
+            prune(d);
+            if (d.size() >= max) return false;
+            d.addLast(System.currentTimeMillis());
+        }
+        boundFailures();
+        return true;
+    }
+
+    /**
+     * Keeps the attempts map bounded. Expired entries go first; past the cap, the entries quietest
+     * longest. Never all at once: clearing everything would hand every address its guesses back.
+     */
+    private void boundFailures() {
+        if (failures.size() <= MAX_TRACKED) return;
+        failures.entrySet().removeIf(e -> { synchronized (e.getValue()) { prune(e.getValue()); return e.getValue().isEmpty(); } });
+        int over = failures.size() - MAX_TRACKED * 9 / 10;
+        if (over <= 0) return;
+        failures.entrySet().stream()
+            .sorted(java.util.Comparator.comparingLong(e -> { Long t = e.getValue().peekLast(); return t == null ? 0L : t; }))
+            .limit(over)
+            .map(java.util.Map.Entry::getKey)
+            .collect(java.util.stream.Collectors.toList())
+            .forEach(failures::remove);
+    }
+
+    /** Addresses tracked at most (memory: a few longs each). */
+    private static final int MAX_TRACKED = 20_000;
+
+    /** Takes back the newest counted attempt (it found a player: not a guess at someone else's). */
+    public void undoAttempt(String addr) {
+        Deque<Long> d = failures.get(addr);
+        if (d != null) synchronized (d) { d.pollLast(); }
+    }
+
+    /** A permit for one slow hash; false if the gateway is busy with others. Pair with {@link #doneHashing}. */
+    public boolean tryHashing() { return hashing.tryAcquire(); }
+
+    public void doneHashing() { hashing.release(); }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // Players
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /** The gateway's own key for players' ids: without it, an id can't be worked out elsewhere. */
+    synchronized byte[] playersKey() {
+        if (playersKey == null) {
+            playersKey = randomHex(32);
+            save();
+        }
+        byte[] b = new byte[playersKey.length() / 2];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(playersKey.substring(2 * i, 2 * i + 2), 16);
+        return b;
+    }
+
+    public int getSavesKeptDays() { return savesKeptDays; }
+
+    /** Days a signed-in player's saves are kept after their last game (0: forever). Null or an error. */
+    public synchronized String setSavesKeptDays(int days) {
+        if (days < 0 || days > 3650) return "Saves kept must be 0 (forever) to 3650 days.";
+        savesKeptDays = days;
+        return save();
+    }
+
+    /** The trusted proxies: lockouts and limits count the client's address behind them. */
+    TrustedProxies proxies() { return proxies; }
+
+    /** Trusted proxies as typed (addresses or ranges, by commas or spaces). Null or an error. */
+    public synchronized String setTrustedProxies(String text) {
+        String[] why = new String[1];
+        TrustedProxies p = TrustedProxies.check(text, why);
+        if (p == null) return why[0];
+        proxies = p;
+        return save();
+    }
 
     private static void prune(Deque<Long> d) {
         long cutoff = System.currentTimeMillis() - FAILURE_WINDOW_MS;
@@ -293,6 +403,13 @@ public class AccessControl {
         if (playRequired && playPassword == null) playRequired = false;
         int max = parseInt(p.getProperty("maxSessions"), -1);
         if (max > 0) SessionManager.setMaxSessions(max);
+        String key = blankToNull(p.getProperty("players.key"));
+        playersKey = key != null && key.matches("[0-9a-f]{64}") ? key : null;
+        int kept = parseInt(p.getProperty("saves.keptDays"), DEFAULT_SAVES_KEPT_DAYS);
+        savesKeptDays = kept >= 0 && kept <= 3650 ? kept : DEFAULT_SAVES_KEPT_DAYS;
+        TrustedProxies px = TrustedProxies.parse(p.getProperty("proxies.trusted", ""));
+        if (px == null) logger.warn("DOOM settings: proxies.trusted isn't a list of addresses or ranges - no proxy trusted");
+        proxies = px != null ? px : TrustedProxies.NONE;
         logger.info("DOOM settings loaded from {} (master password {}, play password {})",
             settingsFile, isSetUp() ? "set" : "not set", playRequired ? "required" : "off");
     }
@@ -308,6 +425,9 @@ public class AccessControl {
         p.setProperty("play.required", Boolean.toString(playRequired));
         if (playPassword != null) p.setProperty("play.password", playPassword);
         p.setProperty("maxSessions", Integer.toString(SessionManager.getMaxSessions()));
+        if (playersKey != null) p.setProperty("players.key", playersKey);
+        p.setProperty("saves.keptDays", Integer.toString(savesKeptDays));
+        if (!proxies.isEmpty()) p.setProperty("proxies.trusted", proxies.text());
         try {
             Path dir = settingsFile.getParentFile().toPath();
             Files.createDirectories(dir);

@@ -1,3 +1,4 @@
+// Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
 package s;
 
 //

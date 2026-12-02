@@ -2,91 +2,102 @@
 
 [← Back to the README](../README.md)
 
-How to install the module on a gateway, where its files go, how access control works, and how much
-the gateway needs. To build the module yourself, see [Building](building.md).
+How to install the module on a gateway, where its files go, how access works, and how much the
+gateway needs. Installing a release download? [install.md](install.md) is the short version. To
+build the module yourself, see [Building](building.md).
 
 - [Requirements](#requirements)
-- [Option A — Docker](#option-a--docker-recommended-for-local-development)
-- [Option B — Existing Ignition gateway](#option-b--existing-ignition-gateway)
+- [Install on a gateway](#install-on-a-gateway)
 - [Play](#play)
 - [Deployment File Locations](#deployment-file-locations)
 - [Key URLs](#key-urls)
 - [Access Control](#access-control)
+- [Reverse proxies](#reverse-proxies)
 - [Resource Requirements](#resource-requirements)
+- [Testing in Docker](#testing-in-docker)
 
 ---
 
 ## Requirements
 
-- Ignition gateway 8.3.0 or newer, self-hosted or Docker (tested 8.3.0 – 8.3.11-rc1; see
-  [Compatibility](../README.md#compatibility))
+- Ignition gateway 8.3.0 or newer (the tested versions are under
+  [Compatibility](../README.md#compatibility)); 2027.x with the experimental `-ign2027` build
 - A signed `.modl` (**recommended**, see [Signing the module](building.md#signing-the-module-recommended)),
   or, for development, a gateway set to allow unsigned modules (the
   `-Dignition.allowunsignedmodules=true` JVM option)
-- Docker + image `inductiveautomation/ignition:8.3.1` *(only for the container-based setup)*
+- The IWADs you want to play: the shareware `DOOM1.WAD` comes with this repository and the setup
+  zip; the commercial ones are your own
 - Enough CPU for the games you expect to run; see [Resource Requirements](#resource-requirements)
 
 ---
 
-## Option A — Docker (recommended for local development)
+## Install on a gateway
 
-Run once to create and configure the container (pick any container name):
-
-```bat
-scripts\setup-ignition-container.bat <container-name> [--allow-unsigned]     # Windows
-scripts/setup-ignition-container.sh <container-name> [--allow-unsigned]      # Linux/Mac
-```
-
-> **Warning:** if a container with that name already exists, setup **deletes and recreates it**,
-> and all gateway data in it is lost. The script asks you to type the name to confirm; `-y` skips
-> the prompt. Set `IGNITION_PORT` to publish the gateway on a host port other than 8088.
-
-By default the new gateway does **not** accept unsigned modules, so install the `-signed.modl`
-([Signing the module](building.md#signing-the-module-recommended)). For quick development with unsigned builds,
-add `--allow-unsigned`. You can switch an existing container later; this restarts it:
-
-```bat
-scripts\set-unsigned-modules.bat <container-name> on|off|status     # Windows
-scripts/set-unsigned-modules.sh <container-name> on|off|status      # Linux/Mac
-```
-
-To add or refresh assets (WADs, soundfonts, branding, PWADs) in an already-running container:
-
-```bat
-scripts\deploy-assets.bat <container-name> [-w] [-s] [-b] [-p] [--clean]    # Windows
-scripts/deploy-assets.sh <container-name> [-w] [-s] [-b] [-p] [--clean]     # Linux/Mac
-```
-
-With no flags, every category is deployed. `-w` deploys WADs, `-s` soundfonts, `-b` branding and
-`-p` PWADs. `--clean` deletes the selected categories in the container before redeploying them.
-
-Setup creates a local Ignition Docker container (using image `inductiveautomation/ignition:8.3.1`).
-It calls `deploy-assets` automatically, and you can re-run `deploy-assets` on its own at any time.
-All scripts can be run from any directory.
-
----
-
-## Option B — Existing Ignition gateway
-
-1. Use the `-signed.modl` build (**recommended**, see
-   [Signing the module](building.md#signing-the-module-recommended)). For development only, you can instead
-   allow unsigned modules: in `<ignition-install>/data/ignition.conf`, add
+1. Use the `-signed.modl` build (**recommended**). For development only, you can instead allow
+   unsigned modules: in `<ignition-install>/data/ignition.conf`, add
    `wrapper.java.additional.N=-Dignition.allowunsignedmodules=true`, where `N` is the next unused
    number after the existing `wrapper.java.additional` entries, then restart the gateway.
-2. Copy the IWADs into `<ignition-install>/user-lib/doom/iwads/`, and any PWADs into
-   `<ignition-install>/user-lib/doom/pwads/` (see [Deployment File Locations](#deployment-file-locations))
-3. Copy the soundfont JS files into `<ignition-install>/user-lib/doom/soundfonts/`
-4. Install the module: **Gateway Config → Modules → Install or Upgrade Module**, select the `.modl`
+2. Fetch the free assets (the shareware WAD and the soundfonts) and copy your own IWADs, straight
+   into the gateway's `user-lib/doom/`:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\get-assets.ps1 "C:\Program Files\Inductive Automation\Ignition\user-lib\doom"
+   powershell -ExecutionPolicy Bypass -File scripts\import-game-data.ps1 "C:\Games\Doom" "C:\Program Files\Inductive Automation\Ignition\user-lib\doom"
+   ```
+   ```bash
+   scripts/get-assets.sh /usr/local/bin/ignition/user-lib/doom
+   scripts/import-game-data.sh ~/doom /usr/local/bin/ignition/user-lib/doom
+   ```
+
+   Without the destination, both fill `assets/` instead, laid out the same way, for you to copy
+   over. `import-game-data` finds `DOOM.WAD`, `DOOM2.WAD`, `TNT.WAD`, `PLUTONIA.WAD` and
+   `DOOM1.WAD` anywhere under the folder you give it (Steam's and GOG's installs work as they are).
+   PWADs go in `user-lib/doom/pwads/` by hand.
+
+   On Linux, the folder must belong to the user the gateway runs as, since the module creates its
+   `players/` and `games/` folders there. Scripts run as root leave it owned by root, so hand it
+   over (the first column of `ps` names the gateway's user; Windows needs nothing):
+
+   ```bash
+   ps -eo user,args | grep '[i]gnition'
+   sudo chown -R <gateway user> /usr/local/bin/ignition/user-lib/doom
+   ```
+3. Install the module: **Gateway Config → Modules → Install or Upgrade Module**, select the `.modl`.
+
+Upgrading is the same: install the newer `.modl`. Settings, signed-in players' saves and the WADs
+are kept. Running games end with the restart, and an anonymous player's saves go with them.
 
 ---
 
 ## Play
 
-Open the dashboard at `/system/doom` on your gateway, for example
-`http://localhost:8088/system/doom` for a local Docker install. On the first visit it asks you to set
-a master password ([Access Control](#access-control)). From the dashboard, start a single-player
-game or create a deathmatch, and other players join from the Active Matches list or with the link
-the match creator shares.
+Open the start page at `/system/doom` on your gateway, for example
+`http://localhost:8088/system/doom`. On the first visit it asks you to set a master password
+([Access Control](#access-control)).
+
+- **Players.** The Player bar says who's playing. Anonymous is the default: the game's saves end
+  with it (End Game, a new game, the idle timeout, a gateway restart). **Sign In** with a name and
+  a password keeps your saves on the gateway, for any browser. A name and password the gateway
+  hasn't seen asks before making a new player, and can keep the anonymous game's saves. There's no
+  password reset: a forgotten password is a new player. The bar also holds this browser's mouse
+  settings (sensitivity, Y-axis, crosshair).
+- **Saves.** A signed-in player's saves show on the **Saves** card, newest first, with a picture,
+  the level and when it was saved. **Load** starts a game from one, and Single Player's
+  **Continue My Game** loads the newest. DOOM's own six save slots work as always (F2, F3), one set
+  per game and mod.
+- **The game** opens in a tab of its own, so the start page stays open. A new game replaces the one
+  running in that tab. The bar on top shows the game, level and skill, and has
+  **[Controls Help]**, **[Sound]**, **[Fullscreen]**, **[Quick Save]** (saves to your quick-save
+  slot without asking), **[End Game]** and **[Back]** (back to the start page). When the game
+  ends, the page says why and how to go on. After a quit from the game's menu it closes its tab
+  after 5 seconds, unless you choose to stay.
+- **Start with Full Health, Armor and Weapons**, on the Single Player card (off by default, kept
+  in this browser): the chosen level begins with every weapon the game has, full ammo, 200 blue
+  armor (as Doom's IDFA cheat) and 100 health, and again if you die there. No keys. Loading a save
+  gives nothing extra. Past that level the game is the usual one: the kit carries on to the next
+  levels, as anything picked up does, until you die.
+- **Deathmatch.** Create a match from the Deathmatch card; it opens with a link to share. The others
+  join with the link or with **Join** in the Matches list, and the match starts when everyone's in.
 
 ---
 
@@ -103,9 +114,15 @@ gateway for its `user-lib` folder, so the same layout works wherever Ignition is
 | `user-lib/doom/iwads/` | Game IWADs: DOOM1, DOOM, DOOM2, TNT, PLUTONIA (`.WAD`) |
 | `user-lib/doom/pwads/` | Optional PWADs and mods (`.wad`, `.pk3`, `.pk7`) |
 | `user-lib/doom/soundfonts/` | FluidR3_GM instrument JS files (music) |
-| `user-lib/doom/branding/` | Optional logo images shown on the dashboard (up to 3) |
-| `user-lib/doom/doom-settings.properties` | Module settings: master password hash, play password, max games. Created by the module |
+| `user-lib/doom/branding/` | Optional logo images shown on the start page (up to 3) |
+| `user-lib/doom/doom-settings.properties` | Module settings: master password hash, play password, max games, how long saves are kept, the trusted proxies, the key players' ids are made with. Created by the module |
+| `user-lib/doom/players/` | A folder per signed-in player: `player.properties` (the name, when they joined and last played) and a folder of saves per game (`DOOM2/`, `DOOM2+mymod/`), DOOM's six slots (`doomsav0.dsg` to `doomsav5.dsg`) with a small picture of each. Created by the module |
+| `user-lib/doom/games/` | Each anonymous game's own folder of saves. Deleted when the game ends, and cleared at every start |
 | `data/ignition.conf` | `-Dignition.allowunsignedmodules=true` JVM option, only for unsigned development builds |
+
+The module writes its own folders inside `user-lib/doom/`, so the gateway's user (`ignition` in
+Docker) must be able to write there; `scripts/deploy-assets` sees to that in Docker. If it can't,
+games still play, with their saves in a temporary folder and a warning in the gateway log.
 
 ---
 
@@ -115,25 +132,27 @@ All paths are relative to your Ignition gateway root (e.g. `http://localhost:808
 
 | Path | Description |
 |---|---|
-| `/system/doom` | Session landing page — start games, view active sessions |
-| `/system/doom/play` | Single-player (default WAD) |
-| `/system/doom/play?wad=DOOM2` | Single-player with WAD selection |
-| `/system/doom/play?wad=DOOM2&pwad=mymod.wad&skill=3` | Single-player with PWAD and skill level (0–4) |
-| `/system/doom/play?wad=DOOM2&mlook=0&autoaim=0` | Single-player with mouselook and autoaim set (`1` = on, the default) |
+| `/system/doom` | The start page: start games, sign in, saves, running games and matches |
+| `/system/doom/play?wad=DOOM2` | Start a single-player game (in the browser's game tab) |
+| `/system/doom/play?wad=DOOM2&pwad=mymod.wad&skill=3&warp=7` | With a PWAD, skill (0-4) and level (`warp=7` for MAP07, `warp=1,3` for E1M3) |
+| `/system/doom/play?wad=DOOM2&mlook=0&autoaim=0` | With mouselook and autoaim set (`1` = on, the default) |
+| `/system/doom/play?wad=DOOM2&warp=7&loadout=1` | Start with full health, armor and weapons (single player only; off by default) |
+| `/system/doom/play?wad=DOOM2&format=jpeg` | Stream JPEG frames instead of PNG, for less bandwidth (`match/create` takes it too) |
 | `/system/doom/match/create?wad=DOOM2&players=2` | Create a 2-player deathmatch (`mlook` and `autoaim` work here too, as match rules) |
 | `/system/doom/controls` | Controls reference (keyboard and mouse); no password needed |
-| `/system/doom/health` | JSON health + session/match status |
-| `/system/doom/?settings=1` | Dashboard with the Admin Settings panel open (the old `/system/doom/admin` URL redirects here) |
+| `/system/doom/licenses` | The licenses of the module and what it includes |
+| `/system/doom/health` | JSON: the gateway's load, the WADs, running games (a short reference, the player and level) and matches |
+| `/system/doom/?settings=1` | The start page with the Admin Settings panel open (the old `/system/doom/admin` URL redirects here) |
 
 When a play password is required, the `/play` and `/match/create` links only work after the
-password has been entered on the dashboard.
+password has been entered on the start page.
 
 ---
 
 ## Access Control
 
-**First visit.** The dashboard asks you to set a **master password**. To prove you own the gateway,
-you also need the **setup code** from the gateway log:
+**First visit.** The start page asks you to set a **master password**. To prove you own the
+gateway, you also need the **setup code** from the gateway log:
 
 ```
 DOOM setup code: XXXX-XXXX-XXXX  (enter it at /system/doom to set the master password)
@@ -144,29 +163,101 @@ module starts and after each use. You can choose **Not now** and set the passwor
 **[Admin Settings]**. If you forget the master password, use **Forgot it?** on the login prompt to
 reset it with the current setup code.
 
-**Admin Settings** (the **[Admin Settings]** link on the dashboard, master password required):
+**Admin Settings** (the **[Admin Settings]** link on the start page, master password required):
 
-- **Play password.** Off by default, so anyone who can reach the dashboard can play. Turn it on to
+- **Play password.** Off by default, so anyone who can reach the start page can play. Turn it on to
   make players enter a shared password before starting a single-player game or creating a match.
   Type your own, or click **Generate** for a strong one (16 characters such as
   `K7QM-2XRA-9DPF-HW4T`). Players can type it in any case, with or without dashes. Changing the
   password, or turning it on, asks players for the new one; games already running keep going. The
   owner never has to enter it.
 - **Joining a match never needs the play password**, only the match ID. Players join with the
-  link the match creator shares, or with the **Join** button in the dashboard's Active Matches list.
-  Anyone who can open the dashboard can therefore join any match that still has free slots.
-- **Max concurrent games**, which is saved across restarts.
+  link the match creator shares, or with the **Join** button in the start page's Matches list.
+  Anyone who can open the start page can therefore join any match that still has free slots.
+- **Max concurrent games** (default 8), which is saved across restarts.
+- **Saves kept**: how long a signed-in player's saves stay after their last game (1 to 90 days, or
+  Forever; default 7). Their folder and sign-in stay. Checked every hour.
+- **Trusted proxies**: the reverse proxies in front of the gateway, by address or range
+  (`10.20.0.5, 10.30.0.0/16`; none by default). See [Reverse proxies](#reverse-proxies).
 - **Change master password.** Other logged-in browsers are logged out.
 - When you're logged in, **End** buttons appear next to running games and matches.
+
+**Games and players.**
+
 - **A game belongs to the browser that started it.** Its id is in the play page's address, but
-  only that browser (it keeps a cookie for the gateway) can watch or play it, and the dashboard's
-  games list shows a short reference instead of the id. A match player is tied to their browser
+  only that browser (it keeps a cookie for the gateway) can watch or play it, and the start page's
+  Games list shows a short reference instead of the id. A match player is tied to their browser
   the same way. The game pages accept requests from this gateway's own pages only.
+- **One game per browser**: starting another ends the first.
+- **Signed-in players** are a name and a password, kept as nothing but a folder: its name comes from
+  a slow salted hash of both (PBKDF2, with a key kept in the settings file), and the password
+  itself isn't stored. Two players can share a name if their passwords differ.
 
 **How it's stored.** Settings are saved in `user-lib/doom/doom-settings.properties`. The master
 password is stored as a salted PBKDF2 hash, and the file is readable only by the gateway's user.
-After repeated wrong passwords or setup codes, further attempts are refused for a few minutes.
-Owner logins don't survive a gateway restart, so you log in again after one.
+After 5 wrong passwords or setup codes, further attempts from that address (behind a trusted
+proxy, the player's own) are refused for 5 minutes. Sign-ins are counted on their own: 5 that find no one, at most 20 in all, and 5 new
+players per address in 5 minutes. Owner logins don't survive a gateway restart, so you log in
+again after one.
+
+---
+
+## Reverse proxies
+
+Behind a reverse proxy (nginx, IIS, a load balancer), every request reaches the gateway from the
+proxy's address. List the proxy under **Trusted proxies** in Admin Settings, or the module can't
+tell players apart:
+
+| What | Without the proxy listed | With it listed |
+|---|---|---|
+| Lockouts (play password, admin login, setup code, sign-in, new players) | Five wrong guesses from anyone lock everyone out for 5 minutes | Counted per player's address |
+| Admin Settings' "This browser" line | The proxy's address | The player's address, "via proxy" |
+
+The proxy must send the client's address in `X-Forwarded-For`, appending to any it got (nginx:
+`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). The module joins every
+`X-Forwarded-For` line and reads the list from the right, so a client's own forged entry is never
+believed, and it ignores the header from anyone not listed.
+
+| The proxy should | Why |
+|---|---|
+| Pass the WebSocket (`/system/doom-ws`) with its `Upgrade` and `Connection` headers | Each play page holds one for input and sound. The page pings every 2 s |
+| Not buffer `/system/doom/frame/stream` (nginx: `proxy_buffering off`) | It's the game's picture, a never-ending stream of frames. A buffering proxy holds them back |
+| Pass the host and port the browser asked for (below) | The page's POSTs and its WebSocket must come from the gateway's own pages: their `Origin` has to match, or they get 403 and the page says **Connection Lost** |
+| Send `X-Forwarded-Proto: https` when it ends TLS | The module's cookies (browser, player, admin) are then marked `Secure` |
+
+This nginx setup works, with the proxy listed or not (tested with nginx 1.27 in front of a
+gateway, games played through it in Chrome):
+
+```nginx
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+server {
+    listen 80;
+    location / {
+        proxy_pass http://gateway-host:8088;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+| nginx's Host | Same-origin POSTs and the WebSocket |
+|---|---|
+| `$http_host` (above) | Work, listed or not |
+| `$host` | `$host` drops the port: works when the browser uses the default port (tested on 80), otherwise only with the proxy listed |
+| Left alone (nginx sends the gateway's address) | 403, unless the proxy is listed and sends `X-Forwarded-Host` |
+
+Have the proxy set `X-Forwarded-Host` itself, as above, rather than pass on one a client sent.
+Don't list addresses you don't control: a trusted proxy's `X-Forwarded-For` is believed, so a
+client behind a range listed by mistake could choose its own address and slip the lockouts.
 
 ---
 
@@ -184,9 +275,10 @@ overhead is negligible.
 | Live heap | ~16 MB | Budget about 50 MB of `-Xmx` per game to leave room for garbage collection |
 | Gateway process memory | ~18 MB | On top of the gateway's own footprint |
 | Threads | ~3 | Game loop, frame encoder, and their helpers |
-| Network, per viewer | ~2.5 MB/s (PNG, ~20 Mbit/s) or ~1.75 MB/s (JPEG, ~14 Mbit/s) | 35 frames/s; PNG frames ~75 KB, JPEG ~50 KB. The dashboard uses PNG |
+| Network, per viewer | ~2.5 MB/s (PNG, ~20 Mbit/s) or ~1.75 MB/s (JPEG, ~14 Mbit/s) | 35 frames/s; PNG frames ~75 KB, JPEG ~50 KB. Games stream PNG unless started with `format=jpeg` |
 | Web server threads | 1 per viewer | Each viewer's frame stream holds one of Ignition's web server threads (300 by default) |
 | Start-up | ~0.3 s to start, first frame in ~1 s | |
+| Disk, per signed-in player | Up to six saves per game and mod | A save in E1M3 is about 70 KB and its picture about 6 KB; bigger levels make bigger saves |
 
 **Totals for common sizes** (the 16-game row is extrapolated from the per-game figures):
 
@@ -205,12 +297,59 @@ overhead is negligible.
   gateway's own work (tags, Perspective sessions, historian) fit on the host's cores.
 - **Unattended games keep running.** A game keeps rendering when nobody is watching, for example
   after a browser tab is closed, until idle cleanup ends it after 10 minutes. The owner can end
-  games at once with the **End** buttons on the dashboard.
+  games at once with the **End** buttons on the start page.
 - **Bandwidth is significant over slow links.** One viewer uses about 20 Mbit/s with PNG, which
   matters on VPN or site-to-site connections.
 - **Memory is modest.** Even 16 games fit in an extra 1 GB of heap.
 
-These figures come from games idling at the start of E1M1. Busy scenes cost somewhat more CPU. In
-the test, frame delivery fell from 35 to about 27 frames per second per viewer once 4 or more
-viewers streamed at the same time. This may be a limit of the single test client rather than of the
-gateway.
+These figures come from games idling at the start of E1M1, measured on a fast machine; an average
+gateway host needs more CPU per game. Busy scenes cost somewhat more too. In the test, frame
+delivery fell from 35 to about 27 frames per second per viewer once 4 or more viewers streamed at
+the same time. This may be a limit of the single test client rather than of the gateway.
+
+---
+
+## Testing in Docker
+
+A throwaway gateway for development and testing. You need Docker.
+
+Four scripts, each as `.ps1` and `.sh`, taking the container name first:
+
+| Script | What it does |
+|---|---|
+| `setup-ignition-container` | Creates the gateway, installs the newest built module and the assets in `assets/`, commissions it, and waits until the module answers. Prints the login and the module's setup code |
+| `deploy-module` | Installs a new build into a running gateway and restarts it (the `-ign2027` build on a 2027 image) |
+| `deploy-assets` | Copies the IWADs, PWADs, soundfonts and logos in again (`-w -p -s -b` for some of them, `--clean` to empty those folders first) |
+| `set-unsigned-modules` | Turns unsigned modules `on` or `off` for an existing gateway, or shows the `status` |
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-ignition-container.ps1 doom-test           # Windows
+powershell -ExecutionPolicy Bypass -File scripts\setup-ignition-container.ps1 doom-test -Signed
+powershell -ExecutionPolicy Bypass -File scripts\deploy-module.ps1 doom-test
+powershell -ExecutionPolicy Bypass -File scripts\deploy-assets.ps1 doom-test
+```
+
+```bash
+scripts/setup-ignition-container.sh doom-test            # unsigned build; the gateway allows unsigned modules
+scripts/setup-ignition-container.sh doom-test --signed   # signed build; the gateway keeps its default security
+scripts/deploy-module.sh doom-test                       # install a new build and restart
+scripts/deploy-assets.sh doom-test                       # copy the assets in again
+```
+
+> **Warning:** `setup-ignition-container` deletes and recreates an existing container of the same
+> name, with all its gateway data. It asks you to type the name to confirm; `-Yes` / `-y` skips the
+> prompt.
+
+Defaults: port 18089, Ignition 8.3.1, a 3 GB heap, assets from `assets/` (fill it with
+`get-assets` and `import-game-data`). Options are `--port`, `--image`, `--data`, `--modl` (a
+specific build), `--signed`, `--heap` (MB) and `-y`, or `-Port`, `-Image`, `-Data`, `-Modl`,
+`-Signed`, `-Heap` and `-Yes` in PowerShell. The gateway login is `admin` with the password in `DOOM_TEST_ADMIN_PASSWORD` (default
+`doom-test-pw`). A gateway made without `--signed` allows unsigned modules through a JVM option
+fixed when it was created, so `set-unsigned-modules off` can't turn that off: make it again with
+`--signed`. `deploy-module` keeps the module file name the gateway first installed, since under
+another name the gateway sees two modules. It installs the `-ign2027` build on its own when the
+container's image tag starts with 2027; `--target 2027` / `-Target 2027` (or `8.3`) picks the
+build yourself. `docker rm -f <name>` removes the gateway.
+
+To check the module on several Ignition versions, see
+[Testing Ignition versions](building.md#testing-ignition-versions).

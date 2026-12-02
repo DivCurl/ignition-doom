@@ -23,7 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Per-engine P2P tikcmd-sync net driver for DOOM on Ignition Perspective.
+ * Per-engine P2P tikcmd-sync net driver for Ignition DOOM.
  *
  * Each player gets their OWN independent DOOM engine (DoomMain instance), and
  * this driver synchronizes them via a shared TikcmdBus: each engine publishes

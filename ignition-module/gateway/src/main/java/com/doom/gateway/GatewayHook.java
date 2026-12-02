@@ -40,7 +40,7 @@ public class GatewayHook extends AbstractGatewayModuleHook {
 
     private static final Logger logger = LoggerFactory.getLogger("DOOM.GatewayHook");
 
-    private static final String MODULE_VERSION = "1.1.0";
+    private static final String MODULE_VERSION = "1.2.0";
     private static final String MODULE_ID = "com.doom.perspective";
 
     private GatewayContext gatewayContext;
@@ -113,7 +113,7 @@ public class GatewayHook extends AbstractGatewayModuleHook {
 
     @Override
     public void startup(LicenseState activationState) {
-        logger.info("── Perspective DOOM | Mike Dillmann (DivCurl) | github.com/DivCurl/ignition-doom ──");
+        logger.info("── Ignition DOOM | Mike Dillmann (DivCurl) | github.com/DivCurl/ignition-doom ──");
         logger.info("DOOM Perspective Module — startup BEGIN");
 
         // Initialize SessionManager — does NOT start any engine, just stores the JAR URL

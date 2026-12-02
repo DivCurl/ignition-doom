@@ -77,6 +77,46 @@ public class SessionManager {
     private final URL    headlessRendererJar;
     /** Master/play passwords and persisted settings (doom-settings.properties in baseDir). */
     private final AccessControl access;
+    /** Signed-in players and their saves (user-lib/doom/players/) */
+    private final Players players;
+
+    Players players() { return players; }
+
+    /** Deletes the saves of players past the admin's days without play; those playing are playing. */
+    private void sweepPlayers() {
+        try {
+            List<java.nio.file.Path> playing = new ArrayList<>();
+            for (DoomSession s : sessions.values()) {
+                if (s.isRunning() && s.getPlayerDir() != null) playing.add(s.getPlayerDir());
+            }
+            players.sweep(access.getSavesKeptDays(), playing);
+        } catch (RuntimeException e) {
+            logger.warn("Player sweep failed: {}", e.toString());
+        }
+    }
+
+    /** This browser's running single-player games. */
+    List<DoomSession> gamesOf(String browser) {
+        List<DoomSession> out = new ArrayList<>();
+        if (browser == null) return out;
+        for (DoomSession s : sessions.values()) {
+            if (s.isRunning() && s.ownedBy(browser)) out.add(s);
+        }
+        return out;
+    }
+
+    /**
+     * Ends this browser's other single-player games: one game per browser, as one named game tab
+     * shows one (two games would also share a player's saves).
+     */
+    void endOtherGamesOf(String browser, String keepSessionId) {
+        for (DoomSession s : gamesOf(browser)) {
+            if (!s.getSessionId().equals(keepSessionId)) {
+                logger.info("Ending session {}: its browser started another game", s.getSessionId());
+                killSession(s.getSessionId());
+            }
+        }
+    }
     private final ConcurrentHashMap<String, DoomSession>          sessions   = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, MatchSession>         matches    = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Map<String, byte[]>>  soundCaches        = new ConcurrentHashMap<>();
@@ -97,6 +137,22 @@ public class SessionManager {
 
         // Loads persisted settings (may change max sessions) and logs the setup code.
         this.access = new AccessControl(new File(baseDir, "doom-settings.properties"));
+        this.players = new Players(new File(baseDir, "players").toPath(), access.playersKey());
+
+        // Engines' config folders and the save fallback left in the temp folder: leftovers too
+        File[] temps = new File(System.getProperty("java.io.tmpdir")).listFiles(
+            (d, n) -> n.startsWith("doom-session-") || n.equals("doom-saves"));
+        if (temps != null) for (File f : temps) DoomSession.deleteTree(f);
+
+        // Games' own folders left by a restart or a crash: no game runs yet, so all are leftovers
+        File games = gamesDir();
+        if (games.isDirectory()) {
+            File[] left = games.listFiles();
+            if (left != null && left.length > 0) {
+                for (File f : left) DoomSession.deleteTree(f);
+                logger.info("SessionManager init — cleared {} leftover game folder(s) in {}", left.length, games);
+            }
+        }
 
         logger.info("SessionManager init — headless-renderer.jar: {}", headlessRendererJar);
         logger.info("SessionManager init — asset directory:        {}", baseDir);
@@ -110,6 +166,8 @@ public class SessionManager {
             return t;
         });
         reaper.scheduleAtFixedRate(this::reapExpiredSessions, 60, 60, TimeUnit.SECONDS);
+        // Signed-in players' saves past the admin's days without play (Players.sweep)
+        reaper.scheduleAtFixedRate(this::sweepPlayers, 5 * 60, 60 * 60, TimeUnit.SECONDS);
         logger.info("SessionManager ready");
     }
 
@@ -145,6 +203,25 @@ public class SessionManager {
                                    int startEp, int startMap, int skill,
                                    String frameFormat, String pwadName,
                                    GameplayOptions options) throws Exception {
+        return getOrCreate(sessionId, wadName, startEp, startMap, skill, frameFormat, pwadName, options, null);
+    }
+
+    /**
+     * As above, for a player: a signed-in player's game saves in their folder for that game
+     * (Players), an anonymous one's (null) in a folder of the game's own, gone when it ends.
+     */
+    public DoomSession getOrCreate(String sessionId, String wadName,
+                                   int startEp, int startMap, int skill,
+                                   String frameFormat, String pwadName,
+                                   GameplayOptions options, Players.Info player) throws Exception {
+        return getOrCreate(sessionId, wadName, startEp, startMap, skill, frameFormat, pwadName, options, player, -1);
+    }
+
+    /** As above, starting from a save slot (0-5) of the player's folder for the game; -1: none. */
+    public DoomSession getOrCreate(String sessionId, String wadName,
+                                   int startEp, int startMap, int skill,
+                                   String frameFormat, String pwadName,
+                                   GameplayOptions options, Players.Info player, int startSave) throws Exception {
         // Return existing running session
         DoomSession existing = sessions.get(sessionId);
         if (existing != null && existing.isRunning()) {
@@ -176,14 +253,29 @@ public class SessionManager {
 
         // Create and start session
         DoomSession session = new DoomSession(sessionId, wadPath, headlessRendererJar);
+        String gameKey = Players.gameKey(wadPath, pwadPath);
+        session.setGameKey(gameKey);
+        java.nio.file.Path playerGameDir = player != null ? Players.gameDir(player, gameKey) : null;
+        if (playerGameDir != null) {
+            // The player's own folder for this game, kept between games
+            session.setSaveDir(playerGameDir.toFile(), false);
+            session.setPlayer(player.name, player.dir);
+            players.touch(player);
+        } else {
+            // The game's own save folder, gone when it ends
+            session.setSaveDir(new File(gamesDir(), sessionId), true);
+        }
+        session.setStartSave(startSave);
         session.setFrameFormat(frameFormat);
         session.setPwadPath(pwadPath);
-        session.setGameplayOptions(options);
+        // A save holds what the player had: no loadout when starting from one
+        session.setGameplayOptions(startSave >= 0 && options != null ? options.withoutLoadout() : options);
         sessions.put(sessionId, session);
         try {
             session.start(startEp, startMap, skill);
         } catch (Exception e) {
             sessions.remove(sessionId);
+            session.stop();   // its engine, class loader and (anonymous) save folder
             throw e;
         }
 
@@ -422,6 +514,20 @@ public class SessionManager {
         StringBuilder json = new StringBuilder();
         json.append("{");
         json.append("\"status\":\"ok\",");
+        json.append("\"module\":\"").append(esc(GatewayHook.getModuleVersion())).append("\",");
+        json.append("\"ignition\":\"").append(esc(GatewayHook.getIgnitionVersion())).append("\",");
+        // The gateway as a whole, as the other pages show it: cores, the gateway process's CPU, its heap
+        Runtime rt = Runtime.getRuntime();
+        double cpu = -1;
+        java.lang.management.OperatingSystemMXBean os = java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+        if (os instanceof com.sun.management.OperatingSystemMXBean) {
+            cpu = ((com.sun.management.OperatingSystemMXBean) os).getProcessCpuLoad();
+        }
+        json.append("\"gateway\":{\"cores\":").append(rt.availableProcessors())
+            .append(",\"cpuPercent\":").append(cpu < 0 ? -1 : Math.round(cpu * 1000) / 10.0)
+            .append(",\"heapUsedMB\":").append((rt.totalMemory() - rt.freeMemory()) / (1024 * 1024))
+            .append(",\"heapMaxMB\":").append(rt.maxMemory() / (1024 * 1024))
+            .append("},");
         json.append("\"uptimeSeconds\":").append(uptimeSec).append(",");
         json.append("\"activeSessions\":").append(active.size()).append(",");
         json.append("\"maxSessions\":").append(getMaxSessions()).append(",");
@@ -450,6 +556,9 @@ public class SessionManager {
             json.append("{");
             json.append("\"ref\":\"").append(esc(s.getRef())).append("\",");
             json.append("\"wad\":\"").append(esc(s.getWadName())).append("\",");
+            json.append("\"player\":").append(s.getPlayerName() == null ? "null" : "\"" + esc(s.getPlayerName()) + "\"").append(",");
+            String level = PlayerRoutes.levelName(s);
+            json.append("\"level\":").append(level == null ? "null" : "\"" + esc(level) + "\"").append(",");
             json.append("\"idleMs\":").append(s.getIdleMs()).append(",");
             json.append("\"uptimeMs\":").append(s.getUptimeMs());
             json.append("}");
@@ -545,6 +654,25 @@ public class SessionManager {
 
         logger.warn("WAD not found: '{}' in {}", wadName, wadDir);
         return null;
+    }
+
+    /**
+     * The PWAD whose save folder name part is this (a save folder's "DOOM2+wow"), or null: only the
+     * files the start page lists (.wad, .pk3, .pk7), a .wad first, so a readme beside it can't stand in.
+     */
+    String pwadFileForStem(String stem) {
+        File[] files = new File(pwadDir).listFiles();
+        if (stem == null || files == null) return null;
+        String best = null;
+        for (File f : files) {
+            String n = f.getName();
+            String lower = n.toLowerCase(java.util.Locale.ROOT);
+            if (!f.isFile() || !(lower.endsWith(".wad") || lower.endsWith(".pk3") || lower.endsWith(".pk7"))) continue;
+            if (!Players.stem(n).equalsIgnoreCase(stem)) continue;
+            if (lower.endsWith(".wad")) return n;
+            if (best == null || n.compareToIgnoreCase(best) < 0) best = n;
+        }
+        return best;
     }
 
     /**
@@ -725,10 +853,9 @@ public class SessionManager {
     /** Returns seconds elapsed since this SessionManager was created. */
     public long getUptimeSec() { return (System.currentTimeMillis() - startTimeMs) / 1000; }
 
-    /**
-     * Forcibly terminates a session by ID and removes it from the session map.
-     * Safe to call even if the session is already stopped or not found.
-     */
+    /** The parent of each running game's own folder (its saves while it runs): user-lib/doom/games/ */
+    File gamesDir() { return new File(baseDir, "games"); }
+
     /** Ends the game with this public reference ({@link DoomSession#getRef()}); false if none has it. */
     public boolean killSessionByRef(String ref) {
         if (ref == null || ref.isBlank()) return false;
@@ -741,6 +868,10 @@ public class SessionManager {
         return false;
     }
 
+    /**
+     * Forcibly terminates a session by ID and removes it from the session map.
+     * Safe to call even if the session is already stopped or not found.
+     */
     public void killSession(String sessionId) {
         DoomSession session = sessions.remove(sessionId);
         if (session == null) {

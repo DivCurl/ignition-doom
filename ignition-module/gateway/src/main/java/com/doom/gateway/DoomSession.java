@@ -25,6 +25,7 @@ import com.doom.common.TikcmdBus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.net.URL;
 import java.util.Set;
 
@@ -68,6 +69,8 @@ public class DoomSession {
     public void setFrameFormat(String format) { this.frameFormat = format; }
 
     public void setPwadPath(String path) { this.pwadPath = path; }
+    /** The PWAD's file name (no folder), or null without one. */
+    public String getPwadFileName() { return pwadPath == null ? null : new File(pwadPath).getName(); }
 
     /** Mouselook / autoaim for this engine. Set before start(). */
     private volatile GameplayOptions gameplayOptions = GameplayOptions.DEFAULTS;
@@ -140,9 +143,27 @@ public class DoomSession {
             runner.setPwadPath(pwadPath);
             runner.setGameplayOptions(gameplayOptions);
             runner.setCrosshair(crosshair);
+            File dir = saveDir;
+            if (dir != null) {
+                if (!dir.isDirectory() && !dir.mkdirs()) {
+                    // Never fail a game over its saves: a private temporary folder instead, so saves
+                    // still don't land in the gateway's working directory
+                    File fallback = new File(System.getProperty("java.io.tmpdir"), "doom-saves/" + sessionId);
+                    logger.warn("Can't make the save folder {} (is user-lib/doom writable by the gateway?);"
+                        + " this game's saves go in {} and end with it", dir, fallback);
+                    fallback.mkdirs();
+                    dir = fallback;
+                    saveDir = fallback;
+                    savesEndWithGame = true;
+                }
+                runner.setSaveDir(dir.getAbsolutePath() + File.separator);
+                runner.setSaveListener(this::onSaved);
+                if (startSave >= 0) runner.setStartSave(startSave);
+            }
 
             // 3. Start the engine (blocks until init completes or 30s timeout)
-            String configDir = "/tmp/doom-session-" + sessionId + "/";
+            configDir().mkdirs();
+            String configDir = configDir().getAbsolutePath() + File.separator;
             runner.start(wadPath, configDir, 640, 400, startEp, startMap, skill);
 
             started = true;
@@ -186,7 +207,163 @@ public class DoomSession {
             catch (Exception e) { logger.warn("Error closing ClassLoader for {}", sessionId, e); }
             classLoader = null;
         }
+        deleteTree(configDir());
+        File dir;
+        boolean temporary;
+        synchronized (this) {   // as becomePlayers sees them: never a player's folder taken for the game's own
+            dir = saveDir;
+            temporary = savesEndWithGame;
+        }
+        if (dir != null && temporary) {
+            deleteTree(dir);
+        }
         logger.info("DoomSession stopped: session={}", sessionId);
+    }
+
+    // ── Saves ─────────────────────────────────────────────────────────────────
+
+    /** Width of a save's picture (the Saves card's thumbnail); DOOM's frames are 640x400. */
+    static final int PICTURE_WIDTH = 192;
+
+    private volatile File saveDir;
+    private volatile boolean savesEndWithGame;
+
+    /**
+     * The folder this game's saves go in, set before {@link #start}. When {@code endWithGame}, the
+     * folder is the game's own and is deleted when it stops (an anonymous player isn't coming back).
+     */
+    void setSaveDir(File dir, boolean endWithGame) {
+        this.saveDir = dir;
+        this.savesEndWithGame = endWithGame;
+    }
+
+    File getSaveDir() { return saveDir; }
+
+    boolean savesEndWithGame() { return savesEndWithGame; }
+
+    private volatile int startSave = -1;
+
+    /** A save slot of the save folder to start from (before {@link #start}); -1: the title screen. */
+    void setStartSave(int slot) { this.startSave = slot; }
+
+    // ── Player ────────────────────────────────────────────────────────────────
+
+    private volatile String playerName;               // null: anonymous
+    private volatile java.nio.file.Path playerDir;    // the signed-in player's folder
+    private volatile String gameKey;                  // the game's save folder name (Players.gameKey)
+
+    void setPlayer(String name, java.nio.file.Path dir) { this.playerName = name; this.playerDir = dir; }
+    /** The signed-in player's name, or null for an anonymous game. */
+    String getPlayerName() { return playerName; }
+    java.nio.file.Path getPlayerDir() { return playerDir; }
+    void setGameKey(String key) { this.gameKey = key; }
+    String getGameKey() { return gameKey; }
+
+    /** Copies a game's saves from its old folder into the player's; answers how many. */
+    interface SaveMover { int move(java.nio.file.Path from) throws java.io.IOException; }
+
+    /**
+     * A player signed in while playing this anonymous game and keeps its saves. The game saves in
+     * the player's folder from now on; then, once a save the engine had begun in the old folder is
+     * written, the old saves are copied over and the game's own folder goes. Answers how many saves
+     * were kept.
+     */
+    int becomePlayers(String name, java.nio.file.Path dir, File newSaveDir, SaveMover keep) throws java.io.IOException {
+        File old;
+        boolean oldTemporary;
+        synchronized (this) {
+            old = saveDir;
+            oldTemporary = savesEndWithGame;
+            newSaveDir.mkdirs();
+            saveDir = newSaveDir;
+            savesEndWithGame = false;
+            setPlayer(name, dir);
+            ISessionRunner r = runner;
+            if (r != null) r.setSaveDir(newSaveDir.getAbsolutePath() + File.separator);
+        }
+        if (old == null || old.equals(newSaveDir)) return 0;
+        try {
+            Thread.sleep(500);   // a save being written finishes (its picture follows the new folder)
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        int kept = keep.move(old.toPath());
+        if (oldTemporary) deleteTree(old);
+        return kept;
+    }
+
+    /** {episode, map, state} as {@link ISessionRunner#currentLevel()}, or null. */
+    int[] currentLevel() {
+        ISessionRunner r = runner;
+        return r == null ? null : r.currentLevel();
+    }
+
+    /** True once the game has ended on an error rather than a quit (see {@link ISessionRunner#endedWithError()}). */
+    boolean endedWithError() {
+        ISessionRunner r = runner;
+        return r != null && r.endedWithError();
+    }
+
+    /** The game's quick save (see {@link ISessionRunner#quickSave()}); false if not in a level. */
+    public boolean quickSave() {
+        ISessionRunner r = runner;
+        if (r == null || saveDir == null) return false;
+        touch();
+        return r.quickSave();
+    }
+
+    /** The engine's file for a save slot (Mocha DOOM's name: doomsav0.dsg to doomsav5.dsg). */
+    static File saveFile(File dir, int slot) { return new File(dir, "doomsav" + slot + ".dsg"); }
+
+    /** The picture kept beside a save slot. */
+    static File pictureFile(File dir, int slot) { return new File(dir, "doomsav" + slot + ".jpg"); }
+
+    /**
+     * A save was written (the game thread): keep a picture of the game. Taken a moment later, once
+     * the save menu has gone from the screen, from the frame the player sees, scaled down as JPEG.
+     */
+    private void onSaved(int slot) {
+        if (saveDir == null) return;
+        Thread t = new Thread(() -> {
+            try {
+                Thread.sleep(300);
+                File dir = saveDir;   // after the wait: a sign-in may have moved the game's saves
+                if (dir == null || !dir.isDirectory()) return;
+                byte[] frame = getCurrentFrameBytes();
+                if (frame == null || frame.length == 0) return;
+                java.awt.image.BufferedImage src = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(frame));
+                if (src == null) return;
+                int h = Math.max(1, Math.round(PICTURE_WIDTH * src.getHeight() / (float) src.getWidth()));
+                java.awt.image.BufferedImage out = new java.awt.image.BufferedImage(PICTURE_WIDTH, h,
+                    java.awt.image.BufferedImage.TYPE_INT_RGB);
+                java.awt.Graphics2D g = out.createGraphics();
+                g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                    java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g.drawImage(src, 0, 0, PICTURE_WIDTH, h, null);
+                g.dispose();
+                File tmp = new File(dir, "doomsav" + slot + ".jpg.tmp");
+                javax.imageio.ImageIO.write(out, "jpg", tmp);
+                java.nio.file.Files.move(tmp.toPath(), pictureFile(dir, slot).toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                logger.warn("Save picture failed for session {} slot {}: {}", sessionId, slot, e.toString());
+            }
+        }, "DOOM-SavePicture");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** The engine's own folder (its config), in the temp folder; deleted when the game stops. */
+    private File configDir() {
+        return new File(System.getProperty("java.io.tmpdir"), "doom-session-" + sessionId);
+    }
+
+    static void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        if (!f.delete() && f.exists()) logger.warn("Couldn't delete {}", f);
     }
 
     /** Updates the last-activity timestamp (called on every client request). */
@@ -348,7 +525,8 @@ public class DoomSession {
             runner.setGameplayOptions(gameplayOptions);
             runner.setCrosshair(crosshair);
 
-            String configDir = "/tmp/doom-session-" + sessionId + "/";
+            configDir().mkdirs();
+            String configDir = configDir().getAbsolutePath() + File.separator;
             runner.startP2P(wadPath, configDir, 640, 400, startEp, startMap, skill,
                             numPlayers, bus, playerSlot);
 

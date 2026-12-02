@@ -206,10 +206,30 @@ public interface event_t {
     final class keyevent_t implements event_t {
         public evtype_t type;
         public ScanCode sc;
+        /**
+         * The character the key types, or -1 for the scan code's own (sc.c, read when asked: the
+         * ScanCode enum makes its events before it sets c). The cheat codes read it.
+         */
+        private final int typed;
 
         public keyevent_t(evtype_t type, ScanCode sc) {
+            this(type, sc, -1);
+        }
+
+        /**
+         * A key that acts as {@code sc} but types {@code c}: a letter bound to a game action (W
+         * moving forward as the up arrow) still spells cheat codes, as in Chocolate Doom, whose
+         * events carry the bound key (data1) and the typed character (data2) apart.
+         */
+        public keyevent_t(evtype_t type, ScanCode sc, int c) {
             this.type = type;
             this.sc = sc;
+            this.typed = c;
+        }
+
+        /** The character the key types (Chocolate Doom's data2). */
+        private char c() {
+            return typed >= 0 ? (char) typed : sc.c;
         }
 
         @Override
@@ -245,23 +265,23 @@ public interface event_t {
 
         @Override
         public boolean ifKeyChar(IntPredicate scCharCondition) {
-            return scCharCondition.test(sc.c);
+            return scCharCondition.test(c());
         }
 
         @Override
         public boolean withKeyChar(IntConsumer scCharConsumer) {
-            scCharConsumer.accept(sc.c);
+            scCharConsumer.accept(c());
             return true;
         }
 
         @Override
         public boolean ifKeyAsciiChar(IntPredicate scAsciiCharCondition) {
-            return sc.c > 255 ? false : ifKeyChar(scAsciiCharCondition);
+            return c() > 255 ? false : ifKeyChar(scAsciiCharCondition);
         }
 
         @Override
         public boolean withKeyAsciiChar(IntConsumer scAsciiCharConsumer) {
-            return sc.c > 255 ? false : withKeyChar(scAsciiCharConsumer);
+            return c() > 255 ? false : withKeyChar(scAsciiCharConsumer);
         }
         
         @Override

@@ -55,6 +55,8 @@ public class MatchSession {
     public void setFrameFormat(String format) { this.frameFormat = format; }
 
     public void setPwadPath(String path) { this.pwadPath = path; }
+    /** The mod's file name, or null. */
+    public String getPwadFileName() { return pwadPath == null ? null : new java.io.File(pwadPath).getName(); }
 
     /**
      * Match rules chosen by the host (ZDoom "allow freelook" / "allow autoaim"
@@ -63,6 +65,7 @@ public class MatchSession {
     private volatile GameplayOptions gameplayOptions = GameplayOptions.DEFAULTS;
 
     public void setGameplayOptions(GameplayOptions options) {
+        if (options != null) options = options.withoutLoadout();   // single player only
         if (options != null) this.gameplayOptions = options;
     }
 
@@ -279,10 +282,36 @@ public class MatchSession {
     }
 
     /** Whether a request naming this player id comes from some other browser than the player's. */
+    /** True only if this player was claimed by this browser (unknown players are no one's). */
+    boolean isPlayersBrowser(String browserSessionId, String browser) {
+        if (browserSessionId == null || browser == null) return false;
+        return browser.equals(browserOfPlayer.get(browserSessionId));
+    }
+
     boolean isOtherBrowser(String browserSessionId, String browser) {
         if (browserSessionId == null) return false;
         String held = browserOfPlayer.get(browserSessionId);
         return held != null && !held.equals(browser);
+    }
+
+    /**
+     * The player's [Leave]: in the lobby their slot is free again for someone else; in a running
+     * match they leave at once, as a player whose browser has gone does.
+     */
+    public void leave(String browserSessionId) {
+        Integer slot = slotByBrowser.get(browserSessionId);
+        if (slot == null) return;
+        synchronized (this) {
+            if (!enginesStarted) {
+                slotByBrowser.remove(browserSessionId);
+                browserBySlot[slot] = null;
+                browserOfPlayer.remove(browserSessionId);
+                lastSeenMs.remove(browserSessionId);
+                logger.info("Match {} — slot {} left in the lobby", matchId, slot);
+                return;
+            }
+        }
+        playerLeft(slot, "left the match");
     }
 
     public synchronized int assignSlot(String browserSessionId) {

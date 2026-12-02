@@ -6,6 +6,7 @@ package automap;
 // $Id: Map.java,v 1.37 2012/09/24 22:36:28 velktron Exp $
 //
 // Copyright (C) 1993-1996 by id Software, Inc.
+// Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License

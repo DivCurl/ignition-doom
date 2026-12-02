@@ -101,9 +101,17 @@ public class SessionRunner implements ISessionRunner {
     private int               p2pSlot    = 0;
 
     // ── Input ────────────────────────────────────────────────────────────────
-    private final AtomicReference<Set<Integer>> currentPressedKeys =
-        new AtomicReference<>(Collections.emptySet());
-    private Set<Integer> prevKeys = new HashSet<>();
+    // The browser sends the keys held after each press or release. Each message's changes go on a
+    // queue, in the order they came, and the next tic posts them all: as the engine's own event
+    // queue, a key pressed and let go between two tics still counts once, and keys typed fast
+    // reach the cheat codes in the order typed (not once a tic, in key-code order).
+    private final Object keyLock = new Object();
+    /** The keys held by the browser's last message (under keyLock). */
+    private Set<Integer> browserKeys = new HashSet<>();
+    /** Key changes not yet posted, {key code, 1 down / 0 up}, oldest first (under keyLock). */
+    private final java.util.ArrayDeque<int[]> keyChanges = new java.util.ArrayDeque<>();
+    /** Changes queued at most, so a flood of messages can't grow it without bound. */
+    private static final int MAX_QUEUED_KEY_CHANGES = 512;
 
     // Mouse movement and wheel steps since the last tic (written by WebSocket threads).
     private final AtomicInteger mouseDx    = new AtomicInteger();
@@ -159,7 +167,7 @@ public class SessionRunner implements ISessionRunner {
         m.put(38, g.Signals.ScanCode.SC_UP);
         m.put(39, g.Signals.ScanCode.SC_RIGHT);
         m.put(40, g.Signals.ScanCode.SC_DOWN);
-        // Letters (excluding W, S — handled specially in sendCheatKeys and above)
+        // Letters (W and S above; keyEvent makes them type their letters too)
         m.put(66, g.Signals.ScanCode.SC_B);  m.put(67, g.Signals.ScanCode.SC_C);
         m.put(69, g.Signals.ScanCode.SC_E);  m.put(70, g.Signals.ScanCode.SC_F);
         m.put(71, g.Signals.ScanCode.SC_G);  m.put(72, g.Signals.ScanCode.SC_H);
@@ -187,7 +195,7 @@ public class SessionRunner implements ISessionRunner {
         m.put(9,   g.Signals.ScanCode.SC_TAB);
         m.put(8,   g.Signals.ScanCode.SC_BACKSPACE);
         m.put(19,  g.Signals.ScanCode.SC_PAUSE);
-        // Keyboard look (Heretic keys): Page Up / Page Down look, End centres the view
+        // Keyboard look (Heretic keys): Page Up / Page Down look, End centers the view
         m.put(33,  g.Signals.ScanCode.SC_PGUP);
         m.put(34,  g.Signals.ScanCode.SC_PGDOWN);
         m.put(35,  g.Signals.ScanCode.SC_END);
@@ -329,7 +337,22 @@ public class SessionRunner implements ISessionRunner {
 
     @Override
     public void updatePressedKeys(Set<Integer> pressedKeys) {
-        currentPressedKeys.set(new HashSet<>(pressedKeys));
+        synchronized (keyLock) {
+            // Releases first, then presses; keys the game has no use for are left out
+            for (Integer kc : browserKeys) {
+                if (!pressedKeys.contains(kc)) keyChanges.add(new int[] {kc, 0});
+            }
+            Set<Integer> held = new HashSet<>();
+            for (Integer kc : pressedKeys) {
+                if (kc == null || !KEY_MAP.containsKey(kc)) continue;
+                if (!browserKeys.contains(kc)) {
+                    if (keyChanges.size() >= MAX_QUEUED_KEY_CHANGES) continue;   // dropped, release and all
+                    keyChanges.add(new int[] {kc, 1});
+                }
+                held.add(kc);
+            }
+            browserKeys = held;
+        }
     }
 
     @Override
@@ -368,6 +391,63 @@ public class SessionRunner implements ISessionRunner {
             }
         }
     }
+
+    // ── ISessionRunner: Saves ────────────────────────────────────────────────
+
+    private volatile String saveDir;
+    private volatile java.util.function.IntConsumer saveListener;
+    private volatile int startSave = -1;
+
+    @Override
+    public void setStartSave(int slot) { this.startSave = slot; }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void setSaveDir(String dir) {
+        this.saveDir = dir;
+        // Also while the game runs (a player signing in keeps an anonymous game's saves)
+        Object dm = doomMain;
+        if (dm != null && dir != null) ((doom.DoomMain<byte[], byte[]>) dm).saveDir = dir;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public int[] currentLevel() {
+        Object o = doomMain;
+        if (o == null || !initialized) return null;
+        doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) o;
+        defines.gamestate_t gs = dm.gamestate;
+        // The title screen's demos play levels too: they count as the title
+        if (dm.demoplayback || !dm.usergame) return new int[] {dm.gameepisode, dm.gamemap, 3, -1};
+        int state = gs == defines.gamestate_t.GS_LEVEL ? 0
+            : gs == defines.gamestate_t.GS_INTERMISSION ? 1
+            : gs == defines.gamestate_t.GS_FINALE ? 2 : 3;
+        return new int[] {dm.gameepisode, dm.gamemap, state, dm.gameskill == null ? -1 : dm.gameskill.ordinal()};
+    }
+
+    @Override
+    public void setSaveListener(java.util.function.IntConsumer listener) { this.saveListener = listener; }
+
+    /** Set by quickSave(), taken by the game thread at its next frame. */
+    private volatile boolean quickSaveRequested;
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public boolean quickSave() {
+        int[] at = currentLevel();
+        if (at == null || at[2] != 0) return false;
+        // Not over an open menu (or a save's name being typed): Esc first, as with F6's prompt
+        Object o = doomMain;
+        if (o != null && ((doom.DoomMain<byte[], byte[]>) o).menuactive) return false;
+        quickSaveRequested = true;
+        return true;
+    }
+
+    /** Set when the game thread ended on an error rather than a quit. */
+    private volatile boolean endedWithError;
+
+    @Override
+    public boolean endedWithError() { return endedWithError; }
 
     @Override
     @SuppressWarnings("unchecked")
@@ -530,12 +610,9 @@ public class SessionRunner implements ISessionRunner {
                         logger.error("Error encoding frame", e);
                     }
                 } else {
-                    try {
-                        Thread.sleep(5);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
+                    // Until the game thread hands over a frame (it wakes this thread), at most 5 ms
+                    java.util.concurrent.locks.LockSupport.parkNanos(5_000_000L);
+                    if (Thread.currentThread().isInterrupted()) break;
                 }
             }
         }, "doom-encoder");
@@ -588,6 +665,13 @@ public class SessionRunner implements ISessionRunner {
                 argList.addAll(Arrays.asList("-file", pwadPath));
                 logger.info("PWAD loaded: {}", pwadPath);
             }
+            // The save folder before the engine starts (so -loadgame finds the save), and a save
+            // to start from: the engine then skips its title and demos and goes straight in
+            if (saveDir != null) doom.DoomMain.initialSaveDir = saveDir;
+            if (startSave >= 0 && startSave < 6) {
+                argList.addAll(Arrays.asList("-loadgame", String.valueOf(startSave)));
+                logger.info("Starting from save slot {}", startSave);
+            }
             String[] args = argList.toArray(new String[0]);
             logger.info("DOOM args: {}", Arrays.toString(args));
 
@@ -619,6 +703,13 @@ public class SessionRunner implements ISessionRunner {
 
             // Remap movement keys to arrow scan codes (WASD + arrows both work)
             doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) doomMain;
+
+            // The game's save folder and save listener (set before start)
+            if (saveDir != null) dm.saveDir = saveDir;
+            dm.saveListener = saveListener;
+
+            // Input goes in as each tic starts, so it makes that tic (see DoomMain.startTicHook)
+            dm.startTicHook = this::processInputEvents;
             dm.key_up          = g.Signals.ScanCode.SC_UP.ordinal();
             dm.key_down        = g.Signals.ScanCode.SC_DOWN.ordinal();
             dm.key_left        = g.Signals.ScanCode.SC_LEFT.ordinal();
@@ -638,6 +729,9 @@ public class SessionRunner implements ISessionRunner {
             GameplayOptions opts = gameplayOptions;
             dm.mouselook = opts.isMouselook();
             dm.autoaim   = opts.isAutoaim();
+            // Single player only: the new game's first level begins with the full loadout, and a
+            // game started from a save never does (the engine also skips netgames and loads)
+            dm.loadout   = opts.isLoadout() && !p2pMode && startSave < 0;
             dm.crosshair = crosshairOn;
             logger.info("Gameplay options: {}", opts);
 
@@ -651,7 +745,7 @@ public class SessionRunner implements ISessionRunner {
             }
 
             // Auto-warp to MAP01/E1M1 when a PWAD is loaded without an explicit warp target.
-            // Matches typical source port behaviour: -file mymod.wad drops straight into the first map.
+            // Matches typical source port behavior: -file mymod.wad drops straight into the first map.
             //
             // Cannot use DeferedInitNew() here: setupLoop() checks autostart before entering DoomLoop().
             // When autostart==false it calls StartTitle() which sets gameaction=ga_nothing, wiping any
@@ -680,6 +774,7 @@ public class SessionRunner implements ISessionRunner {
             if (msg.contains("quit requested") || msg.contains("interrupted")) {
                 logger.info("DOOM game thread: clean exit ({})", msg);
             } else {
+                endedWithError = true;   // the page says so, rather than treat it as a quit
                 logger.error("DOOM game thread error: {}", msg, e);
             }
         } finally {
@@ -722,6 +817,11 @@ public class SessionRunner implements ISessionRunner {
         }
 
         processInputEvents();
+        if (quickSaveRequested && doomMain != null) {
+            quickSaveRequested = false;
+            doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) doomMain;
+            if (dm.menu != null) dm.menu.quickSaveNow();
+        }
         collectSoundEvents();
         collectMusicState();
 
@@ -730,6 +830,8 @@ public class SessionRunner implements ISessionRunner {
         byte[] fbCopy  = Arrays.copyOf(frameData.framebuffer, frameData.framebuffer.length);
         byte[] palCopy = Arrays.copyOf(frameData.palette,     frameData.palette.length);
         pendingRawFrame.set(new FrameData(fbCopy, palCopy, frameData.width, frameData.height));
+        Thread enc = encoderThread;
+        if (enc != null) java.util.concurrent.locks.LockSupport.unpark(enc);
 
         int frame = frameCounter.getAndIncrement();
         if (frame % (35 * 5) == 0) {
@@ -756,15 +858,35 @@ public class SessionRunner implements ISessionRunner {
         doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) doomMain;
         dm.crosshair = crosshairOn;
         processMouseInput(dm);
-        Set<Integer> current = currentPressedKeys.get();
+        // The key changes since the last tic, in order; the engine's event ring holds 64
+        int[][] changes;
+        synchronized (keyLock) {
+            int n = Math.min(keyChanges.size(), MAX_KEY_CHANGES_PER_TIC);
+            changes = new int[n][];
+            for (int i = 0; i < n; i++) changes[i] = keyChanges.poll();
+        }
+        for (int[] ch : changes) injectKeyEvent(dm, ch[0], ch[1] == 1);
+    }
 
-        for (Integer kc : current) {
-            if (!prevKeys.contains(kc)) injectKeyEvent(dm, kc, true);
-        }
-        for (Integer kc : prevKeys) {
-            if (!current.contains(kc)) injectKeyEvent(dm, kc, false);
-        }
-        prevKeys = new HashSet<>(current);
+    /** Key changes posted in one tic at most (the rest wait for the next): half the engine's ring. */
+    private static final int MAX_KEY_CHANGES_PER_TIC = 32;
+
+    // W and S move as the arrows do, but type their letters: Chocolate Doom's events carry the
+    // bound key and the typed character apart, so a letter bound to movement still spells the
+    // cheat codes (IDSPISPOPD, IDBEHOLDS, IDCHOPPERS, IDMYPOS). Only the cheats read the character.
+    private static final doom.event_t W_DOWN = new doom.event_t.keyevent_t(doom.evtype_t.ev_keydown, g.Signals.ScanCode.SC_UP, 'w');
+    private static final doom.event_t W_UP   = new doom.event_t.keyevent_t(doom.evtype_t.ev_keyup,   g.Signals.ScanCode.SC_UP, 'w');
+    private static final doom.event_t S_DOWN = new doom.event_t.keyevent_t(doom.evtype_t.ev_keydown, g.Signals.ScanCode.SC_DOWN, 's');
+    private static final doom.event_t S_UP   = new doom.event_t.keyevent_t(doom.evtype_t.ev_keyup,   g.Signals.ScanCode.SC_DOWN, 's');
+
+    /** The engine event for a browser key, or null: W and S as the arrows, typing their letters. */
+    static doom.event_t keyEvent(int jsKeyCode, boolean pressed, boolean enteringText) {
+        // While a save's name is typed, W and S are just letters
+        if (jsKeyCode == 87 && !enteringText) return pressed ? W_DOWN : W_UP;
+        if (jsKeyCode == 83 && !enteringText) return pressed ? S_DOWN : S_UP;
+        g.Signals.ScanCode sc = jsKeyCode == 87 ? g.Signals.ScanCode.SC_W
+            : jsKeyCode == 83 ? g.Signals.ScanCode.SC_S : KEY_MAP.get(jsKeyCode);
+        return sc == null ? null : pressed ? sc.doomEventDown : sc.doomEventUp;
     }
 
     /**
@@ -795,10 +917,8 @@ public class SessionRunner implements ISessionRunner {
     }
 
     private void injectKeyEvent(doom.DoomMain<byte[], byte[]> dm, int jsKeyCode, boolean pressed) {
-        g.Signals.ScanCode sc = KEY_MAP.get(jsKeyCode);
-        if (sc != null) {
-            dm.PostEvent(pressed ? sc.doomEventDown : sc.doomEventUp);
-        }
+        doom.event_t ev = keyEvent(jsKeyCode, pressed, dm.menu != null && dm.menu.isEnteringText());
+        if (ev != null) dm.PostEvent(ev);
     }
 
     @SuppressWarnings("unchecked")

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2017 Good Sign
+ * Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,7 +31,9 @@ public enum CommandVariable {
     PARALLELRENDERER(Integer.class, Integer.class, Integer.class),
     PARALLELRENDERER2(Integer.class, Integer.class, Integer.class),
     
-    LOADGAME(Character.class), DUP(Character.class),
+    // Modified for Ignition Gateway: the save slot as an Integer (Character has no String
+    // constructor, which the argument parser needs, so -loadgame failed the engine's start)
+    LOADGAME(Integer.class), DUP(Character.class),
     NET(Character.class, String[].class),
     
     WART(Integer.class, Integer.class),

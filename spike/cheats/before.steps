@@ -1,0 +1,117 @@
+open http://127.0.0.1:18133/system/doom
+sleep 3000
+open http://127.0.0.1:18133/system/doom/play?wad=DOOM&skill=2&warp=1,1&session=fcf22313-1a72-45ec-b13a-4a6558194aff
+wait 40 typeof SESSION_ID==='string' && !!document.getElementById('frame') && document.getElementById('frame').naturalWidth>0
+sleep 4000
+eval (document.getElementById('game-container').focus(), document.activeElement.id)
+type IDDQD 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/01-iddqd.png
+sleep 4200
+type IDKFA 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/02-idkfa.png
+sleep 4200
+type IDFA 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/03-idfa.png
+sleep 4200
+type IDSPISPOPD 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/04-idspispopd.png
+sleep 4200
+type IDCLIP 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/05-idclip.png
+sleep 4200
+type IDBEHOLDS 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/06-idbeholds.png
+sleep 4200
+type IDBEHOLDR 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/07-idbeholdr.png
+sleep 4200
+type IDBEHOLDV 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/08-idbeholdv.png
+sleep 4200
+type IDCHOPPERS 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/09-idchoppers.png
+sleep 4200
+type IDMYPOS 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/10-idmypos.png
+key 87 1200
+sleep 300
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/10b-after-w.png
+key 83 1200
+sleep 300
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/10c-after-s.png
+type IDMYPOS 90 200
+sleep 4200
+key 9 80
+sleep 600
+type IDDT 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/11-iddt.png
+sleep 4200
+type IDDT 90 200
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/12-iddt2.png
+sleep 4200
+key 9 80
+sleep 600
+type IDCLEV12 90 200
+sleep 4000
+eval document.getElementById('barLevel').textContent
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/13-idclev12.png
+open http://127.0.0.1:18133/system/doom/play?wad=DOOM&skill=2&warp=1,1&session=db2b875c-877c-483b-8911-7e82208b4162
+wait 40 typeof SESSION_ID==='string' && !!document.getElementById('frame') && document.getElementById('frame').naturalWidth>0
+sleep 4000
+eval (document.getElementById('game-container').focus(), document.activeElement.id)
+type IDKFA 110 60
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/21-fast-idkfa.png
+sleep 4200
+type IDDQD 110 60
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/22-fast-iddqd.png
+sleep 4200
+type IDSPISPOPD 110 60
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/23-fast-idspispopd.png
+sleep 4200
+type IDBEHOLDV 110 60
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/24-fast-idbeholdv.png
+sleep 4200
+type IDCLEV13 110 60
+sleep 4000
+eval document.getElementById('barLevel').textContent
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/25-fast-idclev13.png
+open http://127.0.0.1:18133/system/doom/play?wad=DOOM&skill=2&warp=1,1&session=cc05bc91-ad3e-447c-84b0-d0335d040e42
+wait 40 typeof SESSION_ID==='string' && !!document.getElementById('frame') && document.getElementById('frame').naturalWidth>0
+sleep 4000
+eval (document.getElementById('game-container').focus(), document.activeElement.id)
+type IDKFA 100 20
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/31-roll-idkfa.png
+sleep 4200
+type IDDQD 100 20
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/32-roll-iddqd.png
+sleep 4200
+type IDFA 100 20
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/33-roll-idfa.png
+sleep 4200
+type IDBEHOLDS 100 20
+sleep 700
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/34-roll-idbeholds.png
+sleep 4200
+type IDCLEV14 100 20
+sleep 4000
+eval document.getElementById('barLevel').textContent
+shot C:/Dev/ignition-source-ports/ignition-doom/media/mockups/cheats/before/35-roll-idclev14.png

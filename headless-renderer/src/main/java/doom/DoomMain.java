@@ -97,6 +97,7 @@ import w.WadLoader;
 // $Id: DoomMain.java,v 1.109 2012/11/06 16:04:58 velktron Exp $
 //
 // Copyright (C) 1993-1996 by id Software, Inc.
+// Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -433,7 +434,9 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
 
             // process one or more tics
             if (singletics) {
-                I_StartTic:;
+                I_StartTic: {
+                    startTic();   // Modified for Ignition Gateway: the gateway's input
+                }
                 D_ProcessEvents: {
                     ProcessEvents();
                 }
@@ -1197,10 +1200,10 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
         wipegamestate = GS_LEVEL;
 
         for (int i = 0; i < MAXPLAYERS; i++) {
-            if (playeringame[i]) {
-                // Always reborn at level transition so SpawnPlayer resets health/ammo.
-                // Vanilla only reborns PST_DEAD players; surviving players would carry
-                // health over — but that is not the desired behavior here.
+            // Modified for Ignition Gateway: single player is vanilla's (only a dead player is
+            // reborn, so one who finished the level keeps weapons, ammo, health and armor);
+            // matches still reborn every player at each level, as they have since 0.9.0.
+            if (playeringame[i] && (players[i].playerstate == PST_DEAD || netgame || deathmatch)) {
                 players[i].playerstate = PST_REBORN;
             }
 
@@ -1216,6 +1219,7 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
             // Failure loading level.
             return false;
         }
+        loadoutLevelLoaded();   // Modified for Ignition Gateway: the full loadout, on its level
         
         displayplayer = consoleplayer; // view the guy you are playing    
         I_GetTime: {
@@ -2132,6 +2136,7 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
             System.arraycopy(header.getPlayeringame(), 0, playeringame, 0, MAXPLAYERS);
 
             // load a base level 
+            loadoutLoadGame();   // Modified for Ignition Gateway: no loadout on a loaded save
             G_InitNew: {
                 InitNew(gameskill, gameepisode, gamemap);
             }
@@ -2197,26 +2202,122 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
         sendsave = true;
     }
 
+    // Modified for Ignition Gateway: start with full health, armor and weapons (the start page's
+    // Single Player option). The session's first new game gives it as its level begins, and again
+    // each time the player dies there and the level starts over; never on a loaded save, a later
+    // level, a second new game or a netgame. Doom's IDFA (st_stuff.c's cheat_ammonokey: 200 blue
+    // armor, every weapon, every ammo at its maximum, no keys), with Crispy Doom's "only the weapons
+    // the game has", plus 100 health. Set directly rather than typed as the cheat: no message on
+    // screen, and Nightmare (where vanilla refuses cheats) gets it too.
+
+    /** Set before the game starts: the first new game begins with the full loadout. */
+    public volatile boolean loadout;
+    /** The session's first new game (or a loaded save) has begun: later new games are the game's own. */
+    private boolean loadoutDecided;
+    /** The next level loaded is the first new game's: it becomes the loadout's level. */
+    private boolean loadoutPending;
+    /** The level that gives the loadout each time it begins (episode and map), or 0. */
+    private int loadoutEpisode, loadoutMap;
+
+    /** A new game is about to start (G_DoNewGame, or -warp and the PWAD start). */
+    private void loadoutNewGame() {
+        loadoutPending = loadout && !loadoutDecided;
+        loadoutDecided = true;
+        loadoutEpisode = loadoutMap = 0;
+    }
+
+    /** A save is about to load: it holds what the player had, so no loadout from here on. */
+    private void loadoutLoadGame() {
+        loadoutDecided = true;
+        loadoutPending = false;
+        loadoutEpisode = loadoutMap = 0;
+    }
+
+    /** A level was set up (its player spawned anew): the loadout, when it's the loadout's level. */
+    private void loadoutLevelLoaded() {
+        if (loadoutPending) {
+            loadoutPending = false;
+            loadoutEpisode = gameepisode;
+            loadoutMap = gamemap;
+        } else if (gameepisode != loadoutEpisode || gamemap != loadoutMap) {
+            loadoutEpisode = loadoutMap = 0;   // left that level: from here on, the game's own
+        }
+        if (loadoutMap == 0 || netgame || deathmatch || demoplayback) {
+            return;
+        }
+        giveLoadout(players[consoleplayer]);
+    }
+
+    /** IDFA's arsenal (the weapons this game has) and 100 health. */
+    public void giveLoadout(player_t p) {
+        p.armorpoints[0] = 200;
+        p.armortype = 2;
+        for (int i = 0; i < NUMWEAPONS; i++) {
+            weapontype_t w = weapontype_t.values()[i];
+            if (w == weapontype_t.wp_supershotgun && !isCommercial()) {
+                continue;   // Doom 1 has no super shotgun
+            }
+            if ((w == weapontype_t.wp_plasma || w == weapontype_t.wp_bfg) && isShareware()) {
+                continue;   // nor the shareware episode a plasma gun or BFG
+            }
+            p.weaponowned[i] = true;
+        }
+        System.arraycopy(p.maxammo, 0, p.ammo, 0, NUMAMMO);
+        p.health[0] = 100;
+        if (p.mo != null) {
+            p.mo.health = 100;
+        }
+    }
+
+    // Modified for Ignition Gateway: the gateway posts the player's input (mouse and keys) when
+    // each tic's command is about to be built, where vanilla's I_StartTic reads the devices. Posted
+    // after the frame was drawn instead, input waited for the next tic: one more tic of lag.
+
+    /** Run on the game thread at the start of each tic, before its events are processed; or null. */
+    public volatile Runnable startTicHook;
+
+    private void startTic() {
+        Runnable hook = startTicHook;
+        if (hook != null) hook.run();
+    }
+
+    // Modified for Ignition Gateway: each game's saves go in a folder of its own (the player's),
+    // not the gateway's working directory, and the gateway hears when a save is written.
+
+    /**
+     * The save folder for the next DoomMain made: set before the engine starts, so -loadgame,
+     * which runs while it starts, finds the save. Static, but each game has a class loader of its
+     * own (the gateway's SessionClassLoader), so it's this game's alone.
+     */
+    public static volatile String initialSaveDir = "";
+
+    /** The folder this game's saves go in, ending in a separator; empty: the working directory. */
+    public volatile String saveDir = initialSaveDir == null ? "" : initialSaveDir;
+
+    /** Told the slot after each save is written (the gateway keeps the picture of that moment). */
+    public volatile java.util.function.IntConsumer saveListener;
+
+    /** The file for a save slot, in {@link #saveDir} when set, else where vanilla puts it. */
+    public String saveFile(int slot) {
+        String dir = saveDir;
+        if (dir != null && !dir.isEmpty()) {
+            return dir + SAVEGAMENAME + slot + ".dsg";
+        }
+        return (cVarManager.bool(CommandVariable.CDROM) ? "c:\\doomdata\\" : "") + SAVEGAMENAME + slot + ".dsg";
+    }
+
     @SourceCode.Suspicious(CauseOfDesyncProbability.LOW)
     @G_Game.C(G_DoSaveGame)
     protected void DoSaveGame() {
 
         try {
             String name;
-            //char[]    name2=new char[VERSIONSIZE]; 
+            //char[]    name2=new char[VERSIONSIZE];
             String description;
-            StringBuffer build = new StringBuffer();
             IDoomSaveGameHeader header = new VanillaDSGHeader();
             IDoomSaveGame dsg = new VanillaDSG<>(this);
 
-            M_CheckParm: {
-                if (cVarManager.bool(CommandVariable.CDROM)) {
-                    build.append("c:\\doomdata\\");
-                }
-            }
-            
-            build.append(String.format("%s%d.dsg", SAVEGAMENAME, savegameslot));
-            name = build.toString();
+            name = saveFile(savegameslot);   // Modified for Ignition Gateway: the game's save folder
 
             description = savedescription;
 
@@ -2237,6 +2338,11 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
                 P_ArchiveSpecials: {
                     boolean ok = dsg.doSave(f);
                 }
+            }
+            // Modified for Ignition Gateway: tell the gateway a save was written
+            java.util.function.IntConsumer listener = saveListener;
+            if (listener != null) {
+                try { listener.accept(savegameslot); } catch (RuntimeException e) { e.printStackTrace(); }
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -2277,6 +2383,7 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
         fastparm = false;
         nomonsters = false;
         consoleplayer = 0;
+        loadoutNewGame();   // Modified for Ignition Gateway: the full loadout's level
         G_InitNew: {
             InitNew(d_skill, d_episode, d_map);
         }
@@ -2978,6 +3085,7 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
 
             if (gameaction != ga_loadgame) {
                 if (autostart || netgame) {
+                    loadoutNewGame();   // Modified for Ignition Gateway: the full loadout's level
                     InitNew(startskill, startepisode, startmap);
                 } else {
                     StartTitle();                // start up intro loop
@@ -3230,14 +3338,10 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
             autostart = true;
         });
 
-        cVarManager.with(CommandVariable.LOADGAME, 0, (Character c) -> {
-            file.delete(0, file.length());
-            if (cVarManager.bool(CommandVariable.CDROM)) {
-                file.append("c:\\doomdata\\");
-            }
-            
-            file.append(String.format("%s%d.dsg", SAVEGAMENAME, c));
-            LoadGame(file.toString());
+        cVarManager.with(CommandVariable.LOADGAME, 0, (Integer slot) -> {
+            // Modified for Ignition Gateway: the game's save folder, and the slot as a number
+            // (it was a Character, which neither the argument parser nor %d could take)
+            LoadGame(saveFile(slot));
         });
     }
 
@@ -3687,6 +3791,7 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
             gameticdiv = gametic / ticdup;
             for (i = 0; i < newtics; i++) {
                 //videoInterface.StartTic();
+                startTic();   // Modified for Ignition Gateway: the gateway's input, as I_StartTic
                 ProcessEvents();
                 if (maketic - gameticdiv >= 1) {
                     break;          // P2P: 1-tic lookahead cap reduces P2 input lag (was BACKUPTICS/2-1 = 5)

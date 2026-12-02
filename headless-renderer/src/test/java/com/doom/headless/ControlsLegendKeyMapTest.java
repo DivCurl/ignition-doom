@@ -1,3 +1,20 @@
+/*
+ * Copyright (C) 2026 Mike Dillmann (DivCurl)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package com.doom.headless;
 
 import com.doom.common.ControlsLegend;
@@ -64,5 +81,20 @@ public class ControlsLegendKeyMapTest {
         GameplayOptions back = GameplayOptions.fromParams(parsed::get);
         assertTrue(back.isMouselook());
         assertFalse(back.isAutoaim());
+        assertFalse(back.isLoadout());
+
+        // The loadout: off by default, on with loadout=1, and never in a match or from a save
+        assertFalse(GameplayOptions.DEFAULTS.isLoadout());
+        assertFalse(GameplayOptions.DEFAULTS.toQuery().contains("loadout"));
+        Map<String, String> lq = new HashMap<>();
+        lq.put("loadout", "1");
+        GameplayOptions lo = GameplayOptions.fromParams(lq::get);
+        assertTrue(lo.isLoadout());
+        assertTrue(lo.isMouselook());
+        assertTrue(lo.toQuery().endsWith("&loadout=1"));
+        GameplayOptions none = lo.withoutLoadout();
+        assertFalse(none.isLoadout());
+        assertTrue(none.isMouselook() && none.isAutoaim());
+        assertTrue(GameplayOptions.DEFAULTS.withoutLoadout() == GameplayOptions.DEFAULTS);
     }
 }

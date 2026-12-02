@@ -13,6 +13,7 @@ How to build, package, sign and test the module. To install and run a finished `
 - [Signing the module (recommended)](#signing-the-module-recommended)
 - [Testing Ignition versions](#testing-ignition-versions)
 - [Engine integration tests](#engine-integration-tests)
+- [Releases](#releases)
 
 ---
 
@@ -30,13 +31,21 @@ How to build, package, sign and test the module. To install and run a finished `
 
 Run once:
 
-```bat
-scripts\get-assets.bat        # Windows
-scripts/get-assets.sh         # Linux/Mac
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\get-assets.ps1          # Windows
+```
+```bash
+scripts/get-assets.sh                                                    # Linux/Mac
 ```
 
 Downloads the FluidR3_GM soundfonts (~99 MB) into `assets/`. DOOM1.WAD (shareware, ~4 MB) is
 already in the repo; the script restores it from git if it is missing.
+
+For the commercial games, `powershell -ExecutionPolicy Bypass -File scripts\import-game-data.ps1
+<your Doom folder>` (or `scripts/import-game-data.sh <your Doom folder>`) copies
+`DOOM.WAD`, `DOOM2.WAD`, `TNT.WAD` and `PLUTONIA.WAD` from an install (Steam's and GOG's work as
+they are) into `assets/iwads/`. Both scripts take a second argument to write somewhere else, a
+gateway's `user-lib/doom/` for instance.
 
 ---
 
@@ -89,13 +98,15 @@ ls ~/.m2/repository/com/inductiveautomation/ignitionsdk/gateway-api/8.3.1/
 
 ```bash
 cd ignition-module
-mvn package -DskipTests
+mvn clean package -DskipTests
 ```
 
 This one command builds `common`, `headless-renderer` and `gateway` in dependency order. The
-`ignition-module/pom.xml` reactor includes `../headless-renderer`. Avoid `mvn clean` if an IDE has
-the build output open, because a file lock can make it fail. In that case, delete the
-`target/classes` folders by hand.
+`ignition-module/pom.xml` reactor includes `../headless-renderer`. Keep the `clean`: an IDE's Java
+extension (VS Code's, for one) writes its own classes into `target/classes`, newer than the
+sources, and a plain `mvn package` would ship them. If `clean` fails on a file lock, close the IDE
+or delete the `target` folders by hand. The build also copies `LICENSE` and `CREDITS.md` into the
+gateway jar, next to the license texts in `gateway/src/main/resources/licenses/`.
 
 The gateway deliberately has no compile dependency on `headless-renderer`. Any accidental import of
 engine classes (`mochadoom.*`, `doom.*`, `com.doom.headless.*`, …) into gateway code fails the build.
@@ -155,7 +166,8 @@ certificate they accept is yours.
 
 Once the keystore exists, the packaging scripts also write
 `doom-perspective-vX.Y.Z-signed.modl`, next to the unsigned file. To sign an existing `.modl`
-directly, run `signing/sign-modl.ps1 -ModlIn <file>` or `signing/sign-modl.sh <file>`.
+directly, run `powershell -ExecutionPolicy Bypass -File ignition-module\signing\sign-modl.ps1 -ModlIn
+<file>` or `ignition-module/signing/sign-modl.sh <file>`.
 
 - **Password**: set `DOOM_SIGNING_PASSWORD`, or enter it when prompted.
 - **Skip signing**: pass `-NoSign` / `--no-sign` to the packaging scripts.
@@ -172,10 +184,11 @@ the admin to review and accept the certificate when the module is installed.
 
 ## Testing Ignition versions
 
-`scripts/test-ignition-versions.sh` creates a throwaway Docker gateway for each Ignition version,
-installs the module, and runs a smoke test: it starts a single-player game, waits for a rendered
-frame, and loads the sound list. It prints a PASS/FAIL table. The current results are in the
-README's [Compatibility](../README.md#compatibility) section.
+`scripts/test-ignition-versions` (`.ps1` or `.sh`) creates a throwaway Docker gateway for each
+Ignition version, installs the module, and runs a smoke test: it commissions the gateway, starts a
+single-player game, waits for a rendered frame, loads the sound list, and checks that another
+browser can't open the game. It prints a PASS/FAIL table. The current results are in the README's
+[Compatibility](../README.md#compatibility) section.
 
 Build and package the module first:
 
@@ -186,10 +199,10 @@ scripts/test-ignition-versions.sh 2027.2.0-beta2               # uses the -ign20
 scripts/test-ignition-versions.sh --min-version 8.2.0 <tag>    # probe a release below the declared minimum
 ```
 
-Each version gets its own gateway on ports 18100 and up. 2027.x tags automatically use the
-`-ign2027` build (package it with `-Target 2027` first). A signed `.modl` (`--modl`) installs
-without allowing unsigned modules, so the test checks signing too. Windows users can run it from
-Git Bash. Run the script with `--help` for all options.
+Each version gets its own gateway, `doom-test-<version>`, on ports 18130 and up (`--port` for
+another start). 2027.x tags automatically use the `-ign2027` build (package it with `-Target 2027`
+first). A signed `.modl` (`--modl`) installs without allowing unsigned modules, so the test checks
+signing too. Run the script with `--help` for all options.
 
 ---
 
@@ -197,16 +210,59 @@ Git Bash. Run the script with `--help` for all options.
 
 These run real engines (no gateway needed) with the shareware `DOOM1.WAD` from `assets/iwads/`:
 
-- `MouselookEngineIT` checks mouselook (pitch, look limits, centring), turning, wheel weapon
+- `MouselookEngineIT` checks mouselook (pitch, look limits, centering), turning, wheel weapon
   changes and firing in single-player, and that two deathmatch engines stay in sync, including
   that no mouse movement is lost while one engine waits for the other.
 - `DeathmatchLeaveIT` checks that when a player leaves a 2- or 3-player match, the others keep
   playing, drop that player at the same tic, stay in sync, and see "Player N left the game".
+- `LoadoutEngineIT` checks the Single Player option "Start with Full Health, Armor and Weapons":
+  the loadout on the chosen level (Nightmare too) and again after a death there, none on a loaded
+  save, a second new game or with the option off, and the weapons each game has (`DOOM.WAD` and
+  `DOOM2.WAD` from `assets/iwads/` when they're there, skipped when not). It also checks the
+  inventory between levels, as vanilla: kept through a level's exit (keys and powers taken), the
+  loadout with it, a pistol start after a death, and a fresh start on a new game.
+- `CheatsEngineIT` types cheat codes the way the play page sends keys: the ones with an S in
+  them (IDSPISPOPD, IDBEHOLDS, IDCHOPPERS) while W and S still move, and cheats typed fast, with
+  keys overlapping and several presses between two tics, as a quick typist does.
 
 They are not part of the normal build (`mvn package` runs only the fast unit tests). Build
-first, then run them on their own; together they take under a minute:
+first, then run them on their own; together they take about a minute:
 
 ```bash
 cd ignition-module && mvn install -DskipTests
-cd ../headless-renderer && mvn test -Dtest='MouselookEngineIT,DeathmatchLeaveIT'
+cd ../headless-renderer && mvn test -Dtest='MouselookEngineIT,DeathmatchLeaveIT,LoadoutEngineIT,CheatsEngineIT'
 ```
+
+---
+
+## Releases
+
+A release's downloads go on a GitHub release of its version tag, never into Git.
+`scripts/package-release.ps1` (or `.sh`) gathers them into `release/vX.Y.Z/` (gitignored), using
+the version in `module.xml`:
+
+| File | What it is |
+|---|---|
+| `doom-perspective-vX.Y.Z.BUILD-signed.modl`, `...-ign2027-signed.modl` | The modules for Ignition 8.3 and 2027.x |
+| `ignition-doom-X.Y.Z-setup.zip` | For gateway admins: `INSTALL.md` (`docs/install.md`, its links pointing at the tag on GitHub), `get-assets` and `import-game-data`, `LICENSE`, `CREDITS.md` |
+| `ignition-doom-X.Y.Z-source.zip` | The repository at the tag. The GPL asks for the source to accompany the modules |
+| `SHA256SUMS.txt` | The checksums of the files above |
+| `release-notes.md` | The draft notes, not attached: the downloads, the install guide, the modules' certificate and its fingerprint, and a "What's new" to write |
+
+A release, in order:
+
+1. Bump the version: `module.xml` (with the day's build number), `GatewayHook`, the poms.
+2. Build, then package and sign both targets (`package-doom-modl.ps1`, and again with
+   `-Target 2027`).
+3. Run the version test on every Ignition version with the signed modules, and update the
+   README's compatibility table.
+4. Commit, tag (`git tag -a vX.Y.Z`), and push both (`git push origin master vX.Y.Z`).
+5. `powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1 -Publish`
+   (`scripts/package-release.sh --publish` in bash) creates a draft GitHub release
+   with the files. It needs the GitHub CLI (`gh`, signed in with `gh auth login`). Versions below
+   1.0.0 are marked pre-releases (`-Prerelease` marks any).
+6. On GitHub, review the draft, write "What's new", and press **Publish**.
+
+The script refuses to publish with uncommitted changes, without the tag at HEAD, or with unsigned
+modules. Without `-Publish` those are only warnings and unsigned modules stand in, so the files can
+be tried at any time. `-Repo OWNER/NAME` names the repository when there's no `origin` remote.

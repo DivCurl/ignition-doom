@@ -79,6 +79,8 @@ import w.wadfile_info_t;
  * 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. DESCRIPTION: Do all
  * the WAD I/O, get map description, set up initial state and misc. LUTs.
  * 
+ * Modified 2026 by Mike Dillmann (DivCurl) for Ignition DOOM.
+ * 
  * MAES 30/9/2011: This is a direct translation of prBoom+'s 2.5.0.8 p_setup.c
  * and p_setup.h.
  * 

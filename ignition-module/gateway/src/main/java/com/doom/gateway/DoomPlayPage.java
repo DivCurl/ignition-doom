@@ -39,81 +39,81 @@ public class DoomPlayPage {
     /** Cache-busting version of static/mouse.js. */
     private static final String MOUSE_JS_VERSION = DoomLandingPage.resourceHash("/static/mouse.js");
 
-    /** Link to the controls reference, opened in a new tab so the game keeps running. */
-    private static final String CONTROLS_HELP_LINK =
-        "<a href='/system/doom/controls' target='_blank' rel='noopener'>[Controls Help]</a>";
+    /** Cache-busting versions of the shared play page files. */
+    private static final String PLAY_JS_VERSION = DoomLandingPage.resourceHash("/static/play.js");
+    private static final String PLAY_CSS_VERSION = DoomLandingPage.resourceHash("/static/play.css");
 
-    /** Full screen toggle; wired up in static/mouse.js (also takes the keyboard lock where allowed). */
-    private static final String FULLSCREEN_LINK =
-        "<a href='#' id='fsLink' style='margin-left:18px'>[Fullscreen]</a>";
+    /** The head both play pages share: the tab's title, the bar's and overlays' styles. */
+    private static final String HEAD = "<meta charset='UTF-8'>\n"
+        + "<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
+        + "<title>Ignition DOOM</title>\n"
+        + "<link rel='stylesheet' href='/system/doom/static/play.css?v=" + PLAY_CSS_VERSION + "'>\n";
 
-    private static final String SEP ="<span class='hdr-sep'>|</span>";
+    /** The bar's left side: emblem, the game's name (static/play.js), mod, level and skill. */
+    private static String barLeft(String extra) {
+        return "  <div class='bar-left'><img src='/system/doom/static/doom-logo.png' alt='DOOM'>"
+            + "<span class='game' id='barGame'></span><span id='barMod'></span>" + extra + "</div>\n";
+    }
+
+    /** The bar's links. Controls Help opens in a new tab so the game keeps running; Fullscreen is
+     *  wired up in static/mouse.js, the rest in static/play.js. */
+    private static String barLinks(boolean match) {
+        return "  <div class='bar-links'>"
+            + "<a href='/system/doom/controls' target='_blank' rel='noopener'>[Controls Help]</a>"
+            + "<a href='#' id='soundLink'>[Sound: On]</a>"
+            + "<a href='#' id='fsLink'>[Fullscreen]</a>"
+            + (match ? "" : "<a href='#' id='qsLink' class='off' title='Save to your quick-save slot (F6 in the game)'>[Quick Save]</a>")
+            + (match ? "<a href='#' id='endLink'>[Leave]</a>" : "<a href='#' id='endLink'>[End Game]</a>")
+            + "<a href='#' id='backLink'>[Back]</a></div>\n";
+    }
+
+    /** The scripts after the page's own: the level names, mouse capture, the bar and overlays. */
+    private static final String SCRIPTS =
+          "<script src='/system/doom/static/maps.js?v=" + DoomLandingPage.MAPS_JS_VERSION + "'></script>\n"
+        + "<script src='/system/doom/static/mouse.js?v=" + MOUSE_JS_VERSION + "'></script>\n"
+        + "<script src='/system/doom/static/play.js?v=" + PLAY_JS_VERSION + "'></script>\n";
+
+    /** A string as a JavaScript string literal (quoted), safe inside a script element. */
+    private static String js(String v) {
+        if (v == null) return "''";
+        StringBuilder b = new StringBuilder("'");
+        for (char c : v.toCharArray()) {
+            if (c == '\'' || c == '\\') b.append('\\').append(c);
+            else if (c < 0x20 || c == '<' || c == '>' || c == '&') b.append(String.format("\\u%04x", (int) c));
+            else b.append(c);
+        }
+        return b.append('\'').toString();
+    }
 
     public static String getHTML(String sessionId, String wadName) {
-        // Escape for safe embedding in a JS string literal
-        String safeSession = sessionId.replace("'", "\\'");
-        String safeWad     = wadName.replace("'", "\\'");
+        return getHTML(sessionId, wadName, null, null);
+    }
+
+    /**
+     * @param pwad   the mod's file name (shown on the bar), or null
+     * @param player the signed-in player's name (End Game's warning about saves), or null
+     */
+    public static String getHTML(String sessionId, String wadName, String pwad, String player) {
 
         return "<!DOCTYPE html>\n"
-            + "<html><head>\n"
-            + "<meta charset='UTF-8'>\n"
-            + "<title>DOOM on Ignition - " + escapeHtml(wadName) + "</title>\n"
-            + "<style>\n"
-            + "* { margin:0; padding:0; box-sizing:border-box; }\n"
-            + "html, body { width:100%; height:100%; overflow:hidden; }\n"
-            + "body {\n"
-            + "  background:#1a1a1a; color:#fff;\n"
-            + "  font-family:monospace; font-size:14px;\n"
-            + "  display:flex; flex-direction:column;\n"
-            + "}\n"
-            + "#controls {\n"
-            + "  flex-shrink:0; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px;\n"
-            + "  padding:6px 15px; background:#222; color:#999; font-size:14px;\n"
-            + "}\n"
-            + ".hdr-left { text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n"
-            + ".hdr-right { text-align:right; white-space:nowrap; }\n"
-            + ".hdr-sep { color:#555; margin:0 6px; }\n"
-            // Same look as the dashboard's [Controls Help] link (.stat-link)
-            + "#controls a { color:#e8a33d; font-family:'Courier New', monospace; text-decoration:none; letter-spacing:1px; text-transform:uppercase; }\n"
-            + "#controls a:hover { color:#ffc266; text-decoration:underline; }\n"
-            + "#game-container {\n"
-            + "  flex:1; min-height:0;\n"
-            + "  background:#000;\n"
-            + "  position:relative;\n"
-            + "  outline:none;\n"
-            + "}\n"
-            + "#game-container:focus {\n"
-            + "  outline: 3px solid #c0392b;\n"
-            + "  cursor: none;\n"
-            + "}\n"
-            + "#frame {\n"
-            + "  width:100%; height:100%;\n"
-            + "  object-fit:contain;\n"
-            + "  object-position:center;\n"
-            + "  image-rendering:pixelated;\n"
-            + "  image-rendering:-moz-crisp-edges;\n"
-            + "  image-rendering:crisp-edges;\n"
-            + "}\n"
-            + ".stat { display:inline-block; margin-left:14px; }\n"
-            + "#latency { display:inline-block; min-width:4ch; text-align:right; }\n"
-            + "</style>\n"
+            + "<html lang='en'><head>\n"
+            + HEAD
             + "</head><body>\n"
-            + "<div id='controls'>\n"
-            + "  <div class='hdr-left'><span style='color:#ddd'>" + escapeHtml(wadName) + "</span>" + SEP
-            + "Session: <span id='sid' title='Click to copy' style='cursor:pointer;text-decoration:underline dotted'>"
-            + sessionId + "</span></div>\n"
-            + "  <div>" + CONTROLS_HELP_LINK + FULLSCREEN_LINK + "</div>\n"
-            + "  <div class='hdr-right'>"
+            + "<div id='controls' class='bar'>\n"
+            + barLeft("<span id='barLevel'></span><span id='barSkill'></span>")
+            + barLinks(false)
+            + "  <div class='bar-right'><span id='barFlash' class='bar-flash'></span>"
             + "<span class='stat' id='qualityStat' style='display:none'>Quality: <span id='qualityPct' style='color:#ffaa00'>--</span>%</span>"
-            + "<span class='stat'>Latency: <span id='latency'>--</span> ms</span></div>\n"
+            + "<span class='stat' title='Round trip to the gateway'><span id='latency'>--</span> ms</span></div>\n"
             + "</div>\n"
             + "<div id='game-container' tabindex='0'>\n"
             + "  <img id='frame' alt=''/>\n"
             + "</div>\n"
             + "<script>\n"
             // ── Session identity (server-injected) ──────────────────────────────
-            + "var SESSION_ID = '" + safeSession + "';\n"
-            + "var WAD_NAME   = '" + safeWad + "';\n"
+            + "var SESSION_ID = " + js(sessionId) + ";\n"
+            + "var WAD_NAME   = " + js(wadName) + ";\n"
+            + "var DOOM_PLAY  = { session: SESSION_ID, wad: WAD_NAME, pwad: " + js(pwad) + ", match: '', player: " + (player == null ? "null" : js(player)) + " };\n"
             + "sessionStorage.setItem('doomSessionId', SESSION_ID);\n"
             + "(function(){ var a=new URLSearchParams(location.search).get('auth'); if(a) sessionStorage.setItem('doomPlayToken',a); })();\n"
             + "\n"
@@ -134,16 +134,14 @@ public class DoomPlayPage {
             // ── Game ended overlay ──────────────────────────────────────────────
             + "var gameEnded = false;\n"
             + "var _evtSource = null, _ws = null, _wsOk = false;\n"
-            + "function showGameEnded() {\n"
+            + "function showGameEnded(kind) {\n"
+            + "  if (gameEnded) return;\n"
             + "  gameEnded = true;\n"
             + "  if (window._releaseInput) _releaseInput();\n"
             + "  if (_evtSource) { _evtSource.close(); _evtSource = null; }\n"
             + "  if (_ws) { _ws.close(); _ws = null; }\n"
             + "  if (typeof _stopAll === 'function') _stopAll();\n"
-            + "  var ov = document.createElement('div');\n"
-            + "  ov.style.cssText = 'position:fixed;inset:0;background:#000;color:#c00;display:flex;flex-direction:column;align-items:center;justify-content:center;font:bold 28px monospace;z-index:999';\n"
-            + "  ov.innerHTML = '<div>GAME ENDED</div><div style=\"font-size:14px;color:#888;margin-top:16px\">You may close this browser tab.</div>';\n"
-            + "  document.body.appendChild(ov);\n"
+            + "  if (window.DoomPlay) DoomPlay.ended(kind);\n"
             + "}\n"
             + "\n"
             // ── MJPEG push stream ────────────────────────────────────────────────
@@ -151,7 +149,7 @@ public class DoomPlayPage {
             + "frameImg.onerror = function() {\n"
             + "  if (!gameEnded) {\n"
             + "    fetch('/system/doom/frame?session=' + SESSION_ID)\n"
-            + "      .then(function(r) { if (r.status === 410) showGameEnded(); })\n"
+            + "      .then(function(r) { if (r.status === 410) showGameEnded('quit'); })\n"
             + "      .catch(function() {});\n"
             + "  }\n"
             + "};\n"
@@ -178,11 +176,13 @@ public class DoomPlayPage {
             + "\n"
             // ── Keyboard events ─────────────────────────────────────────────────
             + "container.addEventListener('keydown', function(e) {\n"
+            + "  if (gameEnded || e.target !== container) return;   // the overlay's buttons, and anything else on the page\n"
             + "  e.preventDefault(); e.stopPropagation();\n"
             + "  if (!pressed[e.keyCode]) { pressed[e.keyCode] = true; sendState(); }\n"
             + "});\n"
             + "\n"
             + "container.addEventListener('keyup', function(e) {\n"
+            + "  if (gameEnded || e.target !== container) return;   // the overlay's buttons, and anything else on the page\n"
             + "  e.preventDefault(); e.stopPropagation();\n"
             + "  if (pressed[e.keyCode]) { delete pressed[e.keyCode]; sendState(); }\n"
             + "});\n"
@@ -209,6 +209,7 @@ public class DoomPlayPage {
             + "    } else if (!s.playing) { _stopAll(); }\n"
             + "  });\n"
             + "  _evtSource.addEventListener('ping', function(e) {\n"
+            + "    if (window.DoomPlay) DoomPlay.heard();\n"
             + "    var ms = Date.now() - parseInt(e.data);\n"
             + "    latencyEl.textContent = ms;\n"
             + "    latencyEl.style.color = ms<50?'#4db87a':ms<150?'#c88a00':'#c0392b';\n"
@@ -231,6 +232,7 @@ public class DoomPlayPage {
             + "  };\n"
             + "  _ws.onmessage = function(e) {\n"
             + "    var d = e.data;\n"
+            + "    if (window.DoomPlay) DoomPlay.heard();\n"
             + "    if (d.startsWith('pong:')) {\n"
             + "      var ms = Date.now() - parseInt(d.substring(5));\n"
             + "      latencyEl.textContent = ms;\n"
@@ -248,18 +250,32 @@ public class DoomPlayPage {
             + "      } else if (!s.playing) { _stopAll(); }\n"
             + "    } else if (d.startsWith('quality:')) {\n"
             + "      _setQuality(parseInt(d.substring(8)));\n"
-            + "    } else if (d === 'ended') {\n"
-            + "      showGameEnded();\n"
+            + "    } else if (d === 'ended' || d === 'ended:quit' || d === 'ended:error') {\n"
+            + "      showGameEnded(d === 'ended:quit' ? 'quit' : d === 'ended:error' ? 'error' : 'stopped');\n"
             + "    }\n"
             + "  };\n"
             + "  _ws.onclose = function() {\n"
             + "    clearTimeout(_wsTimer); _ws = null;\n"
             + "    if (!gameEnded) {\n"
             + "      if (_wsOk) { _wsOk = false; console.log('[DOOM] WS dropped — reconnecting...'); setTimeout(_connectWS, 1000); }\n"
-            + "      else { console.warn('[DOOM] WS unavailable — falling back to SSE+POST'); if (!_evtSource) { _openEvents(); } if (window._sendOpts) _sendOpts(); }\n"
+            + "      else { _wsRefused(); }\n"
             + "    }\n"
             + "  };\n"
             + "  _ws.onerror = function() {};\n"
+            + "}\n"
+            // A socket that never opened: refused (403, the gateway doesn't take this page's origin,
+            // as behind a proxy that rewrites Host) is a lost connection, not a reason to carry on
+            // without input; anything else falls back to SSE and POSTs
+            + "function _wsRefused() {\n"
+            + "  fetch('/system/doom/input?session=' + SESSION_ID, { method:'POST', headers:{'Content-Type':'text/plain'}, body:'' })\n"
+            + "    .then(function(r) { if (r.status === 403) { console.warn('[DOOM] The gateway refused this page (403): connection lost'); showGameEnded('lost'); return; }\n"
+            + "      _fallBack(); })\n"
+            + "    .catch(_fallBack);\n"
+            + "}\n"
+            + "function _fallBack() {\n"
+            + "  if (gameEnded) return;\n"
+            + "  console.warn('[DOOM] WS unavailable — falling back to SSE+POST');\n"
+            + "  if (!_evtSource) { _openEvents(); } if (window._sendOpts) _sendOpts();\n"
             + "}\n"
             + "setInterval(function() { if (_ws && _ws.readyState === 1) _ws.send('ping:' + Date.now()); }, 2000);\n"
             + "_connectWS();\n"
@@ -272,7 +288,7 @@ public class DoomPlayPage {
             + "function initAudio() {\n"
             + "  try {\n"
             + "    audioContext = new (window.AudioContext || window.webkitAudioContext)();\n"
-            + "    _masterGain = audioContext.createGain(); _masterGain.gain.value = 0.9;\n"
+            + "    _masterGain = audioContext.createGain(); _masterGain.gain.value = window._soundOff ? 0 : 0.9;\n"
             + "    var _eq1 = audioContext.createBiquadFilter();\n"
             + "    _eq1.type = 'lowshelf'; _eq1.frequency.value = 100; _eq1.gain.value = 4;\n"
             + "    var _eq2 = audioContext.createBiquadFilter();\n"
@@ -309,7 +325,7 @@ public class DoomPlayPage {
             + "}\n"
             + "\n"
             + "function playSound(name, volume, separation, pitch) {\n"
-            + "  if (!audioContext || !soundsLoaded) return;\n"
+            + "  if (!audioContext || !soundsLoaded || window._soundOff) return;\n"
             + "  var buf = soundBuffers[name]; if (!buf) return;\n"
             + "  try {\n"
             + "    var src = audioContext.createBufferSource();\n"
@@ -545,21 +561,11 @@ public class DoomPlayPage {
             + "  if (!document.hidden && audioContext && audioContext.state === 'suspended') audioContext.resume();\n"
             + "});\n"
             + "\n"
-            + "document.getElementById('sid').addEventListener('click', function() {\n"
-            + "  navigator.clipboard.writeText(SESSION_ID).then(function() {\n"
-            + "    var el = document.getElementById('sid');\n"
-            + "    var prev = el.textContent;\n"
-            + "    el.textContent = 'Copied!';\n"
-            + "    el.style.color = '#88ff88';\n"
-            + "    setTimeout(function() { el.textContent = prev; el.style.color = ''; }, 1200);\n"
-            + "  }).catch(function() {});\n"
-            + "});\n"
-            + "\n"
             + "container.focus();\n"
             + "frameImg.src = '/system/doom/frame/stream?session=' + SESSION_ID;\n"
             + "console.log('DOOM Player ready. Session: ' + SESSION_ID + ' WAD: ' + WAD_NAME);\n"
             + "</script>\n"
-            + "<script src='/system/doom/static/mouse.js?v=" + MOUSE_JS_VERSION + "'></script>\n"
+            + SCRIPTS
             + "</body></html>";
     }
 
@@ -583,53 +589,32 @@ public class DoomPlayPage {
     public static String getMatchHTML(String matchId, String sessionId,
                                       int slot, int numPlayers, String wadName) {
         return getMatchHTML(matchId, sessionId, slot, numPlayers, wadName,
-                            com.doom.common.GameplayOptions.DEFAULTS);
+                            com.doom.common.GameplayOptions.DEFAULTS, null);
     }
 
     /**
-     * @param rules the host's match rules (mouselook / autoaim), shown in the lobby and header
+     * @param rules the host's match rules (mouselook / autoaim), shown in the lobby
+     * @param pwad  the mod's file name (shown on the bar), or null
      */
     public static String getMatchHTML(String matchId, String sessionId,
                                       int slot, int numPlayers, String wadName,
-                                      com.doom.common.GameplayOptions rules) {
-        String rulesText = "Mouselook " + (rules.isMouselook() ? "ON" : "OFF")
-                         + " &middot; Autoaim " + (rules.isAutoaim() ? "ON" : "OFF");
-        String safeMatch   = matchId.replace("'", "\\'");
-        String safeSession = sessionId.replace("'", "\\'");
-        String safeWad     = wadName.replace("'", "\\'");
+                                      com.doom.common.GameplayOptions rules, String pwad) {
+        String rulesText = "Mouselook " + (rules.isMouselook() ? "On" : "Off")
+                         + " &middot; Autoaim " + (rules.isAutoaim() ? "On" : "Off");
         String playerLabel = "Player " + (slot + 1) + " of " + numPlayers;
         // Lobby overlay is hidden immediately for the last player to join
         String lobbyDisplay = (slot + 1 >= numPlayers) ? "none" : "flex";
 
         return "<!DOCTYPE html>\n"
-            + "<html><head>\n"
-            + "<meta charset='UTF-8'>\n"
-            + "<title>DOOM Deathmatch - " + escapeHtml(wadName) + "</title>\n"
+            + "<html lang='en'><head>\n"
+            + HEAD
             + "<style>\n"
-            + "* { margin:0; padding:0; box-sizing:border-box; }\n"
-            + "html, body { width:100%; height:100%; overflow:hidden; }\n"
-            + "body { background:#1a1a1a; color:#fff; font-family:monospace; font-size:14px; display:flex; flex-direction:column; }\n"
-            + "#controls {\n"
-            + "  flex-shrink:0; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px;\n"
-            + "  padding:6px 15px; background:#222; color:#999; font-size:14px;\n"
-            + "}\n"
-            + ".hdr-left { text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n"
-            + ".hdr-right { text-align:right; white-space:nowrap; }\n"
-            + ".hdr-sep { color:#555; margin:0 6px; }\n"
-            // Same look as the dashboard's [Controls Help] link (.stat-link)
-            + "#controls a { color:#e8a33d; font-family:'Courier New', monospace; text-decoration:none; letter-spacing:1px; text-transform:uppercase; }\n"
-            + "#controls a:hover { color:#ffc266; text-decoration:underline; }\n"
-            + "#game-container { flex:1; min-height:0; background:#000; position:relative; outline:none; }\n"
-            + "#game-container:focus { outline: 3px solid #c0392b; cursor: none; }\n"
-            + "#frame { width:100%; height:100%; object-fit:contain; object-position:center; image-rendering:pixelated; image-rendering:-moz-crisp-edges; image-rendering:crisp-edges; }\n"
-            + ".stat { display:inline-block; margin-left:14px; }\n"
-            + "#latency { display:inline-block; min-width:4ch; text-align:right; }\n"
             + "#matchStatus { color:#ffcc00; }\n"
             + "#aloneBanner { display:none; flex-shrink:0; text-align:center; padding:7px 15px; font:bold 15px monospace;"
             + " letter-spacing:2px; color:#fff; background:#7a0000; border-bottom:2px solid #ff4444;"
             + " animation:abPulse 1.2s ease-in-out infinite; }\n"
             + "#aloneBanner .ab-sub { font-weight:normal; letter-spacing:1px; color:#ffd0d0; }\n"
-            + "#aloneBanner a { color:#ffe08a; text-decoration:none; font-weight:normal; letter-spacing:1px; }\n"
+            + "#aloneBanner a { color:#ffe08a; text-decoration:none; font-weight:normal; letter-spacing:1px; cursor:pointer; }\n"
             + "#aloneBanner a:hover { text-decoration:underline; }\n"
             + "@keyframes abPulse { 0%,100% { background:#5a0000; } 50% { background:#d00000; } }\n"
             + "@media (prefers-reduced-motion: reduce) { #aloneBanner { animation:none; background:#b00000; } }\n"
@@ -641,34 +626,31 @@ public class DoomPlayPage {
             + "}\n"
             + "#lobby-overlay.hidden { display:none; }\n"
             + "#lobby-title { font-size:26px; font-weight:bold; letter-spacing:8px; color:#ff4444; text-transform:uppercase; margin-bottom:18px; }\n"
-            + "#lobby-count { font-size:20px; color:#ffcc00; margin-bottom:24px; }\n"
-            + "#lobby-url-label { color:#888; font-size:12px; margin-bottom:8px; }\n"
+            + "#lobby-count { font-size:18px; color:#c8c8c8; margin-bottom:24px; }\n"
+            + "#lobby-url-label { color:#8a8a8a; font-size:12px; margin-bottom:8px; }\n"
             + "#lobby-url {\n"
-            + "  color:#88ff88; font-size:12px; word-break:break-all; width:min(680px,90%);\n"
+            + "  color:#e8a33d; font-size:12px; word-break:break-all; width:min(680px,90%);\n"
             + "  text-align:center; cursor:pointer;\n"
-            + "  padding:6px 12px; border:1px solid #336633; background:#0a1a0a;\n"
-            + "  font-family:monospace; outline:none; caret-color:transparent;\n"
+            + "  padding:7px 12px; border:1px solid #383838; background:#0d0d0d;\n"
+            + "  font-family:'Courier New', monospace; outline:none; caret-color:transparent;\n"
             + "}\n"
-            + "#lobby-url:hover { background:#0f2a0f; }\n"
-            + "#lobby-copy-hint { color:#8c8c8c; font-size:11px; margin-top:6px; }\n"
-            + "#lobby-copied { color:#88ff88; font-size:11px; margin-top:4px; visibility:hidden; }\n"
+            + "#lobby-url:hover { border-color:#e8a33d; }\n"
+            + "#lobby-copy-hint { color:#8a8a8a; font-size:11px; margin-top:6px; }\n"
+            + "#lobby-copied { color:#e8a33d; font-size:11px; margin-top:4px; visibility:hidden; }\n"
             + "</style>\n"
             + "</head><body>\n"
-            + "<div id='controls'>\n"
-            + "  <div class='hdr-left'><strong style='color:#c0392b; letter-spacing:4px'>DEATHMATCH</strong>" + SEP
-            + "<span style='color:#ddd'>" + escapeHtml(wadName) + "</span>" + SEP
-            + escapeHtml(playerLabel) + SEP
-            + "Match: " + matchId + SEP
-            + rulesText + "</div>\n"
-            + "  <div>" + CONTROLS_HELP_LINK + FULLSCREEN_LINK + "</div>\n"
-            + "  <div class='hdr-right'>"
-            + "<span class='stat' id='matchStatus'>Connecting...</span>"
+            + "<div id='controls' class='bar'>\n"
+            + barLeft("<span>&middot; Deathmatch</span><span>&middot; " + escapeHtml(playerLabel) + "</span>"
+                + "<span>&middot; Match " + escapeHtml(matchId) + "</span>")
+            + barLinks(true)
+            + "  <div class='bar-right'>"
+            + "<span class='stat' id='matchStatus'>Connecting</span>"
             + "<span class='stat' id='qualityStat' style='display:none'>Quality: <span id='qualityPct' style='color:#ffaa00'>--</span>%</span>"
-            + "<span class='stat'>Latency: <span id='latency'>--</span> ms</span></div>\n"
+            + "<span class='stat' title='Round trip to the gateway'><span id='latency'>--</span> ms</span></div>\n"
             + "</div>\n"
-            + "<div id='aloneBanner' role='alert'>ALL OTHER PLAYERS HAVE LEFT THIS MATCH &mdash; YOU ARE PLAYING ALONE."
+            + "<div id='aloneBanner' role='alert'>All the other players have left this match: you are playing alone."
             + " <span class='ab-sub'>Start a new match to play others.</span>"
-            + " <a href='/system/doom/' target='_blank' rel='noopener'>[Back to dashboard]</a></div>\n"
+            + " <a href='#' onclick=\"document.getElementById('backLink').click();return false\">[Back to the Start Page]</a></div>\n"
             + "<div id='game-container' tabindex='0'>\n"
             + "  <img id='frame' alt=''/>\n"
             // ── Lobby overlay HTML ─────────────────────────────────────────────
@@ -677,18 +659,19 @@ public class DoomPlayPage {
             + "font:16px monospace;letter-spacing:1px;z-index:55;pointer-events:none'>Waiting for other players&hellip;</div>\n"
             + "  <div id='lobby-overlay'>\n"
             + "    <div id='lobby-title'>Deathmatch</div>\n"
-            + "    <div id='lobby-count'>1 / " + numPlayers + " players joined</div>\n"
+            + "    <div id='lobby-count'>1 of " + numPlayers + " players joined</div>\n"
             + "    <div id='lobby-rules' style='color:#aaa;font-size:13px;margin:-12px 0 22px 0'>Rules: " + rulesText + "</div>\n"
             + "    <div id='lobby-url-label'>Share this link with other players:</div>\n"
             + "    <input id='lobby-url' type='text' readonly/>\n"
-            + "    <div id='lobby-copy-hint'>(click to copy)</div>\n"
-            + "    <div id='lobby-copied'>Copied!</div>\n"
+            + "    <div id='lobby-copy-hint'>Click to copy</div>\n"
+            + "    <div id='lobby-copied'>Copied</div>\n"
             + "  </div>\n"
             + "</div>\n"
             + "<script>\n"
-            + "var MATCH_ID    = '" + safeMatch + "';\n"
-            + "var SESSION_ID  = '" + safeSession + "';\n"
-            + "var WAD_NAME    = '" + safeWad + "';\n"
+            + "var MATCH_ID    = " + js(matchId) + ";\n"
+            + "var SESSION_ID  = " + js(sessionId) + ";\n"
+            + "var WAD_NAME    = " + js(wadName) + ";\n"
+            + "var DOOM_PLAY   = { session: SESSION_ID, wad: WAD_NAME, pwad: " + js(pwad) + ", match: MATCH_ID };\n"
             + "var PLAYER_SLOT = " + slot + ";\n"
             + "var NUM_PLAYERS = " + numPlayers + ";\n"
             + "sessionStorage.setItem('doomMatchId',   MATCH_ID);\n"
@@ -737,16 +720,14 @@ public class DoomPlayPage {
             // ── Game ended overlay ──────────────────────────────────────────────
             + "var gameEnded = false;\n"
             + "var _evtSource = null, _ws = null, _wsOk = false;\n"
-            + "function showGameEnded() {\n"
+            + "function showGameEnded(kind) {\n"
+            + "  if (gameEnded) return;\n"
             + "  gameEnded = true;\n"
             + "  if (window._releaseInput) _releaseInput();\n"
             + "  if (_evtSource) { _evtSource.close(); _evtSource = null; }\n"
             + "  if (_ws) { _ws.close(); _ws = null; }\n"
             + "  if (typeof _stopAll === 'function') _stopAll();\n"
-            + "  var ov = document.createElement('div');\n"
-            + "  ov.style.cssText = 'position:fixed;inset:0;background:#000;color:#c00;display:flex;flex-direction:column;align-items:center;justify-content:center;font:bold 28px monospace;z-index:999';\n"
-            + "  ov.innerHTML = '<div>GAME ENDED</div><div style=\"font-size:14px;color:#888;margin-top:16px\">You may close this browser tab.</div>';\n"
-            + "  document.body.appendChild(ov);\n"
+            + "  if (window.DoomPlay) DoomPlay.ended(kind);\n"
             + "}\n"
             + "\n"
             // ── MJPEG push stream ────────────────────────────────────────────────
@@ -754,7 +735,7 @@ public class DoomPlayPage {
             + "frameImg.onerror = function() {\n"
             + "  if (!gameEnded) {\n"
             + "    fetch('/system/doom/match/frame' + _matchParams)\n"
-            + "      .then(function(r) { if (r.status === 410) showGameEnded(); })\n"
+            + "      .then(function(r) { if (r.status === 410) showGameEnded('quit'); })\n"
             + "      .catch(function() {});\n"
             + "  }\n"
             + "};\n"
@@ -779,11 +760,13 @@ public class DoomPlayPage {
             + "  }).catch(function(){});\n"
             + "}\n"
             + "container.addEventListener('keydown', function(e) {\n"
+            + "  if (gameEnded || e.target !== container) return;   // the overlay's buttons, and anything else on the page\n"
             + "  if (!audioContext) { initAudio(); } else if (audioContext.state === 'suspended') { audioContext.resume(); }\n"
             + "  e.preventDefault(); e.stopPropagation();\n"
             + "  if (!pressed[e.keyCode]) { pressed[e.keyCode]=true; sendState(); }\n"
             + "});\n"
             + "container.addEventListener('keyup', function(e) {\n"
+            + "  if (gameEnded || e.target !== container) return;   // the overlay's buttons, and anything else on the page\n"
             + "  e.preventDefault(); e.stopPropagation();\n"
             + "  if (pressed[e.keyCode]) { delete pressed[e.keyCode]; sendState(); }\n"
             + "});\n"
@@ -809,6 +792,7 @@ public class DoomPlayPage {
             + "    } else if (!s.playing) { _stopAll(); }\n"
             + "  });\n"
             + "  _evtSource.addEventListener('ping', function(e) {\n"
+            + "    if (window.DoomPlay) DoomPlay.heard();\n"
             + "    var ms = Date.now() - parseInt(e.data);\n"
             + "    latencyEl.textContent = ms;\n"
             + "    latencyEl.style.color = ms<50?'#4db87a':ms<150?'#c88a00':'#c0392b';\n"
@@ -831,6 +815,7 @@ public class DoomPlayPage {
             + "  };\n"
             + "  _ws.onmessage = function(e) {\n"
             + "    var d = e.data;\n"
+            + "    if (window.DoomPlay) DoomPlay.heard();\n"
             + "    if (d.startsWith('pong:')) {\n"
             + "      var ms = Date.now() - parseInt(d.substring(5));\n"
             + "      latencyEl.textContent = ms;\n"
@@ -850,18 +835,32 @@ public class DoomPlayPage {
             + "      _setQuality(parseInt(d.substring(8)));\n"
             + "    } else if (d.startsWith('stall:')) {\n"
             + "      document.getElementById('stallNotice').style.display = d === 'stall:1' ? '' : 'none';\n"
-            + "    } else if (d === 'ended') {\n"
-            + "      showGameEnded();\n"
+            + "    } else if (d === 'ended' || d === 'ended:quit' || d === 'ended:error') {\n"
+            + "      showGameEnded(d === 'ended:quit' ? 'quit' : d === 'ended:error' ? 'error' : 'stopped');\n"
             + "    }\n"
             + "  };\n"
             + "  _ws.onclose = function() {\n"
             + "    clearTimeout(_wsTimer); _ws = null;\n"
             + "    if (!gameEnded) {\n"
             + "      if (_wsOk) { _wsOk = false; console.log('[DOOM] WS dropped — reconnecting...'); setTimeout(_connectWS, 1000); }\n"
-            + "      else { console.warn('[DOOM] WS unavailable — falling back to SSE+POST'); if (!_evtSource) { _openEvents(); } if (window._sendOpts) _sendOpts(); }\n"
+            + "      else { _wsRefused(); }\n"
             + "    }\n"
             + "  };\n"
             + "  _ws.onerror = function() {};\n"
+            + "}\n"
+            // A socket that never opened: refused (403, the gateway doesn't take this page's origin,
+            // as behind a proxy that rewrites Host) is a lost connection, not a reason to carry on
+            // without input; anything else falls back to SSE and POSTs
+            + "function _wsRefused() {\n"
+            + "  fetch('/system/doom/match/input' + _matchParams, { method:'POST', headers:{'Content-Type':'text/plain'}, body:'' })\n"
+            + "    .then(function(r) { if (r.status === 403) { console.warn('[DOOM] The gateway refused this page (403): connection lost'); showGameEnded('lost'); return; }\n"
+            + "      _fallBack(); })\n"
+            + "    .catch(_fallBack);\n"
+            + "}\n"
+            + "function _fallBack() {\n"
+            + "  if (gameEnded) return;\n"
+            + "  console.warn('[DOOM] WS unavailable — falling back to SSE+POST');\n"
+            + "  if (!_evtSource) { _openEvents(); } if (window._sendOpts) _sendOpts();\n"
             + "}\n"
             + "setInterval(function() { if (_ws && _ws.readyState === 1) _ws.send('ping:' + Date.now()); }, 2000);\n"
             + "\n"
@@ -874,7 +873,7 @@ public class DoomPlayPage {
             + "  try {\n"
             + "    audioContext = new (window.AudioContext || window.webkitAudioContext)();\n"
             + "    console.log('[Sound] initAudio: AudioContext created, state=' + audioContext.state);\n"
-            + "    _masterGain = audioContext.createGain(); _masterGain.gain.value = 0.9;\n"
+            + "    _masterGain = audioContext.createGain(); _masterGain.gain.value = window._soundOff ? 0 : 0.9;\n"
             + "    var _eq1 = audioContext.createBiquadFilter();\n"
             + "    _eq1.type = 'lowshelf'; _eq1.frequency.value = 100; _eq1.gain.value = 4;\n"
             + "    var _eq2 = audioContext.createBiquadFilter();\n"
@@ -911,7 +910,7 @@ public class DoomPlayPage {
             + "}\n"
             + "\n"
             + "function playSound(name, volume, separation, pitch) {\n"
-            + "  if (!audioContext || !soundsLoaded) return;\n"
+            + "  if (!audioContext || !soundsLoaded || window._soundOff) return;\n"
             + "  var buf = soundBuffers[name]; if (!buf) return;\n"
             + "  try {\n"
             + "    var src = audioContext.createBufferSource();\n"
@@ -1150,11 +1149,12 @@ public class DoomPlayPage {
             + "  fetch('/system/doom/match/status' + _matchParams)\n"
             + "    .then(function(r) { return r.json(); })\n"
             + "    .then(function(s) {\n"
+            + "      if (window.DoomPlay) DoomPlay.heard();\n"
             + "      matchStatusEl.textContent = s.running\n"
-            + "        ? ('LIVE | ' + (s.players - (s.left || 0)) + '/' + s.players + ' players'"
+            + "        ? ('Playing: ' + (s.players - (s.left || 0)) + ' of ' + s.players"
             + " + (s.left ? ' (' + s.left + ' left)' : ''))\n"
-            + "        : ('Waiting... ' + s.joined + '/' + s.players);\n"
-            + "      if (lobbyCount) lobbyCount.textContent = s.joined + ' / ' + s.players + ' players joined';\n"
+            + "        : ('Waiting for players: ' + s.joined + ' of ' + s.players);\n"
+            + "      if (lobbyCount) lobbyCount.textContent = s.joined + ' of ' + s.players + ' players joined';\n"
             + "      var alone = s.running && s.left > 0 && (s.players - s.left) <= 1;\n"
             + "      document.getElementById('aloneBanner').style.display = alone ? 'block' : 'none';\n"
             + "      if (lobbyOverlay && s.joined >= s.players && !lobbyOverlay.classList.contains('hidden')) {\n"
@@ -1174,7 +1174,7 @@ public class DoomPlayPage {
             + "pollMatchStatus();\n"
             + "console.log('DOOM Deathmatch ready. Match: ' + MATCH_ID + ' Slot: ' + PLAYER_SLOT);\n"
             + "</script>\n"
-            + "<script src='/system/doom/static/mouse.js?v=" + MOUSE_JS_VERSION + "'></script>\n"
+            + SCRIPTS
             + "</body></html>";
     }
 
