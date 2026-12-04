@@ -1,0 +1,10 @@
+{
+  "custom": {
+    "gameProvider": "GameDoom",
+    "game": "Doom",
+    "doomSession": ""
+  },
+  "props": {
+    "theme": "dark"
+  }
+}

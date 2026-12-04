@@ -1,0 +1,1643 @@
+{
+  "custom": {
+    "iae": null,
+    "iaePid": null,
+    "inTol": null,
+    "inTolPid": null,
+    "upm": null,
+    "dealt": null
+  },
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 400,
+      "height": 210
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "overflow": "hidden",
+        "backgroundColor": "#15171b"
+      }
+    },
+    "position": {
+      "basis": "auto",
+      "grow": 0,
+      "shrink": 1
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Row1"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "overflow": "hidden",
+            "marginBottom": "8px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 1,
+          "shrink": 1
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Iae",
+              "tooltip": {
+                "enabled": true,
+                "text": "Integral of the absolute error, |SP − PV| over the last 2 minutes: yours against the PID's on its own furnace (lower wins)",
+                "location": "top",
+                "style": {
+                  "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                  "fontSize": "12px"
+                }
+              }
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "overflow": "hidden",
+                "backgroundColor": "#1d2025",
+                "border": "1px solid #2e333a",
+                "borderRadius": "4px",
+                "padding": "5px 10px",
+                "margin": "0 0 0 8px"
+              }
+            },
+            "position": {
+              "basis": "120px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "IaeT"
+                },
+                "props": {
+                  "text": "IAE · 2 min",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "12px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "IaeRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "30px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "IaeV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "22px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({view.custom.iae} < 0, '--', numberFormat({view.custom.iae}, '0'))"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "IaeU"
+                    },
+                    "props": {
+                      "text": "°C·s",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "12px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "marginLeft": "4px",
+                        "marginTop": "7px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "IaeYou"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden",
+                    "alignItems": "center"
+                  }
+                },
+                "position": {
+                  "basis": "15px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "IaeYouL"
+                    },
+                    "props": {
+                      "text": "You",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "26px",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  },
+                  {
+                    "type": "ia.display.progress",
+                    "meta": {
+                      "name": "IaeYouB"
+                    },
+                    "props": {
+                      "min": 0,
+                      "max": 100,
+                      "value": 0,
+                      "bar": {
+                        "color": "#56b6c2"
+                      },
+                      "track": {
+                        "color": "#3a4048"
+                      },
+                      "valueDisplay": {
+                        "enabled": false
+                      },
+                      "style": {
+                        "borderRadius": "1px",
+                        "alignSelf": "center",
+                        "height": "5px"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 1
+                    },
+                    "propConfig": {
+                      "props.value": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "max(0, {view.custom.iae})"
+                          }
+                        }
+                      },
+                      "props.max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "max(1, max({view.custom.iae}, {view.custom.iaePid}) * 1.1)"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "IaeYouV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "textAlign": "right"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({view.custom.iae} < 0, '--', numberFormat({view.custom.iae}, '0'))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "IaePID"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden",
+                    "alignItems": "center"
+                  }
+                },
+                "position": {
+                  "basis": "15px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "IaePIDL"
+                    },
+                    "props": {
+                      "text": "PID",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "26px",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  },
+                  {
+                    "type": "ia.display.progress",
+                    "meta": {
+                      "name": "IaePIDB"
+                    },
+                    "props": {
+                      "min": 0,
+                      "max": 100,
+                      "value": 0,
+                      "bar": {
+                        "color": "#9aa3ad"
+                      },
+                      "track": {
+                        "color": "#3a4048"
+                      },
+                      "valueDisplay": {
+                        "enabled": false
+                      },
+                      "style": {
+                        "borderRadius": "1px",
+                        "alignSelf": "center",
+                        "height": "5px"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 1
+                    },
+                    "propConfig": {
+                      "props.value": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "max(0, {view.custom.iaePid})"
+                          }
+                        }
+                      },
+                      "props.max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "max(1, max({view.custom.iae}, {view.custom.iaePid}) * 1.1)"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "IaePIDV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "textAlign": "right"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({view.custom.iaePid} < 0, '--', numberFormat({view.custom.iaePid}, '0'))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "InTol",
+              "tooltip": {
+                "enabled": true,
+                "text": "Time within ±2 °C of SP over the last 2 minutes: yours against the PID's",
+                "location": "top",
+                "style": {
+                  "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                  "fontSize": "12px"
+                }
+              }
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "overflow": "hidden",
+                "backgroundColor": "#1d2025",
+                "border": "1px solid #2e333a",
+                "borderRadius": "4px",
+                "padding": "5px 10px",
+                "margin": "0 0 0 8px"
+              }
+            },
+            "position": {
+              "basis": "120px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "InTolT"
+                },
+                "props": {
+                  "text": "In Tolerance · 2 min",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "12px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "InTolRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "30px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "InTolV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "22px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({view.custom.inTol} < 0, '--', numberFormat({view.custom.inTol}, '0'))"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "InTolU"
+                    },
+                    "props": {
+                      "text": "%",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "12px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "marginLeft": "4px",
+                        "marginTop": "7px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "InTolYou"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden",
+                    "alignItems": "center"
+                  }
+                },
+                "position": {
+                  "basis": "15px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "InTolYouL"
+                    },
+                    "props": {
+                      "text": "You",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "26px",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  },
+                  {
+                    "type": "ia.display.progress",
+                    "meta": {
+                      "name": "InTolYouB"
+                    },
+                    "props": {
+                      "min": 0,
+                      "max": 100,
+                      "value": 0,
+                      "bar": {
+                        "color": "#56b6c2"
+                      },
+                      "track": {
+                        "color": "#3a4048"
+                      },
+                      "valueDisplay": {
+                        "enabled": false
+                      },
+                      "style": {
+                        "borderRadius": "1px",
+                        "alignSelf": "center",
+                        "height": "5px"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 1
+                    },
+                    "propConfig": {
+                      "props.value": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "max(0, {view.custom.inTol})"
+                          }
+                        }
+                      },
+                      "props.max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "100"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "InTolYouV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "textAlign": "right"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({view.custom.inTol} < 0, '--', numberFormat({view.custom.inTol}, '0'))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "InTolPID"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden",
+                    "alignItems": "center"
+                  }
+                },
+                "position": {
+                  "basis": "15px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "InTolPIDL"
+                    },
+                    "props": {
+                      "text": "PID",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "26px",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  },
+                  {
+                    "type": "ia.display.progress",
+                    "meta": {
+                      "name": "InTolPIDB"
+                    },
+                    "props": {
+                      "min": 0,
+                      "max": 100,
+                      "value": 0,
+                      "bar": {
+                        "color": "#9aa3ad"
+                      },
+                      "track": {
+                        "color": "#3a4048"
+                      },
+                      "valueDisplay": {
+                        "enabled": false
+                      },
+                      "style": {
+                        "borderRadius": "1px",
+                        "alignSelf": "center",
+                        "height": "5px"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 1
+                    },
+                    "propConfig": {
+                      "props.value": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "max(0, {view.custom.inTolPid})"
+                          }
+                        }
+                      },
+                      "props.max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "100"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "InTolPIDV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "textAlign": "right"
+                      }
+                    },
+                    "position": {
+                      "basis": "30px",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({view.custom.inTolPid} < 0, '--', numberFormat({view.custom.inTolPid}, '0'))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CombatOee",
+              "tooltip": {
+                "enabled": true,
+                "text": "Time alive x time moving or firing x hit yield",
+                "location": "top",
+                "style": {
+                  "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                  "fontSize": "12px"
+                }
+              }
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "overflow": "hidden",
+                "backgroundColor": "#1d2025",
+                "border": "1px solid #2e333a",
+                "borderRadius": "4px",
+                "padding": "5px 10px",
+                "margin": "0 0 0 8px"
+              }
+            },
+            "position": {
+              "basis": "120px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CombatOeeT"
+                },
+                "props": {
+                  "text": "Combat OEE",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "12px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CombatOeeRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "30px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CombatOeeV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "22px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "mode": "indirect",
+                            "tagPath": "[{p}]DemoPlant/Kpi/CombatOee",
+                            "references": {
+                              "p": "{session.custom.gameProvider}"
+                            },
+                            "fallbackDelay": 2.5
+                          },
+                          "transforms": [
+                            {
+                              "type": "format",
+                              "formatType": "numeric",
+                              "formatValue": "0"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CombatOeeU"
+                    },
+                    "props": {
+                      "text": "%",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "12px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "marginLeft": "4px",
+                        "marginTop": "7px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.sparkline",
+                "meta": {
+                  "name": "CombatOeeSpark"
+                },
+                "props": {
+                  "points": [],
+                  "stroke": "",
+                  "color": "#9aa3ad",
+                  "width": 1.25,
+                  "marker": {
+                    "first": {
+                      "shape": "circle",
+                      "size": 0,
+                      "stroke": {
+                        "color": "transparent",
+                        "width": 0,
+                        "opacity": 0,
+                        "dashArray": ""
+                      },
+                      "fill": {
+                        "color": "transparent",
+                        "opacity": 0
+                      },
+                      "style": {
+                        "classes": ""
+                      }
+                    },
+                    "low": {
+                      "shape": "square",
+                      "size": 0,
+                      "stroke": {
+                        "color": "transparent",
+                        "width": 0,
+                        "opacity": 0,
+                        "dashArray": ""
+                      },
+                      "fill": {
+                        "color": "transparent",
+                        "opacity": 0
+                      },
+                      "style": {
+                        "classes": ""
+                      }
+                    },
+                    "high": {
+                      "shape": "square",
+                      "size": 0,
+                      "stroke": {
+                        "color": "transparent",
+                        "width": 0,
+                        "opacity": 0,
+                        "dashArray": ""
+                      },
+                      "fill": {
+                        "color": "transparent",
+                        "opacity": 0
+                      },
+                      "style": {
+                        "classes": ""
+                      }
+                    },
+                    "last": {
+                      "shape": "circle",
+                      "size": 4,
+                      "stroke": {
+                        "color": "#d7dbe0",
+                        "width": 0.5,
+                        "opacity": 1,
+                        "dashArray": ""
+                      },
+                      "fill": {
+                        "color": "#d7dbe0",
+                        "opacity": 1
+                      },
+                      "style": {
+                        "classes": ""
+                      }
+                    }
+                  },
+                  "style": {}
+                },
+                "position": {
+                  "basis": "20px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.points": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "mode": "indirect",
+                        "tagPath": "[{p}]DemoPlant/Kpi/CombatOeeHistory",
+                        "references": {
+                          "p": "{session.custom.gameProvider}"
+                        },
+                        "fallbackDelay": 2.5
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn [r['value'] for r in system.dataset.toPyDataSet(value)][-60:]"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Row2"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "overflow": "hidden"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 1,
+          "shrink": 1
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "UnitsProduced",
+              "tooltip": {
+                "enabled": true,
+                "text": "Monsters killed",
+                "location": "top",
+                "style": {
+                  "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                  "fontSize": "12px"
+                }
+              }
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "overflow": "hidden",
+                "backgroundColor": "#1d2025",
+                "border": "1px solid #2e333a",
+                "borderRadius": "4px",
+                "padding": "5px 10px",
+                "margin": "0 0 0 8px"
+              }
+            },
+            "position": {
+              "basis": "120px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "UnitsProducedT"
+                },
+                "props": {
+                  "text": "Units Produced",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "12px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "UnitsProducedRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "30px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "UnitsProducedV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "22px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "mode": "indirect",
+                            "tagPath": "[{p}]DemoPlant/Kpi/UnitsProduced",
+                            "references": {
+                              "p": "{session.custom.gameProvider}"
+                            },
+                            "fallbackDelay": 2.5
+                          },
+                          "transforms": [
+                            {
+                              "type": "format",
+                              "formatType": "numeric",
+                              "formatValue": "0"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "UnitsProducedU"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "12px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "marginLeft": "4px",
+                        "marginTop": "7px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "UnitsProducedS"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "11px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "numberFormat({view.custom.upm}, '0.0') + ' a minute'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "ManDowns",
+              "tooltip": {
+                "enabled": true,
+                "text": "Deaths",
+                "location": "top",
+                "style": {
+                  "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                  "fontSize": "12px"
+                }
+              }
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "overflow": "hidden",
+                "backgroundColor": "#1d2025",
+                "border": "1px solid #2e333a",
+                "borderRadius": "4px",
+                "padding": "5px 10px",
+                "margin": "0 0 0 8px"
+              }
+            },
+            "position": {
+              "basis": "120px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ManDownsT"
+                },
+                "props": {
+                  "text": "Man Downs",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "12px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "ManDownsRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "30px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ManDownsV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "22px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "mode": "indirect",
+                            "tagPath": "[{p}]DemoPlant/Kpi/ManDowns",
+                            "references": {
+                              "p": "{session.custom.gameProvider}"
+                            },
+                            "fallbackDelay": 2.5
+                          },
+                          "transforms": [
+                            {
+                              "type": "format",
+                              "formatType": "numeric",
+                              "formatValue": "0"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ManDownsU"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "12px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "marginLeft": "4px",
+                        "marginTop": "7px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "HitYield",
+              "tooltip": {
+                "enabled": true,
+                "text": "Damage dealt over damage fired, last 3 minutes",
+                "location": "top",
+                "style": {
+                  "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                  "fontSize": "12px"
+                }
+              }
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "overflow": "hidden",
+                "backgroundColor": "#1d2025",
+                "border": "1px solid #2e333a",
+                "borderRadius": "4px",
+                "padding": "5px 10px",
+                "margin": "0 0 0 8px"
+              }
+            },
+            "position": {
+              "basis": "120px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "HitYieldT"
+                },
+                "props": {
+                  "text": "Hit Yield",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "12px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "HitYieldRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "30px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HitYieldV"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "color": "#d7dbe0",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "22px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "mode": "indirect",
+                            "tagPath": "[{p}]DemoPlant/Kpi/HitYield",
+                            "references": {
+                              "p": "{session.custom.gameProvider}"
+                            },
+                            "fallbackDelay": 2.5
+                          },
+                          "transforms": [
+                            {
+                              "type": "expression",
+                              "expression": "if({value} < 0, '--', numberFormat({value}, '0'))"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HitYieldU"
+                    },
+                    "props": {
+                      "text": "%",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "12px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "marginLeft": "4px",
+                        "marginTop": "7px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "HitYieldS"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "11px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.custom.dealt} + ' damage dealt'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "propConfig": {
+    "custom.iae": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/Iae",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.iaePid": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/IaePid",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.inTol": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/InTol",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.inTolPid": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/InTolPid",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.upm": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/Kpi/UnitsPerMin",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.dealt": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]Featured/DamageDealt",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    }
+  }
+}

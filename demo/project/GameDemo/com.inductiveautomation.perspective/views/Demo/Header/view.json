@@ -1,0 +1,438 @@
+{
+  "custom": {
+    "plantAlarms": 0
+  },
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 1920,
+      "height": 56
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "row",
+      "style": {
+        "overflow": "hidden",
+        "backgroundColor": "#15171b",
+        "alignItems": "center",
+        "padding": "0 18px",
+        "borderBottom": "1px solid #ff4444"
+      }
+    },
+    "position": {
+      "basis": "auto",
+      "grow": 0,
+      "shrink": 1
+    },
+    "children": [
+      {
+        "type": "ia.display.icon",
+        "meta": {
+          "name": "Logo"
+        },
+        "props": {
+          "path": "material/insert_chart",
+          "color": "#ff4444",
+          "style": {
+            "marginRight": "10px"
+          }
+        },
+        "position": {
+          "basis": "30px",
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Titles"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "overflow": "hidden",
+            "justifyContent": "center"
+          }
+        },
+        "position": {
+          "basis": "160px",
+          "grow": 0,
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Line"
+            },
+            "props": {
+              "text": "Frag Line A",
+              "style": {
+                "color": "#d7dbe0",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "17px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "fontWeight": "600",
+                "lineHeight": "20px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Page"
+            },
+            "props": {
+              "text": "Plant Overview",
+              "style": {
+                "color": "#8b939c",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "12px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "lineHeight": "15px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Nav"
+        },
+        "props": {
+          "text": "Overview",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "14px",
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "padding": "0 14px",
+            "borderBottom": "2px solid #ff4444",
+            "height": "56px",
+            "lineHeight": "54px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 0,
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Nav_2"
+        },
+        "props": {
+          "text": "Furnaces",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "14px",
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "padding": "0 14px",
+            "borderBottom": "2px solid transparent",
+            "height": "56px",
+            "lineHeight": "54px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 0,
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Nav_3"
+        },
+        "props": {
+          "text": "Utilities",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "14px",
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "padding": "0 14px",
+            "borderBottom": "2px solid transparent",
+            "height": "56px",
+            "lineHeight": "54px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 0,
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Nav_4"
+        },
+        "props": {
+          "text": "Game Link",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "14px",
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "padding": "0 14px",
+            "borderBottom": "2px solid transparent",
+            "height": "56px",
+            "lineHeight": "54px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 0,
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Spacer"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "13px",
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 1,
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlarmChip"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "overflow": "hidden",
+            "alignItems": "center",
+            "border": "1px solid #2e333a",
+            "borderRadius": "4px",
+            "padding": "3px 10px",
+            "marginRight": "14px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 0,
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlarmDot"
+            },
+            "props": {
+              "text": "●",
+              "style": {
+                "color": "#d7dbe0",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "14px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "marginRight": "6px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.style.color": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.plantAlarms} > 0, '#e5484d', '#5d646d')"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlarmText"
+            },
+            "props": {
+              "text": "No plant alarms",
+              "style": {
+                "color": "#d7dbe0",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "13px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.plantAlarms} = 0, 'No plant alarms', {view.custom.plantAlarms} + if({view.custom.plantAlarms} = 1, ' plant alarm', ' plant alarms'))"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "propConfig": {
+          "props.style.borderColor": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.plantAlarms} > 0, '#e5484d', '#2e333a')"
+              }
+            }
+          },
+          "props.style.backgroundColor": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.plantAlarms} > 0, '#3a1416', 'transparent')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Clock"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "15px",
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "marginRight": "14px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 0,
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "dateFormat(now(1000), 'HH:mm:ss')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.icon",
+        "meta": {
+          "name": "User"
+        },
+        "props": {
+          "path": "material/account_circle",
+          "color": "#8b939c"
+        },
+        "position": {
+          "basis": "26px",
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "UserName"
+        },
+        "props": {
+          "text": "demo",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "13px",
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "marginLeft": "4px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 0,
+          "shrink": 0
+        }
+      }
+    ]
+  },
+  "propConfig": {
+    "custom.plantAlarms": {
+      "binding": {
+        "type": "expr",
+        "config": {
+          "expression": "now(2000)"
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\trows = system.alarm.queryStatus(source=[\"*DemoPlant*\"], state=[\"ActiveUnacked\", \"ActiveAcked\"])\n\treturn len(rows)"
+          }
+        ]
+      }
+    }
+  }
+}

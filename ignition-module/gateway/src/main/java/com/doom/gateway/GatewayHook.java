@@ -50,6 +50,13 @@ public class GatewayHook extends AbstractGatewayModuleHook {
     private static volatile String ignitionVersion;
     private static volatile String moduleVersion;
     private static volatile SessionManager sessionManager;  // static for servlet access
+    /** The build's extension (the demo build's), or null: a release build has none */
+    private static volatile Extension extension;
+
+    /** The build's extension, or null (always, in a release build). */
+    static Extension extension() {
+        return extension;
+    }
 
     public GatewayHook() {
         super();
@@ -147,12 +154,33 @@ public class GatewayHook extends AbstractGatewayModuleHook {
             logger.error("DOOM: Failed to register WebSocket servlet", e);
         }
 
+        // An extension only some builds carry (the demo build's); a release build has none
+        Extension x = sessionManager == null ? null : Extension.load();
+        if (x != null) {
+            try {
+                x.start(gatewayContext, sessionManager, new File(gatewayContext.getSystemManager().getUserLibDir(), "doom"));
+                extension = x;
+            } catch (Exception | LinkageError e) {
+                logger.error("DOOM: extension {} failed to start: {}", x.getClass().getSimpleName(), e.toString(), e);
+            }
+        }
+
         logger.info("DOOM Perspective Module — startup COMPLETE");
     }
 
     @Override
     public void shutdown() {
         logger.info("DOOM Perspective Module — shutdown BEGIN");
+
+        Extension x = extension;
+        extension = null;
+        if (x != null) {
+            try {
+                x.stop();
+            } catch (Exception e) {
+                logger.warn("DOOM: error stopping the extension", e);
+            }
+        }
 
         if (sessionManager != null) {
             try {

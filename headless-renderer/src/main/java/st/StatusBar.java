@@ -1194,6 +1194,8 @@ public class StatusBar extends AbstractStatusBar {
         int bzc;
 
         cnt = plyr.damagecount;
+        // Modified for Ignition Gateway: the gateway's alarm pulse (DoomMain.alarmPulse) shows as damage
+        cnt = Math.max(cnt, DOOM.alarmPaletteCount());
 
         if (plyr.powers[pw_strength] != 0) {
             // slowly fade the berzerk out

@@ -8,8 +8,9 @@
 #   (no option)        the 8.3 release:   doom-perspective-vX.Y.Z.modl
 #   -Target 2027       the 2027 release:  doom-perspective-vX.Y.Z-ign2027.modl
 #   -Target all        the 8.3 and 2027 releases
-#   -Demo              the demo module(s) only, for the chosen target(s): doom-perspective-vX.Y.Z-demo.modl
-#                      (-ign2027-demo.modl for 2027); -Demo -Target all makes both
+#   -Demo              the showcase module(s) only, for the chosen target(s):
+#                      doom-perspective-vX.Y.Z-showcase.modl (-ign2027-showcase.modl for 2027);
+#                      -Demo -Target all makes both
 #   -All               everything: 8.3 and 2027, release and demo
 #   -NoSign            no signing
 #
@@ -22,8 +23,9 @@
 # Ignition 2027.2.0+ (2027.x gateways refuse 8.3-declared modules), the same compiled code (8.3
 # SDK), verified to run on 2027.2.0-beta2 but not compiled against the 2027 SDK.
 #
-# A demo module has the same module id as the release (installing one replaces the other) and is
-# named "Ignition DOOM (Demo)". Demo modules are kept locally; they are not released.
+# A showcase module has the same module id as the release (installing one replaces the other)
+# and is named "Ignition DOOM Showcase". Showcase modules are kept locally; they are not
+# released.
 #
 # Signing: if signing\doom-signing.p12 (or $env:DOOM_SIGNING_KEYSTORE) exists, each module is also
 # signed (signing\sign-modl.ps1), as ...-signed.modl. The keystore password is asked once for the
@@ -110,7 +112,7 @@ try {
         foreach ($kind in $kinds) {
             if ($t -eq '2027') { $minIgn = $Ign2027MinVersion; $suffix = '-ign2027' }
             else               { $minIgn = $xml.modules.module.requiredIgnitionVersion; $suffix = '' }
-            if ($kind -eq 'demo') { $suffix += '-demo' }
+            if ($kind -eq 'demo') { $suffix += '-showcase' }
             $stage = Join-Path $env:TEMP "doom-modl-stage$suffix"
             Write-Host "--- Ignition $t, $kind (requires $minIgn+)"
             if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -123,7 +125,7 @@ try {
             $stagedXml = Join-Path $stage 'module.xml'
             $text = [IO.File]::ReadAllText($stagedXml)
             $text = $text -replace '<requiredIgnitionVersion>[^<]*</requiredIgnitionVersion>', "<requiredIgnitionVersion>$minIgn</requiredIgnitionVersion>"
-            if ($kind -eq 'demo') { $text = $text -replace '<name>[^<]*</name>', '<name>Ignition DOOM (Demo)</name>' }
+            if ($kind -eq 'demo') { $text = $text -replace '<name>[^<]*</name>', '<name>Ignition DOOM Showcase</name>' }
             [IO.File]::WriteAllText($stagedXml, $text, [Text.UTF8Encoding]::new($false))
 
             $zip  = Join-Path $env:TEMP "doom-perspective-v$ver$suffix.zip"

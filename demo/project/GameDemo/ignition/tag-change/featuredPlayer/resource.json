@@ -1,0 +1,19 @@
+{
+  "scope": "G",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "onTagChange.py"
+  ],
+  "attributes": {
+    "enabled": true,
+    "paths": [
+      "[GameDoom]Featured/Deaths",
+      "[GameDoom]Featured/Map"
+    ],
+    "changeTypes": [
+      "ValueChange"
+    ]
+  }
+}

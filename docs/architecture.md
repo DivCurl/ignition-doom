@@ -8,6 +8,7 @@ are kept apart, the multiplayer design, and where everything lives in the reposi
 - [Architecture Overview](#architecture-overview)
 - [Technology Stack](#technology-stack)
 - [Key Design Decisions](#key-design-decisions)
+- [The demo build](#the-demo-build)
 - [Repository Structure](#repository-structure)
 
 ---
@@ -342,6 +343,42 @@ sound effects are extracted once into a cache, warmed in the background as a gam
 **VerifyError fix**: Java 17's bytecode verifier rejects nested ternaries with generic array
 casts. `SoftwareGraphicsSystem.colormap()` uses explicit if-else chains to avoid this.
 
+**The palette in use**: each frame goes out with the one of PLAYPAL's 14 palettes the status bar
+picked for it (`BufferedRenderer`), so the red damage flash, the gold pickup flash and the
+radiation suit's green show as in Doom.
+
+---
+
+## The demo build
+
+The demo module ([Deployment](deployment.md#the-live-data-demo)) is the release with five classes
+and a script added by a Maven profile (`src/demo/`). The release code knows only an `Extension`
+interface and looks for one class by name at start; in a release jar there is none (the packaging
+scripts check), so the hooks below do nothing there.
+
+| Hook in the release code | What the demo does with it |
+|---|---|
+| `GatewayHook` start and stop | `DemoExtension` starts after the `SessionManager`: the guard, the tag provider, the timers |
+| `DoomInputServlet` | Routes under `/system/doom/demo/`, and a script tag on the single-player play page |
+| `DoomSession.engine()` | The featured game's engine, for its state and the commands |
+| `ISessionRunner` (in every build) | `playerState()`: the console player's state, a snapshot the game thread takes about 9 times a second while someone asks (health, armor, weapon and ammo, the level's tally and title, time and par, position, angle and speed, the live monsters within 1024 units, and counts of attacks with their weapon's damage, damage dealt and taken, deaths). `spawnMonsters`, `showMessage`, `setPaused`, `restartLevel`, run as the next tic starts, and `setAlarmPulse`, which mixes a slow pulse into the status bar's damage palette |
+
+| Class | What it does |
+|---|---|
+| `DemoExtension` | Demo mode and its guard, the `[GameDoom]` provider, the alarms saved on the tags at start (`saveTagConfigsAsync`, as the Designer's tag editor saves), the plant's alarm state (the alarm manager's status query) and the palette pulse in the featured game while a High one is active, which game is featured, the routes |
+| `DemoPlant` | `DemoPlant/`: follows the featured player 4 times a second, each device named for what it follows (movement runs the Stride Pump and the Cardio Fans and is the Footwork Flow, the ammo in hand is the Ammo Vat, health the Blood Bank, each attack's damage heats the Lead Smelter through `DemoLoop`, the damage taken heats the Windup Furnace with a 30 s time constant; a death trips the line, Man Down, a level's start runs the start-up, its exit or a pause idles it), the line's own log, the KPIs as game rates, the manual trip (a 20 s ramp to 78.6, 2 minutes held, 30 s back), histories as datasets |
+| `DemoLoop` | TIC-101, with the player as the final control element. The process: each attack's heat (1.2 %·s a point of its weapon's damage, so 100 % OUT is 500 pistol rounds a minute) arrives 0.5 s late at a heater (a first-order lag of 2 s) feeding the zone (8 s), and PV is 60 + 0.6 × the zone's heat in %. The actuator saturates while the weapon can't fire (being changed, or too little ammo for a shot: the engine's snapshot says which), as Doom has no reload. The PI is SIMC on the half rule's fit (K 0.6 °C/%, τ 9 s, θ 1.6 s with the plant's tick): Kc 4.6 %/°C, Ti 9 s. It runs on a twin of the furnace that fires the player's weapon at most at its own rate, held while the player can't fire; its integral gives the PID's suggestion on the player's error. IAE and time in tolerance over a rolling 2 minutes, an automatic SP step every 45 s after 2 minutes without a write, and AUTO (the twin is the loop) with nobody playing. `spike/demo/loop-tune.py` sized it |
+| `DemoLink` | `DemoLink/`: a write handler per command tag (`ManagedTagProvider.registerWriteHandler`), demo mode checked, one command per 2 s, the message cut to the HUD font's characters; the commands go to the featured game's engine |
+| `DemoFeatured` | `Featured/`: asks the featured game's engine for its state 5 times a second, writes what changed, and works out for the plant the deaths and returns, a level begun or left, shots, hurts, and rates over the last minutes |
+| `demo/play.js` | The play page's plant mirror (TIC-101's SP/PV bar, OUT and the PID's figure, WINDUP, the scores, the Windup Furnace's Zone 3, the line's state with the Man Down alarm) and the alarm banner, from `demo/state` once a second; the "this game is featured" claim; and with `kiosk=1` (the dashboard's frame) no bar, and a new game offered in place when one ends |
+
+**The Perspective project** (`demo/project/GameDemo`, written by `demo/make-project.py`) is stock
+Perspective: flex and coordinate containers, an Inline Frame with the kiosk play page, labels,
+simple gauges, sparklines, a time series chart, P&ID symbols, cylindrical tanks, drawings (the
+compass, the radar and the fans), alarm status tables, buttons and a text field. Every tag binding
+is indirect through the session property `gameProvider`. The game in the frame gets its id from the
+session (`doomSession`, made by the page's startup script), so it is that session's game.
+
 ---
 
 ## Repository Structure
@@ -353,6 +390,7 @@ ignition-doom/
 ├── LICENSE                          GNU General Public License v3
 ├── .gitattributes                   Forces LF for .sh and CRLF for .bat scripts on every platform
 ├── docs/                            building.md, deployment.md, architecture.md (this file)
+├── demo/                            The demo build's Perspective project (project/GameDemo) and make-project.py, which writes it
 ├── scripts/                         Setup, deploy and test scripts (.ps1 + .sh; run from any directory)
 │   ├── get-assets                   DOOM1.WAD and the FluidR3_GM soundfonts
 │   ├── import-game-data             The IWADs from a DOOM install, in the module's folder layout
@@ -361,7 +399,7 @@ ignition-doom/
 │   ├── set-unsigned-modules         Turn "allow unsigned modules" on or off in a test gateway
 │   ├── test-ignition-versions       Deploy and smoke-test the module on several Ignition versions
 │   ├── package-release              A release's downloads into release/, and a draft GitHub release
-│   └── lib/                         Shared script code (gateway.sh, Gateway.ps1, unsigned-modules.sh)
+│   └── lib/                         Shared script code (gateway.sh, Gateway.ps1, unsigned-modules.sh, check-jar-demo.py)
 ├── headless-renderer/               Mocha DOOM + headless rendering pipeline (JAR)
 │   └── src/
 │       ├── main/java/
@@ -374,9 +412,11 @@ ignition-doom/
 ├── ignition-module/                 Ignition Gateway Module; its pom.xml is the build reactor (also builds ../headless-renderer)
 │   ├── common/                      ISessionRunner, TikcmdBus, GameplayOptions, DTOs (parent classloader)
 │   ├── gateway/
+│   │   ├── src/demo/                The demo build only (mvn -Pdemo): DemoExtension, DemoPlant, DemoLink,
+│   │   │                            DemoFeatured, and the play page's demo/play.js
 │   │   └── src/main/
 │   │       ├── java/com/doom/gateway/
-│   │       │   ├── GatewayHook.java          Module startup: SessionManager, servlets
+│   │       │   ├── GatewayHook.java          Module startup: SessionManager, servlets, the build's Extension
 │   │       │   ├── DoomInputServlet.java     The /system/doom routes: pages, frames, sounds, music, matches, owner
 │   │       │   ├── DoomWebSocketServlet.java The /system/doom-ws WebSocket
 │   │       │   ├── PlayerRoutes.java         player/* and game/* routes
@@ -398,8 +438,8 @@ ignition-doom/
 │   │           │                             soundfont-player.min.js, doom-logo.png
 │   │           └── licenses/                 The components' license texts (LICENSE, CREDITS.md added by Maven)
 │   ├── module.xml                   Module descriptor
-│   ├── package-doom-modl.ps1        Windows: packages JARs into .modl (PowerShell)
-│   ├── package-doom-modl.sh         Linux/Mac: packages JARs into .modl (bash)
+│   ├── package-doom-modl.ps1        Windows: packages JARs into .modl files, release and demo (PowerShell)
+│   ├── package-doom-modl.sh         Linux/Mac/Git Bash: the same (bash)
 │   ├── signing/                     Optional module signing (new-signing-cert / sign-modl, .ps1 + .sh)
 │   ├── build/                       Deployable .modl artifacts (gitignored)
 │   └── install-sdk.bat              Extract the Ignition SDK JARs from a gateway container into Maven (Windows) (see docs/building.md)

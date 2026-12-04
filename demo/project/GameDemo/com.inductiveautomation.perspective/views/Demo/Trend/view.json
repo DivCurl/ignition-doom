@@ -1,0 +1,754 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 520,
+      "height": 210
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "overflow": "hidden",
+        "backgroundColor": "#1d2025",
+        "border": "1px solid #2e333a",
+        "borderRadius": "4px",
+        "margin": "0",
+        "height": "100%"
+      }
+    },
+    "position": {
+      "basis": "auto",
+      "grow": 0,
+      "shrink": 1
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "TrendHead"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "overflow": "hidden",
+            "alignItems": "center",
+            "padding": "0 14px",
+            "borderBottom": "1px solid #4a2a2a"
+          }
+        },
+        "position": {
+          "basis": "38px",
+          "grow": 0,
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "TrendTitle"
+            },
+            "props": {
+              "text": "TIC-101",
+              "style": {
+                "color": "#e9c9c5",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "13px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "fontWeight": "700",
+                "letterSpacing": "1.5px",
+                "textTransform": "uppercase",
+                "marginRight": "10px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "TrendSub"
+            },
+            "props": {
+              "text": "TT-101 · 2 min",
+              "style": {
+                "color": "#8b939c",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "12px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis"
+              }
+            },
+            "position": {
+              "basis": "0px",
+              "grow": 1,
+              "shrink": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Legend"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "overflow": "hidden",
+                "alignItems": "center"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "L1"
+                },
+                "props": {
+                  "text": "— PV",
+                  "style": {
+                    "color": "#56b6c2",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "11px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis",
+                    "marginRight": "10px"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "L2"
+                },
+                "props": {
+                  "text": "- - SP",
+                  "style": {
+                    "color": "#c0c6cd",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "11px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis",
+                    "marginRight": "10px"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "L3"
+                },
+                "props": {
+                  "text": "▮ ±2 °C",
+                  "style": {
+                    "color": "#8b939c",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "11px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis",
+                    "marginRight": "10px"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "L4"
+                },
+                "props": {
+                  "text": "- - HI",
+                  "style": {
+                    "color": "#e5484d",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "11px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis",
+                    "marginRight": "10px"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "L5"
+                },
+                "props": {
+                  "text": "— OUT %",
+                  "style": {
+                    "color": "#c9a9a5",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "11px",
+                    "whiteSpace": "nowrap",
+                    "overflow": "hidden",
+                    "textOverflow": "ellipsis"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "grow": 0,
+                  "shrink": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "TrendBody"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "overflow": "hidden",
+            "padding": "4px 8px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 1,
+          "shrink": 1
+        },
+        "children": [
+          {
+            "type": "ia.chart.timeseries",
+            "meta": {
+              "name": "Loop"
+            },
+            "props": {
+              "series": [
+                {
+                  "name": "loop",
+                  "data": []
+                }
+              ],
+              "plots": [
+                {
+                  "relativeWeight": 4,
+                  "trends": [
+                    {
+                      "visible": true,
+                      "type": "area",
+                      "series": "loop",
+                      "interpolation": "curveStepAfter",
+                      "breakLine": true,
+                      "stack": true,
+                      "radius": 0,
+                      "axis": "temp",
+                      "columns": [
+                        {
+                          "key": "BandLo",
+                          "color": "transparent",
+                          "styles": {
+                            "normal": {
+                              "stroke": {
+                                "color": "transparent",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "transparent",
+                                "opacity": 0
+                              }
+                            },
+                            "highlighted": {
+                              "stroke": {
+                                "color": "transparent",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "transparent",
+                                "opacity": 0
+                              }
+                            },
+                            "selected": {
+                              "stroke": {
+                                "color": "transparent",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "transparent",
+                                "opacity": 0
+                              }
+                            },
+                            "muted": {
+                              "stroke": {
+                                "color": "transparent",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "transparent",
+                                "opacity": 0
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "key": "BandW",
+                          "color": "#8b939c",
+                          "styles": {
+                            "normal": {
+                              "stroke": {
+                                "color": "#8b939c",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "#8b939c",
+                                "opacity": 0.18
+                              }
+                            },
+                            "highlighted": {
+                              "stroke": {
+                                "color": "#8b939c",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "#8b939c",
+                                "opacity": 0.18
+                              }
+                            },
+                            "selected": {
+                              "stroke": {
+                                "color": "#8b939c",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "#8b939c",
+                                "opacity": 0.18
+                              }
+                            },
+                            "muted": {
+                              "stroke": {
+                                "color": "#8b939c",
+                                "width": 0,
+                                "dashArray": null,
+                                "opacity": 0
+                              },
+                              "fill": {
+                                "color": "#8b939c",
+                                "opacity": 0.18
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "baselines": []
+                    },
+                    {
+                      "visible": true,
+                      "type": "line",
+                      "series": "loop",
+                      "interpolation": "curveStepAfter",
+                      "breakLine": true,
+                      "stack": false,
+                      "radius": 0,
+                      "axis": "temp",
+                      "columns": [
+                        {
+                          "key": "SP",
+                          "color": "#c0c6cd",
+                          "styles": {
+                            "normal": {
+                              "stroke": {
+                                "color": "#c0c6cd",
+                                "width": 1.2,
+                                "dashArray": "5 3",
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "highlighted": {
+                              "stroke": {
+                                "color": "#c0c6cd",
+                                "width": 1.2,
+                                "dashArray": "5 3",
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "selected": {
+                              "stroke": {
+                                "color": "#c0c6cd",
+                                "width": 1.2,
+                                "dashArray": "5 3",
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "muted": {
+                              "stroke": {
+                                "color": "#c0c6cd",
+                                "width": 1.2,
+                                "dashArray": "5 3",
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "baselines": []
+                    },
+                    {
+                      "visible": true,
+                      "type": "line",
+                      "series": "loop",
+                      "interpolation": "curveLinear",
+                      "breakLine": true,
+                      "stack": false,
+                      "radius": 0,
+                      "axis": "temp",
+                      "columns": [
+                        {
+                          "key": "PV",
+                          "color": "#56b6c2",
+                          "styles": {
+                            "normal": {
+                              "stroke": {
+                                "color": "#56b6c2",
+                                "width": 2,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "highlighted": {
+                              "stroke": {
+                                "color": "#56b6c2",
+                                "width": 2,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "selected": {
+                              "stroke": {
+                                "color": "#56b6c2",
+                                "width": 2,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "muted": {
+                              "stroke": {
+                                "color": "#56b6c2",
+                                "width": 2,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "baselines": []
+                    }
+                  ],
+                  "axes": [
+                    {
+                      "name": "temp",
+                      "min": 56,
+                      "max": 80,
+                      "alignment": "left",
+                      "width": 34,
+                      "label": {
+                        "visible": false,
+                        "text": "",
+                        "offset": 0,
+                        "font": {
+                          "color": "#8b939c",
+                          "size": 12
+                        }
+                      },
+                      "tick": {
+                        "color": "#2e333a",
+                        "count": 4,
+                        "label": {
+                          "font": {
+                            "color": "#8b939c",
+                            "size": 12
+                          },
+                          "format": "0"
+                        }
+                      },
+                      "grid": {
+                        "visible": true,
+                        "color": "#2a2e34",
+                        "opacity": 1,
+                        "dashArray": 0
+                      }
+                    }
+                  ],
+                  "markers": [
+                    {
+                      "visible": true,
+                      "type": "line",
+                      "axis": "temp",
+                      "value": 76,
+                      "line": {
+                        "color": "#e5484d",
+                        "width": 1,
+                        "opacity": 0.9,
+                        "dashArray": 4
+                      },
+                      "label": {
+                        "text": "HI 76",
+                        "position": "start",
+                        "font": {
+                          "color": "#e5484d",
+                          "size": 11
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "relativeWeight": 1,
+                  "trends": [
+                    {
+                      "visible": true,
+                      "type": "line",
+                      "series": "loop",
+                      "interpolation": "curveLinear",
+                      "breakLine": true,
+                      "stack": false,
+                      "radius": 0,
+                      "axis": "out",
+                      "columns": [
+                        {
+                          "key": "OUT",
+                          "color": "#c9a9a5",
+                          "styles": {
+                            "normal": {
+                              "stroke": {
+                                "color": "#c9a9a5",
+                                "width": 1.5,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "highlighted": {
+                              "stroke": {
+                                "color": "#c9a9a5",
+                                "width": 1.5,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "selected": {
+                              "stroke": {
+                                "color": "#c9a9a5",
+                                "width": 1.5,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            },
+                            "muted": {
+                              "stroke": {
+                                "color": "#c9a9a5",
+                                "width": 1.5,
+                                "dashArray": null,
+                                "opacity": null
+                              },
+                              "fill": {
+                                "color": "",
+                                "opacity": null
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "baselines": []
+                    }
+                  ],
+                  "axes": [
+                    {
+                      "name": "out",
+                      "min": 0,
+                      "max": 100,
+                      "alignment": "left",
+                      "width": 34,
+                      "label": {
+                        "visible": false,
+                        "text": "",
+                        "offset": 0,
+                        "font": {
+                          "color": "#8b939c",
+                          "size": 12
+                        }
+                      },
+                      "tick": {
+                        "color": "#2e333a",
+                        "count": 2,
+                        "label": {
+                          "font": {
+                            "color": "#8b939c",
+                            "size": 12
+                          },
+                          "format": "0"
+                        }
+                      },
+                      "grid": {
+                        "visible": true,
+                        "color": "#2a2e34",
+                        "opacity": 1,
+                        "dashArray": 0
+                      }
+                    }
+                  ],
+                  "markers": []
+                }
+              ],
+              "title": {
+                "visible": false
+              },
+              "timeAxis": {
+                "visible": true,
+                "tickCount": 4,
+                "height": 24,
+                "color": "#2e333a",
+                "tick": {
+                  "color": "#2e333a",
+                  "label": {
+                    "angled": false,
+                    "format": "HH:mm:ss",
+                    "font": {
+                      "color": "#8b939c",
+                      "size": 11
+                    }
+                  }
+                },
+                "grid": {
+                  "visible": false
+                }
+              },
+              "timeRange": {
+                "visible": false
+              },
+              "enablePanZoom": false,
+              "xTrace": {
+                "visible": false
+              },
+              "legend": {
+                "visible": false
+              },
+              "style": {
+                "backgroundColor": "#1d2025"
+              }
+            },
+            "position": {
+              "basis": "150px",
+              "grow": 1
+            },
+            "propConfig": {
+              "props.series[0].data": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "mode": "indirect",
+                    "tagPath": "[{p}]DemoPlant/TIC101/History",
+                    "references": {
+                      "p": "{session.custom.gameProvider}"
+                    },
+                    "fallbackDelay": 2.5
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

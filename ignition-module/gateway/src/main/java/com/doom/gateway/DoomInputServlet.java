@@ -108,6 +108,10 @@ public class DoomInputServlet extends HttpServlet {
             LicensesPage.serve(licensesPath.equals("licenses") ? null : licensesPath.substring("licenses/".length()), resp);
             return;
         }
+        if (licensesPath.startsWith("demo/") && GatewayHook.extension() != null) {   // the demo build's routes
+            extension(licensesPath.substring("demo/".length()), false, req, resp);
+            return;
+        }
 
         if (path.contains("static/")) {
             String fileName = path.substring(path.indexOf("static/") + "static/".length());
@@ -228,6 +232,12 @@ public class DoomInputServlet extends HttpServlet {
             return;
         }
 
+        String demoPath = path.startsWith("/doom/") ? path.substring("/doom/".length()) : path.startsWith("/") ? path.substring(1) : path;
+        if (demoPath.startsWith("demo/") && GatewayHook.extension() != null) {   // the demo build's routes
+            extension(demoPath.substring("demo/".length()), true, req, resp);
+            return;
+        }
+
         if (path.contains("/match")) {
             handleMatchPost(path, req, resp);
         } else if (path.contains("auth")) {
@@ -243,6 +253,17 @@ public class DoomInputServlet extends HttpServlet {
             }
             resp.setStatus(HttpServletResponse.SC_OK);
         }
+    }
+
+    /** A request for the build's extension (the demo build's demo/ routes), with the browser's id and whether an admin asks. */
+    private void extension(String path, boolean post, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Extension x = GatewayHook.extension();
+        SessionManager sm = GatewayHook.getSessionManager();
+        if (x == null || sm == null) {
+            resp.sendError(404);
+            return;
+        }
+        x.handle(path, post, BrowserId.peek(req), sm.getAccess().isOwner(ownerCookie(req)), req, resp);
     }
 
     @Override
@@ -686,7 +707,12 @@ public class DoomInputServlet extends HttpServlet {
 
         resp.setContentType("text/html; charset=UTF-8");
         resp.setHeader("Cache-Control", "no-cache");
-        resp.getWriter().write(DoomPlayPage.getHTML(sessionId, wadName, session.getPwadFileName(), session.getPlayerName()));
+        String page = DoomPlayPage.getHTML(sessionId, wadName, session.getPwadFileName(), session.getPlayerName());
+        Extension x = GatewayHook.extension();
+        if (x != null) {   // a build with an extension (the demo build): its script too
+            page = page.replace("</body></html>", x.playPageExtra() + "</body></html>");
+        }
+        resp.getWriter().write(page);
     }
 
     /** A game or player id that belongs to another browser. */

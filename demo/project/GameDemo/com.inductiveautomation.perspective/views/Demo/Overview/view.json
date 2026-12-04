@@ -1,0 +1,95 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "overflow": "hidden",
+        "backgroundColor": "#15171b",
+        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+      }
+    },
+    "position": {
+      "basis": "auto",
+      "grow": 0,
+      "shrink": 1
+    },
+    "children": [
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "HeaderView"
+        },
+        "props": {
+          "path": "Demo/Header",
+          "useDefaultViewWidth": false,
+          "useDefaultViewHeight": false,
+          "style": {
+            "margin": "0",
+            "overflow": "hidden"
+          }
+        },
+        "position": {
+          "basis": "56px",
+          "grow": 0,
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "WideView"
+        },
+        "props": {
+          "path": "Demo/Wide",
+          "useDefaultViewWidth": false,
+          "useDefaultViewHeight": false,
+          "style": {
+            "margin": "0",
+            "overflow": "hidden"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 1,
+          "shrink": 1
+        }
+      }
+    ],
+    "events": {
+      "system": {
+        "onStartup": {
+          "type": "script",
+          "scope": "G",
+          "config": {
+            "script": "\tif not self.session.custom.doomSession:\n\t\timport java.util.UUID\n\t\tself.session.custom.doomSession = str(java.util.UUID.randomUUID())"
+          }
+        }
+      }
+    },
+    "scripts": {
+      "messageHandlers": [
+        {
+          "messageType": "gameToast",
+          "pageScope": false,
+          "sessionScope": true,
+          "viewScope": false,
+          "script": "\tsystem.perspective.openPopup('gameToast', 'Demo/Toast', params={'title': payload.get('title', ''), 'text': payload.get('text', '')}, position={'right': 18, 'bottom': 18, 'width': 420, 'height': 86}, showCloseIcon=False, draggable=False, resizable=False, modal=False, overlayDismiss=False)"
+        }
+      ],
+      "customMethods": [],
+      "extensionFunctions": null
+    }
+  }
+}

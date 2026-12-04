@@ -15,6 +15,7 @@ Statuses: **Done**, **In progress**, **Next**, **Planned**, **Idea**, **On hold*
 - [M4 — Release 0.9](#m4--release-09)
 - [M5 — Release 1.0 and 1.1](#m5--release-10-and-11)
 - [M6 — Players, saves and the new pages (1.2.0)](#m6--players-saves-and-the-new-pages-120)
+- [Demo build](#demo-build)
 - [Later](#later)
 - [Decisions](#decisions)
 
@@ -31,6 +32,7 @@ Statuses: **Done**, **In progress**, **Next**, **Planned**, **Idea**, **On hold*
 | [M4 — Release 0.9](#m4--release-09) | The first public release | Done (2026-02-28) |
 | [M5 — Release 1.0 and 1.1](#m5--release-10-and-11) | Passwords, version tests, docs; deathmatch that survives a player leaving | Done (2026-11-27) |
 | [M6 — Players, saves and the new pages (1.2.0)](#m6--players-saves-and-the-new-pages-120) | Locked-down games, players and saves, new start and play pages, licenses, scripts | Done (2026-12-02) |
+| [Demo build](#demo-build) | A separate module for showing Ignition and the game in one window: a plant run by the player, a Perspective dashboard, buttons that reach the game | Done (2026-12-02), on the `scada-showcase` branch |
 
 ---
 
@@ -110,6 +112,24 @@ without rebuilding the engine.
 
 ---
 
+## Demo build
+
+| Deliverable | Status | Notes |
+|---|---|---|
+| `-Demo` packaging and the release check | Done | `mvn -Pdemo`, then `package-doom-modl -Demo`; the packaging fails if a release jar holds any demo code ([Building](building.md#the-demo-build)) |
+| One window | Done | The game in a Perspective Inline Frame (the play page without its bar), played with the keyboard and mouse, the dashboard beside it |
+| A plant with real alarms | Done | `[GameDoom]DemoPlant/`: Frag Line A, with a Lead Smelter, a Windup Furnace, a Blood Bank, an Ammo Vat and fans; a manual trip that raises a High alarm you acknowledge |
+| The game drives the plant | Done | Moving runs the Stride Pump and spins the Cardio Fans, the ammo in hand is the Ammo Vat, health the Blood Bank, each shot heats the Lead Smelter by its damage, the damage you take heats the Windup Furnace (Integral Windup); dying trips the line (Man Down), a level's start is the start-up and its exit idles it. Monsters killed are Units Produced |
+| Doom's own red as the alarm | Done | Doom's damage palette pulses slowly in the frame while a High plant alarm is active. That needed the frames to carry the palette in use, which brings the damage and pickup flashes back to every game: they'd been missing all along |
+| Perspective to the game | Done | `DemoLink/` commands: the trip, spawn imps, a message on the HUD, pause, restart the level. One every 2 seconds |
+| Featured Player panel | Done | Health, armor, weapon and ammo, kills, items and secrets, the level and its time against par, a compass, and a radar of the monsters nearby. Read from the engine 5 times a second |
+| The Perspective project | Done | Written by a script as files, installed by `setup-ignition-container --demo` |
+| A loop the player closes | Done | TIC-101 on the Lead Smelter: your fire holds the temperature in a band, a PID on a copy of the furnace keeps score. Changing weapons is the windup, as Doom has no reload |
+| Consoles | Idea | Play from Perspective buttons (tags as the controls) on a screen with no keyboard ([Later](#later), Perspective controls) |
+| The demo on an ordinary laptop | Planned | The whole script under the test bed's average profile, before the first real demo |
+
+---
+
 ## Later
 
 | Idea | Status | Notes |
@@ -143,3 +163,4 @@ without rebuilding the engine.
 | 2026-12-02 | The start page and bars use the original DOOM logo at its own aspect ratio |
 | 2026-12-02 | A full loadout option for single player, off by default, given again after dying on that level (provisional) |
 | 2026-12-02 | Single player carries its inventory between levels, as vanilla Doom; only a death or a new game resets it |
+| 2026-12-02 | A demo build, on its own branch: Doom's one-window showcase (the game in an Inline Frame beside the dashboard, played with the keyboard), the plant in the module's own provider and driven by the player, real alarms with Doom's own red palette as the pulse, no disclaimers, cheeky device names; consoles (tag-driven play) later |

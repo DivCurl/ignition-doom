@@ -216,6 +216,7 @@ public interface ActionsEnemies extends ActionsSight, ActionsSpawns {
         if (!player.CheckAmmo()) {
             return;
         }
+        DOOM().countShot(player);   // Modified for Ignition Gateway: the player's counts
 
         player.mo.SetMobjState(statenum_t.S_PLAY_ATK1);
         newstate = weaponinfo[player.readyweapon.ordinal()].atkstate;

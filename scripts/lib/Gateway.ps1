@@ -71,18 +71,20 @@ function Send-Json([string]$Url, [string]$Json) {
 
 # Newest built module, or $Modl if given; a -signed.modl when $Signed; the -ign2027 build when
 # $Target is 2027.
-function Find-Modl([string]$Modl, [bool]$Signed, [string]$Target = '8.3') {
+function Find-Modl([string]$Modl, [bool]$Signed, [string]$Target = '8.3', [bool]$Demo = $false) {
     if ($Modl) {
         if (-not (Test-Path -LiteralPath $Modl)) { Stop-WithError "not found: $Modl" }
         return (Resolve-Path -LiteralPath $Modl).Path
     }
     $suffix = ''
     if ($Target -eq '2027') { $suffix = '-ign2027' }
+    if ($Demo) { $suffix += '-showcase' }
     if ($Signed) { $suffix += '-signed' }
     $pattern = '^doom-perspective-v[0-9.]+' + [regex]::Escape($suffix) + '\.modl$'
     $files = @(Get-ChildItem -Path (Join-Path $script:RepoRoot 'ignition-module\build') -Filter 'doom-perspective-v*.modl' -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match $pattern } | Sort-Object LastWriteTime -Descending)
     if ($files.Count -eq 0) {
+        if ($Demo) { Stop-WithError "no doom-perspective-v*$suffix.modl in ignition-module\build\ (mvn -Pdemo clean package, then ignition-module\package-doom-modl.ps1 -Demo; see docs\building.md)" }
         if ($Target -eq '2027') { Stop-WithError "no doom-perspective-v*$suffix.modl in ignition-module\build\ (ignition-module\package-doom-modl.ps1 -Target 2027)" }
         Stop-WithError "no doom-perspective-v*$suffix.modl in ignition-module\build\ (see docs\building.md)"
     }

@@ -1,0 +1,3 @@
+/* Ignition DOOM demo: the fans in the process overview */
+@keyframes demoFanSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes demoFanSpinDown { from { transform: rotate(0deg); } to { transform: rotate(540deg); } }

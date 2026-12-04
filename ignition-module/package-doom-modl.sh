@@ -9,8 +9,9 @@
 #   (no option)        the 8.3 release:   doom-perspective-vX.Y.Z.modl
 #   --target 2027      the 2027 release:  doom-perspective-vX.Y.Z-ign2027.modl
 #   --target all       the 8.3 and 2027 releases
-#   --demo             the demo module(s) only, for the chosen target(s): doom-perspective-vX.Y.Z-demo.modl
-#                      (-ign2027-demo.modl for 2027); --demo --target all makes both
+#   --demo             the showcase module(s) only, for the chosen target(s):
+#                      doom-perspective-vX.Y.Z-showcase.modl (-ign2027-showcase.modl for 2027);
+#                      --demo --target all makes both
 #   --all              everything: 8.3 and 2027, release and demo
 #   --no-sign          no signing
 #
@@ -23,8 +24,9 @@
 # Ignition 2027.2.0+ (2027.x gateways refuse 8.3-declared modules), the same compiled code (8.3
 # SDK), verified to run on 2027.2.0-beta2 but not compiled against the 2027 SDK.
 #
-# A demo module has the same module id as the release (installing one replaces the other) and is
-# named "Ignition DOOM (Demo)". Demo modules are kept locally; they are not released.
+# A showcase module has the same module id as the release (installing one replaces the other)
+# and is named "Ignition DOOM Showcase". Showcase modules are kept locally; they are not
+# released.
 #
 # Signing: if signing/doom-signing.p12 (or $DOOM_SIGNING_KEYSTORE) exists, each module is also
 # signed (signing/sign-modl.sh), as ...-signed.modl. The keystore password is asked once for the
@@ -137,7 +139,7 @@ for T in "${TARGETS[@]}"; do
             MIN_IGN=$(sed -n 's:.*<requiredIgnitionVersion>\(.*\)</requiredIgnitionVersion>.*:\1:p' "$SCRIPT_DIR/module.xml" | head -1)
             SUFFIX=""
         fi
-        [ "$KIND" = "demo" ] && SUFFIX="$SUFFIX-demo"
+        [ "$KIND" = "demo" ] && SUFFIX="$SUFFIX-showcase"
         STAGE="$TMP/doom-modl-stage$SUFFIX"
         echo "--- Ignition $T, $KIND (requires $MIN_IGN+)"
         rm -rf "$STAGE"
@@ -149,7 +151,7 @@ for T in "${TARGETS[@]}"; do
         # Target line, and the demo's name, in the STAGED module.xml only
         sed -i.bak "s:<requiredIgnitionVersion>[^<]*</requiredIgnitionVersion>:<requiredIgnitionVersion>$MIN_IGN</requiredIgnitionVersion>:" "$STAGE/module.xml"
         if [ "$KIND" = "demo" ]; then
-            sed -i.bak "s:<name>[^<]*</name>:<name>Ignition DOOM (Demo)</name>:" "$STAGE/module.xml"
+            sed -i.bak "s:<name>[^<]*</name>:<name>Ignition DOOM Showcase</name>:" "$STAGE/module.xml"
         fi
         rm -f "$STAGE/module.xml.bak"
         ZIP="$TMP/doom-perspective-v$VER$SUFFIX.zip"

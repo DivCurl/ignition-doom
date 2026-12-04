@@ -2281,6 +2281,76 @@ public class DoomMain<T, V> extends DoomStatus<T, V> implements IDoomGameNetwork
         if (hook != null) hook.run();
     }
 
+    // Modified for Ignition Gateway: a player's counts the gateway reads besides player_t (the live
+    // data demo's featured player, and anything else that wants a game's state): each attack
+    // started and its weapon's damage, the damage taken after armor, deaths. And a slow pulse of
+    // the damage palette (st_stuff.c's red palettes) the gateway can turn on: Doom's own red tint
+    // as an alarm, in the frame itself.
+
+    /**
+     * Per player: attacks started (P_FireWeapon), their nominal damage, the damage they dealt to
+     * others (at most each target's health left), the damage taken, deaths.
+     */
+    public final long[] statShots = new long[MAXPLAYERS], statHeat = new long[MAXPLAYERS], statDealt = new long[MAXPLAYERS],
+        statTaken = new long[MAXPLAYERS], statDeaths = new long[MAXPLAYERS];
+    /** Per player: the gametic of the last attack started, and of the last damage taken (-1: none). */
+    public final int[] statShotTic = {-1, -1, -1, -1}, statHurtTic = {-1, -1, -1, -1};
+
+    /**
+     * An attack's damage by weapon (weapontype_t order), as the action functions deal it on
+     * average: a shotgun's whole load, the chaingun's two bullets per attack, a rocket with its
+     * blast, the BFG's ball and its tracers taken low. So the super shotgun, rocket launcher,
+     * plasma rifle and BFG put out the most a second.
+     */
+    public static final int[] WEAPON_DAMAGE = {10, 10, 70, 20, 200, 22, 800, 10, 200};
+
+    /** On: the damage palette pulses, once every 2 s, no redder than a 16-point hit shows. */
+    public volatile boolean alarmPulse;
+
+    /** An attack started (P_FireWeapon, past its ammo check). */
+    public void countShot(player_t p) {
+        int i = p.identify();
+        if (i < 0 || i >= MAXPLAYERS) return;
+        int w = p.readyweapon == null ? 0 : p.readyweapon.ordinal();
+        statShots[i]++;
+        statHeat[i] += w < WEAPON_DAMAGE.length ? WEAPON_DAMAGE[w] : 10;
+        statShotTic[i] = gametic;
+    }
+
+    /** A player hurt something else (a monster, a barrel, another player). */
+    public void countDealt(player_t p, int damage) {
+        int i = p.identify();
+        if (i >= 0 && i < MAXPLAYERS && damage > 0) statDealt[i] += damage;
+    }
+
+    /** A player took damage (after armor). */
+    public void countDamage(player_t p, int damage) {
+        int i = p.identify();
+        if (i < 0 || i >= MAXPLAYERS || damage <= 0) return;
+        statTaken[i] += damage;
+        statHurtTic[i] = gametic;
+    }
+
+    /** A player died. */
+    public void countDeath(player_t p) {
+        int i = p.identify();
+        if (i >= 0 && i < MAXPLAYERS) statDeaths[i]++;
+    }
+
+    /** The pulse as a damage count for now (0 to 16), or 0 when it's off: the palette shows the larger. */
+    public int alarmPaletteCount() {
+        if (!alarmPulse) return 0;
+        double phase = (System.currentTimeMillis() % 2000L) / 2000.0;
+        return (int) Math.round(8 * (1 - Math.cos(2 * Math.PI * phase)));
+    }
+
+    /** The current level's par time in seconds, as the intermission shows it (0: none). */
+    public int parSeconds() {
+        if (isCommercial()) return gamemap >= 1 && gamemap <= cpars.length ? cpars[gamemap - 1] : 0;
+        return gameepisode >= 1 && gameepisode < pars.length && gamemap >= 0 && gamemap < pars[gameepisode].length
+            ? pars[gameepisode][gamemap] : 0;
+    }
+
     // Modified for Ignition Gateway: each game's saves go in a folder of its own (the player's),
     // not the gateway's working directory, and the gateway hears when a save is written.
 

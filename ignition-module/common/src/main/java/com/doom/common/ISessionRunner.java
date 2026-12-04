@@ -154,6 +154,35 @@ public interface ISessionRunner {
      */
     default boolean quickSave() { return false; }
 
+    // ── The player's state, and commands from the gateway ─────────────────────
+
+    /**
+     * The console player's state as plain values (Integer, Long, Double, Boolean, String, int[]
+     * and double[][]), taken on the game thread about 9 times a second while someone asks for
+     * it; null before the first one. The keys are SessionRunner.playerState's. The first call
+     * starts the snapshots: the next one has them.
+     */
+    default java.util.Map<String, Object> playerState() { return null; }
+
+    /**
+     * Spawns up to count monsters of the given kind ("imp" for now) a few meters in front of the
+     * player, where they fit and the player can see them, with the teleport fog, at the start of
+     * the next tic. False if the game isn't in a level with the player alive.
+     */
+    default boolean spawnMonsters(String kind, int count) { return false; }
+
+    /** Shows a line in the game's message area (HUD), as a pickup message is shown. */
+    default boolean showMessage(String text) { return false; }
+
+    /** Pauses or resumes the game, as the Pause key does. False if the game isn't in a level. */
+    default boolean setPaused(boolean paused) { return false; }
+
+    /** Starts the current level over (the player keeps what they carry, unless dead). */
+    default boolean restartLevel() { return false; }
+
+    /** Turns on or off a slow pulse of the game's red damage palette (an alarm, in the frame itself). */
+    default void setAlarmPulse(boolean on) {}
+
     /**
      * True if the loaded WAD is a commercial title (DOOM2/Final DOOM).
      * Affects map addressing (MAP01-MAP32) and cheat codes (IDCLIP vs IDSPISPOPD).

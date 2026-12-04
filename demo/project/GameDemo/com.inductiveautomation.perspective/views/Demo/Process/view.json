@@ -1,0 +1,2963 @@
+{
+  "custom": {
+    "wz3": null,
+    "ammo": null,
+    "pump": null,
+    "blood": null,
+    "bloodLow": null,
+    "flow": null,
+    "pv": null,
+    "sp": null,
+    "band": null,
+    "hi": null,
+    "out": null,
+    "pid": null,
+    "pidRate": null,
+    "mode": null,
+    "windup": null,
+    "next": null
+  },
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 920,
+      "height": 232
+    }
+  },
+  "root": {
+    "type": "ia.container.coord",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "mode": "percent",
+      "style": {
+        "backgroundColor": "#1d2025",
+        "containerType": "size",
+        "overflow": "hidden"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.shapes.svg",
+        "meta": {
+          "name": "Pipes"
+        },
+        "props": {
+          "viewBox": "0 0 920 232",
+          "preserveAspectRatio": "none",
+          "elements": [
+            {
+              "type": "line",
+              "x1": 102,
+              "y1": 118,
+              "x2": 132,
+              "y2": 118,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 160,
+              "y1": 118,
+              "x2": 208,
+              "y2": 118,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 272,
+              "y1": 65,
+              "x2": 372,
+              "y2": 65,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 372,
+              "y1": 64.0,
+              "x2": 372,
+              "y2": 174.0,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 372,
+              "y1": 65.0,
+              "x2": 414,
+              "y2": 65.0,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 830,
+              "y1": 65.0,
+              "x2": 870,
+              "y2": 65.0,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 372,
+              "y1": 173.0,
+              "x2": 414,
+              "y2": 173.0,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 830,
+              "y1": 173.0,
+              "x2": 870,
+              "y2": 173.0,
+              "stroke": {
+                "paint": "#59606a",
+                "width": 2
+              }
+            },
+            {
+              "type": "rect",
+              "x": 414,
+              "y": 22,
+              "width": 416,
+              "height": 86,
+              "rx": 2,
+              "fill": {
+                "paint": "#23272d"
+              },
+              "stroke": {
+                "paint": "#454b54",
+                "width": 1
+              }
+            },
+            {
+              "type": "rect",
+              "x": 414,
+              "y": 138,
+              "width": 416,
+              "height": 70,
+              "rx": 2,
+              "fill": {
+                "paint": "#23272d"
+              },
+              "stroke": {
+                "paint": "#454b54",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "x1": 518,
+              "y1": 138,
+              "x2": 518,
+              "y2": 208,
+              "stroke": {
+                "paint": "#33383f",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "x1": 622,
+              "y1": 138,
+              "x2": 622,
+              "y2": 208,
+              "stroke": {
+                "paint": "#33383f",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "x1": 726,
+              "y1": 138,
+              "x2": 726,
+              "y2": 208,
+              "stroke": {
+                "paint": "#33383f",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "x1": 500,
+              "y1": 22,
+              "x2": 500,
+              "y2": 108,
+              "stroke": {
+                "paint": "#33383f",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "x1": 620,
+              "y1": 22,
+              "x2": 620,
+              "y2": 108,
+              "stroke": {
+                "paint": "#33383f",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "x1": 704,
+              "y1": 22,
+              "x2": 704,
+              "y2": 108,
+              "stroke": {
+                "paint": "#33383f",
+                "width": 1
+              }
+            },
+            {
+              "type": "circle",
+              "cx": 316,
+              "cy": 65,
+              "r": 10,
+              "fill": {
+                "paint": "#1d2025"
+              },
+              "stroke": {
+                "paint": "#8b939c",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "text",
+              "x": 316,
+              "y": 68.6,
+              "text": "FT",
+              "textAnchor": "middle",
+              "fill": {
+                "paint": "#c0c6cd"
+              },
+              "style": {
+                "fontSize": "9px",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+              }
+            }
+          ]
+        },
+        "position": {
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        }
+      },
+      {
+        "type": "ia.display.cylindrical-tank",
+        "meta": {
+          "name": "AmmoVat"
+        },
+        "props": {
+          "value": 65,
+          "capacity": 105,
+          "liquidColor": "#2f6aa3",
+          "tankColor": "#4a5059",
+          "liquidOpacity": 0.85,
+          "strokeWidth": 1.5,
+          "valueDisplay": {
+            "enabled": false,
+            "format": "0.0",
+            "unit": {
+              "enabled": true,
+              "value": "%",
+              "fix": "post"
+            }
+          },
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+          }
+        },
+        "position": {
+          "x": 0.041304347826086954,
+          "y": 0.1206896551724138,
+          "width": 0.06956521739130435,
+          "height": 0.5086206896551724
+        },
+        "propConfig": {
+          "props.value": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/AmmoVat/Level",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "AmmoVatL"
+        },
+        "props": {
+          "text": "Ammo Vat",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.010869565217391304,
+          "y": 0.034482758620689655,
+          "width": 0.13043478260869565,
+          "height": 0.06896551724137931
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "AmmoVatV",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(17px, 7.33cqh, 1.85cqw)",
+            "textAlign": "center",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.021739130434782608,
+          "y": 0.6637931034482759,
+          "width": 0.10869565217391304,
+          "height": 0.10344827586206896
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/AmmoVat/Level",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "format",
+                  "formatType": "numeric",
+                  "formatValue": "0"
+                },
+                {
+                  "type": "expression",
+                  "expression": "{value} + ' %'"
+                }
+              ]
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Ammo Vat ' + numberFormat({view.custom.ammo}, '0') + ' % · the ammo for the weapon in hand'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.symbol.pump",
+        "meta": {
+          "name": "StridePump",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "appearance": "p&id",
+          "state": "running",
+          "orientation": "right",
+          "label": {
+            "text": "",
+            "location": "bottom",
+            "justify": "center"
+          },
+          "value": {
+            "text": "",
+            "location": "bottom",
+            "justify": "center"
+          },
+          "style": {
+            "color": "#c0c6cd"
+          }
+        },
+        "position": {
+          "x": 0.14347826086956522,
+          "y": 0.4482758620689655,
+          "width": 0.030434782608695653,
+          "height": 0.1206896551724138
+        },
+        "propConfig": {
+          "props.state": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/StridePump/Running",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value}, 'running', 'stopped')"
+                }
+              ]
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Stride Pump ' + if({view.custom.pump}, 'running', 'stopped') + ' · runs while the player moves'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "StridePumpL"
+        },
+        "props": {
+          "text": "Stride Pump",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.11304347826086956,
+          "y": 0.3620689655172414,
+          "width": 0.09130434782608696,
+          "height": 0.06896551724137931
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "StridePumpS"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.11304347826086956,
+          "y": 0.5862068965517241,
+          "width": 0.09130434782608696,
+          "height": 0.06896551724137931
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/StridePump/Running",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value}, 'Running', 'Stopped')"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.cylindrical-tank",
+        "meta": {
+          "name": "BloodBank"
+        },
+        "props": {
+          "value": 65,
+          "capacity": 105,
+          "liquidColor": "#7a2630",
+          "tankColor": "#4a5059",
+          "liquidOpacity": 0.85,
+          "strokeWidth": 1.5,
+          "valueDisplay": {
+            "enabled": false,
+            "format": "0.0",
+            "unit": {
+              "enabled": true,
+              "value": "%",
+              "fix": "post"
+            }
+          },
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+          }
+        },
+        "position": {
+          "x": 0.22608695652173913,
+          "y": 0.1206896551724138,
+          "width": 0.06956521739130435,
+          "height": 0.5086206896551724
+        },
+        "propConfig": {
+          "props.value": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/BloodBank/Level",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BloodBankL"
+        },
+        "props": {
+          "text": "Blood Bank",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.1956521739130435,
+          "y": 0.034482758620689655,
+          "width": 0.13043478260869565,
+          "height": 0.06896551724137931
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BloodBankV",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(17px, 7.33cqh, 1.85cqw)",
+            "textAlign": "center",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.20652173913043478,
+          "y": 0.6637931034482759,
+          "width": 0.10869565217391304,
+          "height": 0.10344827586206896
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/BloodBank/Level",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "format",
+                  "formatType": "numeric",
+                  "formatValue": "0"
+                },
+                {
+                  "type": "expression",
+                  "expression": "{value} + ' %'"
+                }
+              ]
+            }
+          },
+          "props.style.color": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.bloodLow}, '#ffb3ae', '#d7dbe0')"
+              }
+            }
+          },
+          "props.style.backgroundColor": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.bloodLow}, '#3a1416', 'transparent')"
+              }
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Blood Bank ' + numberFormat({view.custom.blood}, '0') + ' % · the health of the player'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "FootworkL"
+        },
+        "props": {
+          "text": "Footwork Flow",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.3,
+          "y": 0.1336206896551724,
+          "width": 0.08695652173913043,
+          "height": 0.06896551724137931
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "FootworkV",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(14px, 6.03cqh, 1.52cqw)",
+            "textAlign": "center",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.2956521739130435,
+          "y": 0.36637931034482757,
+          "width": 0.09565217391304348,
+          "height": 0.08620689655172414
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/FootworkFlow/Rate",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "format",
+                  "formatType": "numeric",
+                  "formatValue": "0"
+                },
+                {
+                  "type": "expression",
+                  "expression": "{value} + ' u/s'"
+                }
+              ]
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Footwork Flow ' + numberFormat({view.custom.flow}, '0') + ' u/s · the speed of the player, in map units a second'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.symbol.valve",
+        "meta": {
+          "name": "Valve1",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "appearance": "p&id",
+          "state": "default",
+          "orientation": "right",
+          "label": {
+            "text": "",
+            "location": "bottom",
+            "justify": "center"
+          },
+          "value": {
+            "text": "",
+            "location": "bottom",
+            "justify": "center"
+          },
+          "style": {
+            "color": "#c0c6cd"
+          },
+          "valve": "top"
+        },
+        "position": {
+          "x": 0.41847826086956524,
+          "y": 0.24568965517241378,
+          "width": 0.017391304347826087,
+          "height": 0.06896551724137931
+        },
+        "propConfig": {
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/LeadSmelter/TriggerValve",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "'Trigger Valve TV-101 ' + numberFormat({value}, '0') + ' % open · opens while the player fires'"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Valve1L"
+        },
+        "props": {
+          "text": "TV-101",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.40543478260869564,
+          "y": 0.1853448275862069,
+          "width": 0.043478260869565216,
+          "height": 0.05603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Valve1S"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.40543478260869564,
+          "y": 0.31896551724137934,
+          "width": 0.043478260869565216,
+          "height": 0.05603448275862069
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/LeadSmelter/TriggerValve",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} > 50, 'Open', 'Shut')"
+                }
+              ]
+            }
+          },
+          "props.style.color": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/LeadSmelter/TriggerValve",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} > 50, '#d7dbe0', '#8b939c')"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.symbol.valve",
+        "meta": {
+          "name": "Valve2",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "appearance": "p&id",
+          "state": "default",
+          "orientation": "right",
+          "label": {
+            "text": "",
+            "location": "bottom",
+            "justify": "center"
+          },
+          "value": {
+            "text": "",
+            "location": "bottom",
+            "justify": "center"
+          },
+          "style": {
+            "color": "#c0c6cd"
+          },
+          "valve": "top"
+        },
+        "position": {
+          "x": 0.41847826086956524,
+          "y": 0.7112068965517241,
+          "width": 0.017391304347826087,
+          "height": 0.06896551724137931
+        },
+        "propConfig": {
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/PainValve",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "'Pain Valve ' + numberFormat({value}, '0') + ' % open · opens while the player is hurt'"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Valve2L"
+        },
+        "props": {
+          "text": "Pain",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.40543478260869564,
+          "y": 0.6508620689655172,
+          "width": 0.043478260869565216,
+          "height": 0.05603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Valve2S"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.40543478260869564,
+          "y": 0.7844827586206896,
+          "width": 0.043478260869565216,
+          "height": 0.05603448275862069
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/PainValve",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} > 50, 'Open', 'Shut')"
+                }
+              ]
+            }
+          },
+          "props.style.color": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/PainValve",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} > 50, '#d7dbe0', '#8b939c')"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "LeadSmelterT",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "LEAD SMELTER",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(12px, 5.17cqh, 1.30cqw)",
+            "textAlign": "left",
+            "fontWeight": "600",
+            "letterSpacing": "1px",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.45,
+          "y": 0.017241379310344827,
+          "width": 0.2826086956521739,
+          "height": 0.06896551724137931
+        },
+        "propConfig": {
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Lead Smelter · TT-101 ' + numberFormat({view.custom.pv}, '0.0') + ' °C · heated by each attack the player makes, by its damage'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WindupFurnaceT",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "WINDUP FURNACE",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(12px, 5.17cqh, 1.30cqw)",
+            "textAlign": "left",
+            "fontWeight": "600",
+            "letterSpacing": "1px",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.45,
+          "y": 0.5172413793103449,
+          "width": 0.2826086956521739,
+          "height": 0.06896551724137931
+        },
+        "propConfig": {
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Windup Furnace · Zone 3 ' + numberFormat({view.custom.wz3}, '0.0') + ' °C · Damage taken, integrated. Mind the windup.'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicTag"
+        },
+        "props": {
+          "text": "TIC-101",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(13px, 5.60cqh, 1.41cqw)",
+            "textAlign": "left",
+            "fontWeight": "700",
+            "letterSpacing": "1px",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.45760869565217394,
+          "y": 0.12931034482758622,
+          "width": 0.0782608695652174,
+          "height": 0.06896551724137931
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicTT"
+        },
+        "props": {
+          "text": "TT-101",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10.5px, 4.53cqh, 1.14cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.45760869565217394,
+          "y": 0.20689655172413793,
+          "width": 0.0782608695652174,
+          "height": 0.05603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicMode",
+          "tooltip": {
+            "enabled": true,
+            "text": "Manual, with the featured player as the final control element: their fire is the output",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#e9c9c5",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(9.5px, 4.09cqh, 1.03cqw)",
+            "textAlign": "center",
+            "fontWeight": "600",
+            "letterSpacing": "0.8px",
+            "whiteSpace": "nowrap",
+            "backgroundColor": "#2a1d1e",
+            "border": "1px solid #6a3434",
+            "borderRadius": "3px",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "position": {
+          "x": 0.45760869565217394,
+          "y": 0.33620689655172414,
+          "width": 0.0782608695652174,
+          "height": 0.08620689655172414
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.custom.mode}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicPvL"
+        },
+        "props": {
+          "text": "PV",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.5510869565217391,
+          "y": 0.16099137931034482,
+          "width": 0.02391304347826087,
+          "height": 0.05603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicPv"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#56b6c2",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(21px, 9.05cqh, 2.28cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.5773913043478262,
+          "y": 0.1206896551724138,
+          "width": 0.11521739130434783,
+          "height": 0.1206896551724138
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "numberFormat({view.custom.pv}, '0.0') + ' °C'"
+              }
+            }
+          },
+          "props.style.color": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.pv} > {view.custom.hi}, '#ff6b5e', if(abs({view.custom.pv} - {view.custom.sp}) <= {view.custom.band}, '#d7dbe0', '#f0c36a'))"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.shapes.svg",
+        "meta": {
+          "name": "TicBar",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "viewBox": "0 -3 106 28",
+          "elements": [
+            {
+              "type": "rect",
+              "x": 0,
+              "y": 0,
+              "width": 106,
+              "height": 12,
+              "fill": {
+                "paint": "#15171b"
+              },
+              "stroke": {
+                "paint": "#2e333a",
+                "width": 1
+              }
+            },
+            {
+              "type": "rect",
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 12,
+              "fill": {
+                "paint": "#8b939c",
+                "opacity": 0.22
+              }
+            },
+            {
+              "type": "rect",
+              "x": 0,
+              "y": 3.5999999999999996,
+              "width": 0,
+              "height": 4.800000000000001,
+              "fill": {
+                "paint": "#56b6c2"
+              }
+            },
+            {
+              "type": "line",
+              "x1": 79.5,
+              "y1": 0,
+              "x2": 79.5,
+              "y2": 12,
+              "stroke": {
+                "paint": "#e5484d",
+                "width": 1.2,
+                "dashArray": "2 2"
+              }
+            },
+            {
+              "type": "line",
+              "x1": 0,
+              "y1": -3,
+              "x2": 0,
+              "y2": 15,
+              "stroke": {
+                "paint": "#d7dbe0",
+                "width": 2
+              }
+            },
+            {
+              "type": "line",
+              "x1": 0,
+              "y1": 12,
+              "x2": 0,
+              "y2": 15,
+              "stroke": {
+                "paint": "#5d646d",
+                "width": 1
+              }
+            },
+            {
+              "type": "text",
+              "x": 5,
+              "y": 24,
+              "text": "64",
+              "textAnchor": "middle",
+              "fill": {
+                "paint": "#8b939c"
+              },
+              "style": {
+                "fontSize": "9px",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+              }
+            },
+            {
+              "type": "line",
+              "x1": 26.5,
+              "y1": 12,
+              "x2": 26.5,
+              "y2": 15,
+              "stroke": {
+                "paint": "#5d646d",
+                "width": 1
+              }
+            },
+            {
+              "type": "text",
+              "x": 26.5,
+              "y": 24,
+              "text": "68",
+              "textAnchor": "middle",
+              "fill": {
+                "paint": "#8b939c"
+              },
+              "style": {
+                "fontSize": "9px",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+              }
+            },
+            {
+              "type": "line",
+              "x1": 53.0,
+              "y1": 12,
+              "x2": 53.0,
+              "y2": 15,
+              "stroke": {
+                "paint": "#5d646d",
+                "width": 1
+              }
+            },
+            {
+              "type": "text",
+              "x": 53.0,
+              "y": 24,
+              "text": "72",
+              "textAnchor": "middle",
+              "fill": {
+                "paint": "#8b939c"
+              },
+              "style": {
+                "fontSize": "9px",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+              }
+            },
+            {
+              "type": "line",
+              "x1": 79.5,
+              "y1": 12,
+              "x2": 79.5,
+              "y2": 15,
+              "stroke": {
+                "paint": "#5d646d",
+                "width": 1
+              }
+            },
+            {
+              "type": "text",
+              "x": 79.5,
+              "y": 24,
+              "text": "76",
+              "textAnchor": "middle",
+              "fill": {
+                "paint": "#8b939c"
+              },
+              "style": {
+                "fontSize": "9px",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+              }
+            },
+            {
+              "type": "line",
+              "x1": 106,
+              "y1": 12,
+              "x2": 106,
+              "y2": 15,
+              "stroke": {
+                "paint": "#5d646d",
+                "width": 1
+              }
+            },
+            {
+              "type": "text",
+              "x": 101,
+              "y": 24,
+              "text": "80",
+              "textAnchor": "middle",
+              "fill": {
+                "paint": "#8b939c"
+              },
+              "style": {
+                "fontSize": "9px",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif"
+              }
+            }
+          ],
+          "style": {
+            "overflow": "visible"
+          }
+        },
+        "position": {
+          "x": 0.5510869565217391,
+          "y": 0.28879310344827586,
+          "width": 0.11521739130434783,
+          "height": 0.1206896551724138
+        },
+        "propConfig": {
+          "props.elements[1].x": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "max(0, min(106, (({view.custom.sp} - {view.custom.band}) - 64) / 16.0 * 106))"
+              }
+            }
+          },
+          "props.elements[1].width": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "max(0, min(106, (({view.custom.sp} + {view.custom.band}) - 64) / 16.0 * 106)) - max(0, min(106, (({view.custom.sp} - {view.custom.band}) - 64) / 16.0 * 106))"
+              }
+            }
+          },
+          "props.elements[2].width": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "max(0, min(106, ({view.custom.pv} - 64) / 16.0 * 106))"
+              }
+            }
+          },
+          "props.elements[2].fill.paint": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.pv} > {view.custom.hi}, '#ff6b5e', if(abs({view.custom.pv} - {view.custom.sp}) <= {view.custom.band}, '#56b6c2', '#f0c36a'))"
+              }
+            }
+          },
+          "props.elements[4].x1": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "max(0, min(106, ({view.custom.sp} - 64) / 16.0 * 106))"
+              }
+            }
+          },
+          "props.elements[4].x2": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "max(0, min(106, ({view.custom.sp} - 64) / 16.0 * 106))"
+              }
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'PV ' + numberFormat({view.custom.pv}, '0.0') + ' · SP ' + numberFormat({view.custom.sp}, '0.0') + ' ± ' + numberFormat({view.custom.band}, '0.0') + ' °C · High ' + numberFormat({view.custom.hi}, '0.0')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicSpL"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10.5px, 4.53cqh, 1.14cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.6815217391304348,
+          "y": 0.12931034482758622,
+          "width": 0.07608695652173914,
+          "height": 0.0603448275862069
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'SP · ' + numberFormat(floor({view.custom.next} / 60), '0') + ':' + numberFormat({view.custom.next} % 60, '00')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.input.button",
+        "meta": {
+          "name": "TicSpDown",
+          "tooltip": {
+            "enabled": true,
+            "text": "SP − 1 °C (64 to 74)",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "−",
+          "primary": false,
+          "style": {
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(15px, 6.47cqh, 1.63cqw)",
+            "padding": "0",
+            "minWidth": "0",
+            "minHeight": "0",
+            "lineHeight": "1",
+            "backgroundColor": "#23272d",
+            "color": "#d7dbe0",
+            "border": "1px solid #2e333a",
+            "borderRadius": "3px 0 0 3px"
+          }
+        },
+        "position": {
+          "x": 0.6815217391304348,
+          "y": 0.2413793103448276,
+          "width": 0.020652173913043477,
+          "height": 0.1206896551724138
+        },
+        "events": {
+          "component": {
+            "onActionPerformed": {
+              "type": "script",
+              "scope": "G",
+              "config": {
+                "script": "\tsystem.tag.writeBlocking(['[%s]DemoLink/TIC101SP' % self.session.custom.gameProvider], [self.view.custom.sp - 1])"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.input.button",
+        "meta": {
+          "name": "TicSpUp",
+          "tooltip": {
+            "enabled": true,
+            "text": "SP + 1 °C (64 to 74)",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "+",
+          "primary": false,
+          "style": {
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(15px, 6.47cqh, 1.63cqw)",
+            "padding": "0",
+            "minWidth": "0",
+            "minHeight": "0",
+            "lineHeight": "1",
+            "backgroundColor": "#23272d",
+            "color": "#d7dbe0",
+            "border": "1px solid #2e333a",
+            "borderRadius": "0 3px 3px 0"
+          }
+        },
+        "position": {
+          "x": 0.7369565217391304,
+          "y": 0.2413793103448276,
+          "width": 0.020652173913043477,
+          "height": 0.1206896551724138
+        },
+        "events": {
+          "component": {
+            "onActionPerformed": {
+              "type": "script",
+              "scope": "G",
+              "config": {
+                "script": "\tsystem.tag.writeBlocking(['[%s]DemoLink/TIC101SP' % self.session.custom.gameProvider], [self.view.custom.sp + 1])"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicSp"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(14px, 6.03cqh, 1.52cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap",
+            "backgroundColor": "#15171b",
+            "borderTop": "1px solid #2e333a",
+            "borderBottom": "1px solid #2e333a",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "position": {
+          "x": 0.7021739130434783,
+          "y": 0.2413793103448276,
+          "width": 0.034782608695652174,
+          "height": 0.1206896551724138
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "numberFormat({view.custom.sp}, '0.0')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicOutL"
+        },
+        "props": {
+          "text": "OUT",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10.5px, 4.53cqh, 1.14cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.7728260869565218,
+          "y": 0.12931034482758622,
+          "width": 0.12173913043478261,
+          "height": 0.06465517241379311
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicOut"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(12.5px, 5.39cqh, 1.36cqw)",
+            "textAlign": "right",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.7728260869565218,
+          "y": 0.12931034482758622,
+          "width": 0.12173913043478261,
+          "height": 0.06465517241379311
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "numberFormat({view.custom.out}, '0') + ' %'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.progress",
+        "meta": {
+          "name": "TicOutBar"
+        },
+        "props": {
+          "min": 0,
+          "max": 100,
+          "value": 0,
+          "bar": {
+            "color": "#c9a9a5"
+          },
+          "track": {
+            "color": "#3a4048"
+          },
+          "valueDisplay": {
+            "enabled": false
+          },
+          "style": {
+            "borderRadius": "1px"
+          }
+        },
+        "position": {
+          "x": 0.7728260869565218,
+          "y": 0.21551724137931033,
+          "width": 0.12173913043478261,
+          "height": 0.021551724137931036
+        },
+        "propConfig": {
+          "props.value": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "min(100, {view.custom.out})"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicPid",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10.5px, 4.53cqh, 1.14cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.7728260869565218,
+          "y": 0.2672413793103448,
+          "width": 0.12173913043478261,
+          "height": 0.0603448275862069
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'PID ' + numberFormat({view.custom.pid}, '0') + ' % · ' + numberFormat({view.custom.pidRate}, '0') + '/min'"
+              }
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'What AUTO would output now: ' + numberFormat({view.custom.pid}, '0') + ' %, ' + numberFormat({view.custom.pidRate}, '0') + ' attacks a minute with the weapon in hand (PI: Kc 4.6 %/°C, Ti 9 s)'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TicWindup",
+          "tooltip": {
+            "enabled": true,
+            "text": "Lit while the weapon can't fire (being changed, or out of ammo): the output is stuck at 0 while the controller asks for more",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "text": "WINDUP",
+          "style": {
+            "color": "#5d646d",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(9.5px, 4.09cqh, 1.03cqw)",
+            "textAlign": "center",
+            "fontWeight": "600",
+            "letterSpacing": "0.8px",
+            "whiteSpace": "nowrap",
+            "border": "1px solid #2e333a",
+            "borderRadius": "3px",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "position": {
+          "x": 0.7728260869565218,
+          "y": 0.35344827586206895,
+          "width": 0.07173913043478261,
+          "height": 0.07758620689655173
+        },
+        "propConfig": {
+          "props.style.color": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.windup}, '#f0c36a', '#5d646d')"
+              }
+            }
+          },
+          "props.style.backgroundColor": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.windup}, '#2b2310', 'transparent')"
+              }
+            }
+          },
+          "props.style.borderColor": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.windup}, '#8a6a1f', '#2e333a')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ1L"
+        },
+        "props": {
+          "text": "Z1",
+          "style": {
+            "color": "#5d646d",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.45652173913043476,
+          "y": 0.6120689655172413,
+          "width": 0.030434782608695653,
+          "height": 0.0603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ1"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(20px, 8.62cqh, 2.17cqw)",
+            "textAlign": "center",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.4532608695652174,
+          "y": 0.6724137931034483,
+          "width": 0.10652173913043478,
+          "height": 0.19827586206896552
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/Zone1/Temp",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "format",
+                  "formatType": "numeric",
+                  "formatValue": "0.0"
+                },
+                {
+                  "type": "expression",
+                  "expression": "{value} + ' °C'"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ2L"
+        },
+        "props": {
+          "text": "Z2",
+          "style": {
+            "color": "#5d646d",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.5695652173913044,
+          "y": 0.6120689655172413,
+          "width": 0.030434782608695653,
+          "height": 0.0603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ2"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(20px, 8.62cqh, 2.17cqw)",
+            "textAlign": "center",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.566304347826087,
+          "y": 0.6724137931034483,
+          "width": 0.10652173913043478,
+          "height": 0.19827586206896552
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/Zone2/Temp",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "format",
+                  "formatType": "numeric",
+                  "formatValue": "0.0"
+                },
+                {
+                  "type": "expression",
+                  "expression": "{value} + ' °C'"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ3L"
+        },
+        "props": {
+          "text": "Z3",
+          "style": {
+            "color": "#5d646d",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.6826086956521739,
+          "y": 0.6120689655172413,
+          "width": 0.030434782608695653,
+          "height": 0.0603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ3"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(20px, 8.62cqh, 2.17cqw)",
+            "textAlign": "center",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.6793478260869565,
+          "y": 0.6724137931034483,
+          "width": 0.10652173913043478,
+          "height": 0.19827586206896552
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/Zone3/Temp",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "format",
+                  "formatType": "numeric",
+                  "formatValue": "0.0"
+                },
+                {
+                  "type": "expression",
+                  "expression": "{value} + ' °C'"
+                }
+              ]
+            }
+          },
+          "props.style.backgroundColor": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.wz3} > 76, '#5a1a1c', 'transparent')"
+              }
+            }
+          },
+          "props.style.border": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.wz3} > 76, '2px solid #e5484d', '2px solid transparent')"
+              }
+            }
+          },
+          "props.style.color": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.wz3} > 76, '#ffb3ae', '#d7dbe0')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ4L"
+        },
+        "props": {
+          "text": "Z4",
+          "style": {
+            "color": "#5d646d",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(10px, 4.31cqh, 1.09cqw)",
+            "textAlign": "left",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.7956521739130434,
+          "y": 0.6120689655172413,
+          "width": 0.030434782608695653,
+          "height": 0.0603448275862069
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "WZ4"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(20px, 8.62cqh, 2.17cqw)",
+            "textAlign": "center",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.7923913043478261,
+          "y": 0.6724137931034483,
+          "width": 0.10652173913043478,
+          "height": 0.19827586206896552
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/Zone4/Temp",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "format",
+                  "formatType": "numeric",
+                  "formatValue": "0.0"
+                },
+                {
+                  "type": "expression",
+                  "expression": "{value} + ' °C'"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.shapes.svg",
+        "meta": {
+          "name": "CardioFan1",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "viewBox": "0 0 100 100",
+          "elements": [
+            {
+              "type": "circle",
+              "cx": 50,
+              "cy": 50,
+              "r": 46,
+              "fill": {
+                "paint": "#23272d"
+              },
+              "stroke": {
+                "paint": "#8b939c",
+                "width": 3
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(0 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(90 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(180 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(270 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "circle",
+              "cx": 50,
+              "cy": 50,
+              "r": 7,
+              "fill": {
+                "paint": "#d7dbe0"
+              }
+            }
+          ],
+          "style": {
+            "transformOrigin": "50% 50%"
+          }
+        },
+        "position": {
+          "x": 0.9456521739130435,
+          "y": 0.21120689655172414,
+          "width": 0.034782608695652174,
+          "height": 0.13793103448275862
+        },
+        "propConfig": {
+          "props.style.animation": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/LeadSmelter/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} = 'running', 'demoFanSpin 0.45s linear infinite', if({value} = 'rundown', 'demoFanSpinDown 3s cubic-bezier(0.1, 0.65, 0.35, 1) forwards', 'none'))"
+                }
+              ]
+            }
+          },
+          "props.elements[0].stroke.paint": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/LeadSmelter/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} = 'stopped', '#5d646d', '#c0c6cd')"
+                }
+              ]
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/LeadSmelter/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "'Cardio Fan ' + if({value} = 'rundown', 'running down', {value}) + ' · runs while the player moves'"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CardioFan1L"
+        },
+        "props": {
+          "text": "Cardio Fan",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.9195652173913044,
+          "y": 0.125,
+          "width": 0.08695652173913043,
+          "height": 0.06465517241379311
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CardioFan1A"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.9130434782608695,
+          "y": 0.3577586206896552,
+          "width": 0.1,
+          "height": 0.06465517241379311
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/LeadSmelter/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} = 'running', 'Running', if({value} = 'rundown', 'Run-down', 'Stopped'))"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.shapes.svg",
+        "meta": {
+          "name": "CardioFan2",
+          "tooltip": {
+            "enabled": true,
+            "text": "",
+            "location": "top",
+            "style": {
+              "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+              "fontSize": "12px"
+            }
+          }
+        },
+        "props": {
+          "viewBox": "0 0 100 100",
+          "elements": [
+            {
+              "type": "circle",
+              "cx": 50,
+              "cy": 50,
+              "r": 46,
+              "fill": {
+                "paint": "#23272d"
+              },
+              "stroke": {
+                "paint": "#8b939c",
+                "width": 3
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(0 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(90 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(180 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "path",
+              "d": "M50,50 C44,34 44,18 50,10 C60,18 60,34 50,50 Z",
+              "transform": "rotate(270 50 50)",
+              "fill": {
+                "paint": "#9aa3ad"
+              },
+              "stroke": {
+                "paint": "#c0c6cd",
+                "width": 1
+              }
+            },
+            {
+              "type": "circle",
+              "cx": 50,
+              "cy": 50,
+              "r": 7,
+              "fill": {
+                "paint": "#d7dbe0"
+              }
+            }
+          ],
+          "style": {
+            "transformOrigin": "50% 50%"
+          }
+        },
+        "position": {
+          "x": 0.9456521739130435,
+          "y": 0.6767241379310345,
+          "width": 0.034782608695652174,
+          "height": 0.13793103448275862
+        },
+        "propConfig": {
+          "props.style.animation": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} = 'running', 'demoFanSpin 0.45s linear infinite', if({value} = 'rundown', 'demoFanSpinDown 3s cubic-bezier(0.1, 0.65, 0.35, 1) forwards', 'none'))"
+                }
+              ]
+            }
+          },
+          "props.elements[0].stroke.paint": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} = 'stopped', '#5d646d', '#c0c6cd')"
+                }
+              ]
+            }
+          },
+          "meta.tooltip.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "'Cardio Fan ' + if({value} = 'rundown', 'running down', {value}) + ' · runs while the player moves'"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CardioFan2L"
+        },
+        "props": {
+          "text": "Cardio Fan",
+          "style": {
+            "color": "#8b939c",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.9195652173913044,
+          "y": 0.5905172413793104,
+          "width": 0.08695652173913043,
+          "height": 0.06465517241379311
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CardioFan2A"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "color": "#d7dbe0",
+            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            "fontSize": "min(11px, 4.74cqh, 1.20cqw)",
+            "textAlign": "center",
+            "fontWeight": "400",
+            "letterSpacing": "0",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "position": {
+          "x": 0.9130434782608695,
+          "y": 0.8232758620689655,
+          "width": 0.1,
+          "height": 0.06465517241379311
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "tag",
+              "config": {
+                "mode": "indirect",
+                "tagPath": "[{p}]DemoPlant/WindupFurnace/CardioFan/State",
+                "references": {
+                  "p": "{session.custom.gameProvider}"
+                },
+                "fallbackDelay": 2.5
+              },
+              "transforms": [
+                {
+                  "type": "expression",
+                  "expression": "if({value} = 'running', 'Running', if({value} = 'rundown', 'Run-down', 'Stopped'))"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "propConfig": {
+    "custom.wz3": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/WindupFurnace/Zone3/Temp",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.ammo": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/AmmoVat/Level",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.pump": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/StridePump/Running",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.blood": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/BloodBank/Level",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.bloodLow": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/BloodBank/Low",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.flow": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/FootworkFlow/Rate",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.pv": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/PV",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.sp": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/SP",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.band": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/Band",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.hi": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/HiLimit",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.out": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/Out",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.pid": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/PidOut",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.pidRate": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/PidRate",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.mode": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/Mode",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.windup": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/Windup",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.next": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/TIC101/NextStepIn",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    }
+  }
+}

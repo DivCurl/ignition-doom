@@ -1,0 +1,12 @@
+{
+  "pages": {
+    "/": {
+      "viewPath": "Demo/Overview",
+      "title": "Frag Line A - Overview"
+    },
+    "/overview": {
+      "viewPath": "Demo/Overview",
+      "title": "Frag Line A - Overview"
+    }
+  }
+}

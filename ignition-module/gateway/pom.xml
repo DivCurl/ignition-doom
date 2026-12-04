@@ -94,4 +94,46 @@
             </resource>
         </resources>
     </build>
+
+    <profiles>
+        <!-- The demo build (mvn -Pdemo clean package): the demo's code (src/demo/java) and its play
+             page script (src/demo/resources) on top of the release's, into target-demo/ so the
+             release jar in target/ is never mixed with it. The packaging scripts' -Demo option
+             takes this jar and checks that the release jar has none of it. -->
+        <profile>
+            <id>demo</id>
+            <build>
+                <directory>${project.basedir}/target-demo</directory>
+                <resources>
+                    <resource>
+                        <directory>src/main/resources</directory>
+                    </resource>
+                    <resource>
+                        <directory>../..</directory>
+                        <targetPath>licenses</targetPath>
+                        <includes>
+                            <include>LICENSE</include>
+                            <include>CREDITS.md</include>
+                        </includes>
+                    </resource>
+                    <resource>
+                        <directory>src/demo/resources</directory>
+                    </resource>
+                </resources>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <version>3.13.0</version>
+                        <configuration>
+                            <compileSourceRoots>
+                                <compileSourceRoot>${project.basedir}/src/main/java</compileSourceRoot>
+                                <compileSourceRoot>${project.basedir}/src/demo/java</compileSourceRoot>
+                            </compileSourceRoots>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

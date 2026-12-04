@@ -1,0 +1,778 @@
+{
+  "custom": {
+    "trip": null,
+    "tripEnds": null,
+    "lastCommand": null,
+    "lastResult": null,
+    "lastTime": null,
+    "paused": null,
+    "spawned": null
+  },
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 962,
+      "height": 360
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "overflow": "hidden",
+        "backgroundColor": "#1d2025",
+        "border": "1px solid #2e333a",
+        "borderRadius": "4px",
+        "margin": "0",
+        "height": "100%"
+      }
+    },
+    "position": {
+      "basis": "auto",
+      "grow": 0,
+      "shrink": 1
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "rootHead"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "overflow": "hidden",
+            "alignItems": "center",
+            "padding": "0 14px",
+            "borderBottom": "1px solid #4a2a2a"
+          }
+        },
+        "position": {
+          "basis": "38px",
+          "grow": 0,
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "rootTitle"
+            },
+            "props": {
+              "text": "Game link",
+              "style": {
+                "color": "#e9c9c5",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "13px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "fontWeight": "700",
+                "letterSpacing": "1.5px",
+                "textTransform": "uppercase",
+                "marginRight": "10px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "rootSub"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "color": "#8b939c",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "12px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis"
+              }
+            },
+            "position": {
+              "basis": "0px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.spawned} > 0, {view.custom.spawned} + if({view.custom.spawned} = 1, ' imp', ' imps') + ' spawned', '')"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "rootBadge"
+            },
+            "props": {
+              "text": "[GameDoom]DemoLink",
+              "style": {
+                "color": "#8b939c",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "11px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "border": "1px solid #4a2a2a",
+                "borderRadius": "10px",
+                "padding": "1px 9px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "rootBody"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "overflow": "hidden",
+            "padding": "8px 14px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 1,
+          "shrink": 1
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Cols"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "overflow": "hidden"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlantCol"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "40%",
+                  "grow": 1,
+                  "shrink": 1
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Sec"
+                    },
+                    "props": {
+                      "text": "Plant",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "letterSpacing": "1px",
+                        "textTransform": "uppercase",
+                        "marginTop": "6px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "PlantRow"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "overflow": "hidden"
+                      }
+                    },
+                    "position": {
+                      "basis": "44px",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "children": [
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "Trip"
+                        },
+                        "props": {
+                          "text": "Trip: Windup Furnace",
+                          "primary": false,
+                          "style": {
+                            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                            "fontSize": "13px",
+                            "fontWeight": "600",
+                            "margin": "4px",
+                            "borderRadius": "3px",
+                            "backgroundColor": "#3a1416",
+                            "color": "#ffb3ae",
+                            "border": "1px solid #8a2a2a"
+                          }
+                        },
+                        "position": {
+                          "basis": "auto",
+                          "grow": 1
+                        },
+                        "events": {
+                          "component": {
+                            "onActionPerformed": {
+                              "type": "script",
+                              "scope": "G",
+                              "config": {
+                                "script": "\tsystem.tag.writeBlocking(['[%s]DemoLink/TripFurnace' % self.session.custom.gameProvider], [True])"
+                              }
+                            }
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({view.custom.trip}, 'Tripped · clears in ' + numberFormat(floor((max(0, secondsBetween(now(1000), {view.custom.tripEnds}))) / 60), '0') + ':' + numberFormat((max(0, secondsBetween(now(1000), {view.custom.tripEnds}))) % 60, '00'), 'Trip: Windup Furnace')"
+                              }
+                            }
+                          },
+                          "props.style.backgroundColor": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({view.custom.trip}, '#e5484d', '#3a1416')"
+                              }
+                            }
+                          },
+                          "props.style.color": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({view.custom.trip}, '#ffffff', '#ffb3ae')"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "Clear"
+                        },
+                        "props": {
+                          "text": "Clear",
+                          "primary": false,
+                          "style": {
+                            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                            "fontSize": "13px",
+                            "fontWeight": "600",
+                            "margin": "4px",
+                            "borderRadius": "3px",
+                            "backgroundColor": "#23272d",
+                            "color": "#d7dbe0",
+                            "border": "1px solid #4a5059"
+                          }
+                        },
+                        "position": {
+                          "basis": "110px",
+                          "grow": 1
+                        },
+                        "events": {
+                          "component": {
+                            "onActionPerformed": {
+                              "type": "script",
+                              "scope": "G",
+                              "config": {
+                                "script": "\tsystem.tag.writeBlocking(['[%s]DemoLink/ClearTrip' % self.session.custom.gameProvider], [True])"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "GameCol"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "overflow": "hidden",
+                    "marginLeft": "14px"
+                  }
+                },
+                "position": {
+                  "basis": "60%",
+                  "grow": 1,
+                  "shrink": 1
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Sec_2"
+                    },
+                    "props": {
+                      "text": "Game",
+                      "style": {
+                        "color": "#8b939c",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "11px",
+                        "whiteSpace": "nowrap",
+                        "overflow": "hidden",
+                        "textOverflow": "ellipsis",
+                        "letterSpacing": "1px",
+                        "textTransform": "uppercase",
+                        "marginTop": "6px"
+                      }
+                    },
+                    "position": {
+                      "basis": "auto",
+                      "grow": 0,
+                      "shrink": 0
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "GameRow"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "overflow": "hidden"
+                      }
+                    },
+                    "position": {
+                      "basis": "44px",
+                      "grow": 0,
+                      "shrink": 0
+                    },
+                    "children": [
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "Imps"
+                        },
+                        "props": {
+                          "text": "Spawn 3 Imps",
+                          "primary": false,
+                          "style": {
+                            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                            "fontSize": "13px",
+                            "fontWeight": "600",
+                            "margin": "4px",
+                            "borderRadius": "3px",
+                            "backgroundColor": "#23272d",
+                            "color": "#d7dbe0",
+                            "border": "1px solid #4a5059"
+                          }
+                        },
+                        "position": {
+                          "basis": "auto",
+                          "grow": 1
+                        },
+                        "events": {
+                          "component": {
+                            "onActionPerformed": {
+                              "type": "script",
+                              "scope": "G",
+                              "config": {
+                                "script": "\tsystem.tag.writeBlocking(['[%s]DemoLink/SpawnImps' % self.session.custom.gameProvider], [3])"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "Pause"
+                        },
+                        "props": {
+                          "text": "Pause",
+                          "primary": false,
+                          "style": {
+                            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                            "fontSize": "13px",
+                            "fontWeight": "600",
+                            "margin": "4px",
+                            "borderRadius": "3px",
+                            "backgroundColor": "#23272d",
+                            "color": "#d7dbe0",
+                            "border": "1px solid #4a5059"
+                          }
+                        },
+                        "position": {
+                          "basis": "auto",
+                          "grow": 1
+                        },
+                        "events": {
+                          "component": {
+                            "onActionPerformed": {
+                              "type": "script",
+                              "scope": "G",
+                              "config": {
+                                "script": "\tp = self.session.custom.gameProvider\n\tpaused = system.tag.readBlocking(['[%s]DemoLink/Pause' % p])[0].value\n\tsystem.tag.writeBlocking(['[%s]DemoLink/Pause' % p], [not paused])"
+                              }
+                            }
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({view.custom.paused}, 'Resume', 'Pause')"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "Restart"
+                        },
+                        "props": {
+                          "text": "Restart Level",
+                          "primary": false,
+                          "style": {
+                            "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                            "fontSize": "13px",
+                            "fontWeight": "600",
+                            "margin": "4px",
+                            "borderRadius": "3px",
+                            "backgroundColor": "#23272d",
+                            "color": "#d7dbe0",
+                            "border": "1px solid #4a5059"
+                          }
+                        },
+                        "position": {
+                          "basis": "auto",
+                          "grow": 1
+                        },
+                        "events": {
+                          "component": {
+                            "onActionPerformed": {
+                              "type": "script",
+                              "scope": "G",
+                              "config": {
+                                "script": "\tsystem.tag.writeBlocking(['[%s]DemoLink/RestartLevel' % self.session.custom.gameProvider], [True])"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Sec_3"
+            },
+            "props": {
+              "text": "Message to the player",
+              "style": {
+                "color": "#8b939c",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "11px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "letterSpacing": "1px",
+                "textTransform": "uppercase",
+                "marginTop": "6px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "MsgRow"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "overflow": "hidden"
+              }
+            },
+            "position": {
+              "basis": "44px",
+              "grow": 0,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "MessageText"
+                },
+                "props": {
+                  "text": "Kiln 2 is running hot.",
+                  "placeholder": "A line on the player's screen",
+                  "deferUpdates": false,
+                  "style": {
+                    "backgroundColor": "#15171b",
+                    "color": "#d7dbe0",
+                    "border": "1px solid #2e333a",
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "13px",
+                    "margin": "4px",
+                    "padding": "0 10px"
+                  }
+                },
+                "position": {
+                  "basis": "200px",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "Send"
+                },
+                "props": {
+                  "text": "Send",
+                  "primary": false,
+                  "style": {
+                    "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                    "fontSize": "13px",
+                    "fontWeight": "600",
+                    "margin": "4px",
+                    "backgroundColor": "#23272d",
+                    "color": "#d7dbe0",
+                    "border": "1px solid #4a5059",
+                    "borderRadius": "3px"
+                  }
+                },
+                "position": {
+                  "basis": "110px",
+                  "shrink": 0
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tsystem.tag.writeBlocking(['[%s]DemoLink/Message' % self.session.custom.gameProvider], [self.getSibling('MessageText').props.text])"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Log",
+              "tooltip": {
+                "enabled": true,
+                "text": "",
+                "location": "top",
+                "style": {
+                  "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                  "fontSize": "12px"
+                }
+              }
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "color": "#9fbf5a",
+                "fontFamily": "Consolas, 'Courier New', monospace",
+                "fontSize": "12px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "marginTop": "12px"
+              }
+            },
+            "position": {
+              "basis": "18px",
+              "grow": 0,
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(len({view.custom.lastCommand}) = 0, 'No command yet', if(left({view.custom.lastResult}, 2) = 'OK', 'OK ', 'NO ') + if(isNull({view.custom.lastTime}), '', dateFormat({view.custom.lastTime}, 'HH:mm:ss')) + '  ' + replace(replace({view.custom.lastResult}, 'OK: ', ''), 'Refused: ', 'refused: ') + '  · DemoLink/' + {view.custom.lastCommand})"
+                  }
+                }
+              },
+              "props.style.color": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(left({view.custom.lastResult}, 2) = 'OK' || len({view.custom.lastCommand}) = 0, '#9fbf5a', '#e5484d')"
+                  }
+                }
+              },
+              "meta.tooltip.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(len({view.custom.lastCommand}) = 0, 'No command yet', if(left({view.custom.lastResult}, 2) = 'OK', 'OK ', 'NO ') + if(isNull({view.custom.lastTime}), '', dateFormat({view.custom.lastTime}, 'HH:mm:ss')) + '  ' + replace(replace({view.custom.lastResult}, 'OK: ', ''), 'Refused: ', 'refused: ') + '  · DemoLink/' + {view.custom.lastCommand})"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "propConfig": {
+    "custom.trip": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/Trip/Active",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.tripEnds": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoPlant/Trip/Ends",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.lastCommand": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoLink/LastCommand",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.lastResult": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoLink/LastResult",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.lastTime": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]DemoLink/LastTime",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.paused": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]Featured/Paused",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    },
+    "custom.spawned": {
+      "binding": {
+        "type": "tag",
+        "config": {
+          "mode": "indirect",
+          "tagPath": "[{p}]Featured/Spawned",
+          "references": {
+            "p": "{session.custom.gameProvider}"
+          },
+          "fallbackDelay": 2.5
+        }
+      }
+    }
+  }
+}

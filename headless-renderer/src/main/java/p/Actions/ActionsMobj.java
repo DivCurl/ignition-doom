@@ -162,6 +162,7 @@ public interface ActionsMobj extends ActionsThings, ActionsMovement, ActionsTele
 
             player.attacker = source;
             player.damagecount += damage;  // add damage after armor / invuln
+            DOOM().countDamage(player, damage);   // Modified for Ignition Gateway: the player's counts
 
             if (player.damagecount > 100) {
                 player.damagecount = 100;  // teleport stomp does 10k points...
@@ -173,7 +174,12 @@ public interface ActionsMobj extends ActionsThings, ActionsMovement, ActionsTele
             }
         }
 
-        // do the damage    
+        // Modified for Ignition Gateway: the player's counts (damage a player deals to others)
+        if (source != null && source.player != null && source != target) {
+            DOOM().countDealt(source.player, Math.min(damage, target.health));
+        }
+
+        // do the damage
         target.health -= damage;
         if (target.health <= 0) {
             this.KillMobj(source, target);
@@ -251,6 +257,7 @@ public interface ActionsMobj extends ActionsThings, ActionsMovement, ActionsTele
 
             target.flags &= ~MF_SOLID;
             target.player.playerstate = PST_DEAD;
+            DOOM().countDeath(target.player);   // Modified for Ignition Gateway: the player's counts
             target.player.DropWeapon(); // in PSPR
 
             if (target.player == getPlayer(ConsolePlayerNumber()) && IsAutoMapActive()) {

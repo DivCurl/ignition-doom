@@ -29,8 +29,9 @@ ignition-module/signing/*.p7b
 ignition-module/signing/*.pem
 ignition-module/signing/tools/
 
-# Maven build artifacts
+# Maven build artifacts (target-demo/: the demo build, mvn -Pdemo)
 **/target/
+**/target-demo/
 **/*.modl
 
 # Module staging/build directory (JARs, XMLs, ZIPs — all build output)
@@ -86,5 +87,6 @@ media/showcase/
 # Release downloads (scripts/package-release)
 release/
 
-# Measurement output from the spike tools (results go in NOTES.md)
+# Measurement output from the spike tools (results go in NOTES.md), and their runs' pictures
 spike/*/results-*.jsonl
+spike/*/runs/

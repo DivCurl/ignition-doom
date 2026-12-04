@@ -14,6 +14,7 @@ build the module yourself, see [Building](building.md).
 - [Access Control](#access-control)
 - [Reverse proxies](#reverse-proxies)
 - [Resource Requirements](#resource-requirements)
+- [The live data demo](#the-live-data-demo)
 - [Testing in Docker](#testing-in-docker)
 
 ---
@@ -311,6 +312,81 @@ These figures come from games idling at the start of E1M1, measured on a fast ma
 gateway host needs more CPU per game. Busy scenes cost somewhat more too. In the test, frame
 delivery fell from 35 to about 27 frames per second per viewer once 4 or more viewers streamed at
 the same time. This may be a limit of the single test client rather than of the gateway.
+
+---
+
+## The live data demo
+
+A separate build of the module for showing off Ignition and Doom together, in one browser window:
+the game on the left (the play page in a Perspective Inline Frame, played with the keyboard and
+mouse as usual), and on the right Frag Line A, a make-believe plant with real Ignition alarms that
+follows what the player does. Each of its devices is named for what it really measures: the Blood
+Bank is your health, the Ammo Vat your ammo. It's a demo, not a feature: the release module has none
+of it, and demo modules aren't published.
+
+**Building it.** `cd ignition-module && mvn -Pdemo clean package`, then
+`package-doom-modl.ps1 -Demo` (or `.sh --demo`) makes `doom-perspective-v<version>-showcase.modl`,
+named "Ignition DOOM Showcase" with the same module id as the release, so installing one replaces the
+other.
+`-All` builds every module there is. [Building](building.md#the-demo-build) has the details.
+
+**Running it.** `scripts/setup-ignition-container.sh demo-gw --demo` (or `.ps1 -Demo`) makes a
+Docker gateway with the demo module, your assets and the demo's Perspective project
+(`demo/project/GameDemo`, copied in before the gateway's first start), and prints the page to open:
+`http://<gateway>:8088/data/perspective/client/GameDemo/overview`, laid out for a 1920x1080 screen
+(F11 for full screen). No login is needed. The page starts its own game, the shareware E1M1 at Hurt
+Me Plenty. Click the game to play.
+
+| Step | On the dashboard | In the game |
+|---|---|---|
+| The page opens | The line starts up as the level begins: the Stride Pump, then the Cardio Fans, then the furnaces. The Featured Player tiles show health, armor, weapon and ammo, kills, the level and its time, a compass and a radar of the monsters nearby | The plant mirror in the corner: TIC-101's temperature against its setpoint, the Windup Furnace's, and the line's state |
+| Move, then stop | The Stride Pump runs while you move, the Cardio Fans spin, Footwork Flow is your speed. Stop and the pump stops; the fans spin down over 3 s | |
+| Fire | The Ammo Vat is the ammo for the weapon in hand. You're the final control element of TIC-101, the Lead Smelter's temperature loop: it runs in MAN: PLAYER and your fire is its output (100 % is 500 pistol rounds a minute). Each attack heats the smelter by its weapon's damage, a couple of seconds late, and opens its Trigger Valve (TV-101). About 100 pistol rounds a minute holds 72 °C; the pistol held down reaches 78. Monsters killed are Units Produced | The mirror: PV and SP on the faceplate's bar, OUT and the PID's figure |
+| Hold the band | Keep PV within ±2 °C of SP. Nobody touching the setpoint for 2 minutes, it steps on its own every 45 s (70 to 74); **−** and **+** on the faceplate move it from 64 to 74. Doom has no reload, so the weapon that can't fire stands in: while it's being changed (under a second down and up, barely a dip; five seconds of changing back and forth costs about 5 °C), or has too little ammo for a shot, OUT is stuck at 0 and WINDUP lights. IAE and In Tolerance score your last 2 minutes against a PID's on its own copy of the furnace (your weapon, at most at its own rate, and it can't fire while you can't either) | WINDUP lights on the mirror too, with your IAE against the PID's |
+| Bring a bigger gun | A shotgun blast lifts PV about 4 °C; one rocket about 8, past 76: a High alarm, "Lead Smelter Overheat" (the plasma rifle, the BFG and the super shotgun are blunter still) | Doom's red pulse and the "HIGH ALARM" banner while it's active |
+| **Spawn 3 Imps** | Spawned imps show on the radar | Three imps teleport in, a few meters in front of you |
+| Take damage, then die | The Blood Bank is your health (Blood Bank Low, a Low alarm, below 25). The damage you take heats the Windup Furnace, integrated, and opens its Pain Valve: 60 or so in half a minute takes Zone 3 past 76, a High alarm, "Integral Windup". A death trips the line: "LINE TRIPPED · MAN DOWN", a Medium alarm to acknowledge, cleared when you're back; a toast says what got you | The mirror says the line tripped and how ("by an imp"). Use starts the level over, and the line starts up again |
+| **Send** a message | Game Link's log line: `OK ... DemoLink/Message` | "PLANT-GW-01: KILN 2 IS RUNNING HOT." on Doom's own message line |
+| **Pause**, **Resume** | | The game pauses and goes on, as the Pause key does |
+| Reach the exit | "Idle: level complete" while the tally screen is up; the next level is a start-up again, with a toast | |
+| **Trip: Windup Furnace** (whatever the player does) | The Windup Furnace's Zone 3 climbs past 76.0 in about 20 s; "Integral Windup" goes Active and Unacknowledged | Doom's own red damage palette pulses once every 2 seconds, and a "HIGH ALARM" banner, for as long as a High plant alarm is active |
+| **Acknowledge** in the alarm table, then **Clear** | The alarm acknowledges, the value falls back over 30 s, the alarm clears | The pulse stops with the alarm |
+| **Restart Level** | | The level starts over |
+
+**What's in the provider.** The demo makes the module's own tag provider, `[GameDoom]`, with three
+folders:
+
+| Folder | What |
+|---|---|
+| `DemoPlant/` | The plant, following the featured player 4 times a second: `AmmoVat/Level` (the weapon in hand's ammo, %), `BloodBank/Level` (health, %) and `Low`, `FootworkFlow/Rate` (speed, map units a second), `StridePump/Running`; the Lead Smelter (`LeadSmelter/TriggerValve`, TV-101, and its `CardioFan/Running`, `State`, `Speed`) and its loop, `TIC101/` (`PV`, `SP`, `HiLimit` 76.0, `Band` 2.0, `Out` and `PidOut` in %, `PidRate` in attacks a minute of the weapon in hand, `Mode`, `Windup`, `NextStepIn` in seconds, the 2-minute scores `Iae`, `IaePid`, `InTol`, `InTolPid` (-1 before there's a score), and `History`, its last 2 minutes as a dataset); the Windup Furnace of four zones, heated by the damage the player takes (`WindupFurnace/Zone1/Temp` ... `Zone4/Temp`, Zone 3 with `SP` 72.0 and `HiLimit` 76.0, `Heat`, `PainValve`, and its Cardio Fan); `Line/State`, `StateText`, `ManDown`, `DownDetail`, `Events` (the line's own log); `Kpi/` (the game's rates under plant names: `UnitsProduced` monsters killed, `ManDowns` deaths, `HitYield` damage dealt over damage fired, `CombatOee` with ten minutes of it as a dataset, so no historian is needed); and `Trip/Active` and `Trip/Ends` for the manual trip |
+| `DemoLink/` | The commands, the only tags anyone may write: `TripFurnace`, `ClearTrip`, `TIC101SP` (TIC-101's setpoint, 64 to 74 °C), `SpawnImps` (1 to 5), `Message` (text), `Pause` (true pauses, false resumes), `RestartLevel`, and the read-only `LastCommand`, `LastResult`, `LastTime`, `Refused` |
+| `Featured/` | The game on the presenter's screen (the play page that said so last, else the newest single-player game): `Health`, `Armor`, `ArmorType`, `Weapon`, `Ammo`, `AmmoMax`, `Ammo/Bullets` ... `Ammo/Rockets` and their `Max`, `Alive`, `GameState`, `Paused`, `MonstersKilled`, `MonstersTotal`, `Items`, `ItemsTotal`, `Secrets`, `SecretsTotal`, `Kills` and `Deaths` (since it was featured), `Map`, `LevelName`, `LevelTime`, `Par`, `ShotsFired`, `DamageDealt`, `DamageTaken`, `HitYield`, `Firing`, `LastDeath`, the rates (`ShotsPerMin`, `DamagePerMin`, `KillsPerMin`, `MoveRate`), `Spawned`; and for the compass and radar `Yaw` (0 is the map's north, 90 east, clockwise), `YawSmooth` (not wrapped at 360), `Speed`, `PosX`, `PosY` and `Radar` (the live monsters within 1024 map units). No pitch: Doom has no looking up and down. `Label` is "Player 1" |
+
+The engine is asked for the player's state 5 times a second (a snapshot the game takes on its own
+thread); the compass's tags go out at that rate, the rest once a second, each only when it changed.
+
+The plant's alarms are real Ignition alarms, saved on the tags by the module at each start: Lead
+Smelter Overheat (High, manual acknowledge, `TIC101/PV` above 76.0), Integral Windup (High, manual, the
+Windup Furnace's Zone 3 above 76.0), Man Down for the player's death (Medium, manual, with how in
+its notes), Blood Bank Low below 25 (Low, auto). No notification pipelines. The project's one
+script is a gateway tag change script on `Featured/Deaths` and `Featured/Map` that sends the toasts.
+
+**Demo mode and its guard.** At its first start the demo module turns demo mode on only on a
+gateway that looks like a demo gateway: no project but `GameDemo` and no tag provider but
+`default`, `System` and `[GameDoom]`. Anywhere else it stays off (no provider, no plant, every
+command refused) and says why at `/system/doom/demo/mode`. An admin logged in to Admin Settings can
+POST `mode=on`, `off` or `auto` there; the setting is kept in `user-lib/doom/demo.properties`.
+
+**The Ignition trial.** A gateway without a license runs a 2-hour trial. Reset Trial on the
+gateway's home page gives 2 hours more (it needs the admin login); the setup script prints how long
+is left. So reset it right before presenting.
+
+**Safety.** The screens carry no disclaimers, so the guard does that job, and the demo keeps to
+itself: "Showcase" in the module's name; the module writes nothing but its own provider; Perspective
+reaches the game only through `DemoLink/`'s fixed commands, one per 2 seconds, on the featured game
+only, the message cut to the characters Doom's font has (60 at most); the pulse is one slow fade
+every 2 seconds, far under three flashes a second, and no redder than a small hit shows; [Plant: Off] on
+the play page's bar hides the mirror and the banner. No sound for any alarm.
 
 ---
 

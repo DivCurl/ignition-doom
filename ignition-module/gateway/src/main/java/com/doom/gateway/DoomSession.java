@@ -660,6 +660,9 @@ public class DoomSession {
 
     public String getSessionId()    { return sessionId; }
 
+    /** The engine, for a build's extension (the demo build's featured player); null while it isn't running. */
+    ISessionRunner engine() { return runner; }
+
     /**
      * A short, public reference to this game for the start page's Games table (and the admin's
      * End button): not its id, which only the browser playing it should know.

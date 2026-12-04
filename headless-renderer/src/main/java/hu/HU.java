@@ -56,6 +56,9 @@ public class HU implements IHeadsUp{
 
     String HU_TITLE, HU_TITLE2, HU_TITLEP, HU_TITLET;
 
+    /** Modified for Ignition Gateway: the current level's title as the automap shows it ("E1M1: Hangar"). */
+    public volatile String levelTitle = "";
+
     protected final static int HU_TITLEHEIGHT = 1;
 
     protected final static int HU_TITLEX = 0;
@@ -485,6 +488,8 @@ public class HU implements IHeadsUp{
                 s = HU_TITLE2;
                 break;
         }
+
+        levelTitle = s;   // Modified for Ignition Gateway: the level's title, for the gateway
 
         // MAES: oh great, more pointer-char magic... oh no you don't, you ugly
         // cow horse and reindeer lover.

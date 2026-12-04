@@ -1,0 +1,374 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 926,
+      "height": 360
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "overflow": "hidden",
+        "backgroundColor": "#1d2025",
+        "border": "1px solid #2e333a",
+        "borderRadius": "4px",
+        "margin": "0",
+        "height": "100%"
+      }
+    },
+    "position": {
+      "basis": "auto",
+      "grow": 0,
+      "shrink": 1
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "rootHead"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "overflow": "hidden",
+            "alignItems": "center",
+            "padding": "0 14px",
+            "borderBottom": "1px solid #4a2a2a"
+          }
+        },
+        "position": {
+          "basis": "38px",
+          "grow": 0,
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "rootTitle"
+            },
+            "props": {
+              "text": "Plant alarms and line log",
+              "style": {
+                "color": "#e9c9c5",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "13px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis",
+                "fontWeight": "700",
+                "letterSpacing": "1.5px",
+                "textTransform": "uppercase",
+                "marginRight": "10px"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "rootSub"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "color": "#8b939c",
+                "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                "fontSize": "12px",
+                "whiteSpace": "nowrap",
+                "overflow": "hidden",
+                "textOverflow": "ellipsis"
+              }
+            },
+            "position": {
+              "basis": "0px",
+              "grow": 1,
+              "shrink": 1
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "rootBody"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "overflow": "hidden",
+            "padding": "8px 14px"
+          }
+        },
+        "position": {
+          "basis": "auto",
+          "grow": 1,
+          "shrink": 1
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Body"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "overflow": "hidden"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 1,
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "AlarmsCol"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "overflow": "hidden"
+                  }
+                },
+                "position": {
+                  "basis": "58%",
+                  "grow": 1,
+                  "shrink": 1
+                },
+                "children": [
+                  {
+                    "type": "ia.display.alarmstatustable",
+                    "meta": {
+                      "name": "PlantAlarms"
+                    },
+                    "props": {
+                      "refreshRate": 1000,
+                      "enableShelve": false,
+                      "enableDetails": false,
+                      "toolbar": {
+                        "enabled": true,
+                        "enableActiveTab": true,
+                        "enableShelvedTab": true,
+                        "enableFilter": true,
+                        "toggleableFilter": false,
+                        "enableFilterResults": false,
+                        "enablePreFilters": false,
+                        "enableConfiguration": false
+                      },
+                      "filters": {
+                        "active": {
+                          "text": "",
+                          "states": {
+                            "activeUnacked": true,
+                            "activeAcked": true,
+                            "clearUnacked": true,
+                            "clearAcked": false
+                          },
+                          "priorities": {
+                            "diagnostic": false,
+                            "low": true,
+                            "medium": true,
+                            "high": true,
+                            "critical": true
+                          },
+                          "conditions": {
+                            "source": "*DemoPlant*",
+                            "displayPath": "",
+                            "provider": ""
+                          },
+                          "results": {
+                            "enabled": false,
+                            "data": []
+                          }
+                        },
+                        "shelved": {
+                          "text": "",
+                          "results": {
+                            "enabled": false,
+                            "data": []
+                          }
+                        }
+                      },
+                      "dateFormat": "HH:mm:ss",
+                      "pager": {
+                        "enabled": false
+                      },
+                      "columns": {
+                        "active": {
+                          "activeTime": {
+                            "enabled": true,
+                            "sort": "descending",
+                            "width": 84,
+                            "strictWidth": true,
+                            "order": 0
+                          },
+                          "displayPath": {
+                            "enabled": true,
+                            "sort": "none",
+                            "width": 200,
+                            "strictWidth": false,
+                            "order": 1
+                          },
+                          "priority": {
+                            "enabled": true,
+                            "sort": "none",
+                            "width": 76,
+                            "strictWidth": true,
+                            "order": 2
+                          },
+                          "state": {
+                            "enabled": true,
+                            "sort": "none",
+                            "width": 170,
+                            "strictWidth": true,
+                            "order": 3
+                          },
+                          "source": {
+                            "enabled": false,
+                            "sort": "none",
+                            "width": 200,
+                            "strictWidth": false,
+                            "order": 4
+                          },
+                          "name": {
+                            "enabled": false,
+                            "sort": "none",
+                            "width": "",
+                            "strictWidth": false,
+                            "order": 6
+                          },
+                          "eventValue": {
+                            "enabled": false,
+                            "sort": "none",
+                            "width": 90,
+                            "strictWidth": true,
+                            "order": 5
+                          }
+                        }
+                      },
+                      "style": {
+                        "backgroundColor": "#1d2025",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "13px"
+                      }
+                    },
+                    "position": {
+                      "basis": "100px",
+                      "grow": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "LogCol"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "overflow": "hidden",
+                    "marginLeft": "10px"
+                  }
+                },
+                "position": {
+                  "basis": "42%",
+                  "grow": 1,
+                  "shrink": 1
+                },
+                "children": [
+                  {
+                    "type": "ia.display.table",
+                    "meta": {
+                      "name": "LineLog"
+                    },
+                    "props": {
+                      "data": [],
+                      "enableHeader": true,
+                      "virtualized": false,
+                      "selection": {
+                        "enableRowSelection": false
+                      },
+                      "columns": [
+                        {
+                          "field": "Time",
+                          "visible": true,
+                          "render": "date",
+                          "dateFormat": "HH:mm:ss",
+                          "width": 70,
+                          "strictWidth": true,
+                          "header": {
+                            "title": "Time"
+                          },
+                          "justify": "left"
+                        },
+                        {
+                          "field": "Text",
+                          "visible": true,
+                          "header": {
+                            "title": "Line log"
+                          },
+                          "justify": "left"
+                        }
+                      ],
+                      "pager": {
+                        "top": false,
+                        "bottom": false
+                      },
+                      "style": {
+                        "backgroundColor": "#1d2025",
+                        "fontFamily": "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+                        "fontSize": "12px",
+                        "border": "1px solid #2e333a"
+                      }
+                    },
+                    "position": {
+                      "basis": "100px",
+                      "grow": 1
+                    },
+                    "propConfig": {
+                      "props.data": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "mode": "indirect",
+                            "tagPath": "[{p}]DemoPlant/Line/Events",
+                            "references": {
+                              "p": "{session.custom.gameProvider}"
+                            },
+                            "fallbackDelay": 2.5
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\t# The newest five, so the table never needs a scrollbar\n\tif value is None or value.getRowCount() <= 5:\n\t    return value\n\treturn system.dataset.deleteRows(value, range(5, value.getRowCount()))"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -141,9 +141,38 @@ compiled code with 2027.2.0 declared as the minimum version, written to
 the 2027 SDK yet. Each line's gateways refuse the other line's build, so they can't be mixed up.
 
 `-Target all` / `--target all` writes both in one run and asks for the signing password just
-once. `-Demo` / `--demo` packages the demo build instead (`doom-perspective-vX.Y.Z-demo.modl`, from
-`mvn -Pdemo clean package`), and `-All` / `--all` writes everything: both targets, release and demo.
+once. `-Demo` / `--demo` packages the showcase build instead (`doom-perspective-vX.Y.Z-showcase.modl`,
+from `mvn -Pdemo clean package`), and `-All` / `--all` writes everything: both targets, release and
+showcase.
 Each run ends with a short list of the files it wrote.
+
+### The demo build
+
+The demo module ([Deployment](deployment.md#the-live-data-demo)) is the release plus five classes
+and a script, added by a Maven profile:
+
+```bash
+cd ignition-module
+mvn -Pdemo clean package      # gateway/target-demo/gateway.jar
+mvn clean package             # gateway/target/gateway.jar, the release, untouched by the demo
+```
+
+The profile adds `gateway/src/demo/java` (`DemoExtension`, `DemoPlant`, `DemoLoop`, `DemoLink`,
+`DemoFeatured`) and `gateway/src/demo/resources` (the play page's demo script) to what the release
+compiles. The release finds the demo by class name at start (`Extension.load()`), and a release jar
+has no such class, so nothing of the demo runs there. `scripts/lib/check-jar-demo.py` makes sure of
+it: the packaging scripts fail when a release jar holds any class or file from `src/demo`, or a demo
+jar lacks one. `common.jar` and `headless-renderer.jar` are the same in both: the engine's player
+state and its commands (`ISessionRunner.playerState`, `spawnMonsters` and the rest) are there in
+every build, and only the demo calls them.
+
+The demo's Perspective project is files in `demo/project/GameDemo/`, written by
+`python demo/make-project.py` (views, page config, session properties, a stylesheet, one gateway tag
+change script). Change the script rather than the files, and run it again;
+`setup-ignition-container --demo` copies the folder onto the gateway. `spike/demo/DemoWalk.java`
+plays the demo through headless Chrome against such a gateway and takes a picture at each step;
+`spike/demo/LoopWalk.java` plays TIC-101's part (holding the band, the setpoint's steps, the windup,
+an overshoot), and `spike/demo/loop-tune.py` is the model the loop was sized with.
 
 ---
 

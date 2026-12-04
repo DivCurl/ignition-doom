@@ -443,6 +443,243 @@ public class SessionRunner implements ISessionRunner {
         return true;
     }
 
+    // ── ISessionRunner: The player's state, and commands ─────────────────────
+
+    /** Commands for the game thread, run as the next tic starts (spawns, messages, pause, restart). */
+    private final ConcurrentLinkedQueue<Runnable> gameCommands = new ConcurrentLinkedQueue<>();
+    /** The newest state snapshot (game thread), and until when someone wants them (ms). */
+    private volatile Map<String, Object> stateSnapshot;
+    private volatile long stateWantedUntil;
+    private int stateTic = -1;
+    /** Monsters spawned by spawnMonsters() in this game */
+    private volatile int spawned;
+    /** The radar's reach: monsters this far away (map units) are listed */
+    private static final int RADAR_RANGE = 1024;
+    private static final int MAX_SPAWN = 5;
+
+    @Override
+    public Map<String, Object> playerState() {
+        stateWantedUntil = System.currentTimeMillis() + 3000;
+        return stateSnapshot;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public boolean spawnMonsters(String kind, int count) {
+        Object o = doomMain;
+        if (o == null || !initialized || !"imp".equals(kind) || count < 1) return false;
+        doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) o;
+        if (!inLevel(dm)) return false;
+        int n = Math.min(count, MAX_SPAWN);
+        gameCommands.add(() -> spawnNow(dm, data.mobjtype_t.MT_TROOP, n));
+        return true;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public boolean showMessage(String text) {
+        Object o = doomMain;
+        if (o == null || !initialized || text == null) return false;
+        doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) o;
+        if (!inLevel(dm)) return false;
+        String t = text;
+        gameCommands.add(() -> dm.players[dm.consoleplayer].message = t);
+        return true;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public boolean setPaused(boolean on) {
+        Object o = doomMain;
+        if (o == null || !initialized) return false;
+        doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) o;
+        if (!inLevel(dm)) return false;
+        gameCommands.add(() -> {
+            if (dm.paused == on) return;
+            dm.paused = on;   // as G_Ticker's BTS_PAUSE does
+            if (on) dm.doomSound.PauseSound(); else dm.doomSound.ResumeSound();
+        });
+        return true;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public boolean restartLevel() {
+        Object o = doomMain;
+        if (o == null || !initialized) return false;
+        doom.DoomMain<byte[], byte[]> dm = (doom.DoomMain<byte[], byte[]>) o;
+        if (!inLevel(dm)) return false;
+        gameCommands.add(() -> {
+            if (dm.paused) {
+                dm.paused = false;
+                dm.doomSound.ResumeSound();
+            }
+            dm.setGameAction(doom.gameaction_t.ga_loadlevel);   // as G_DoReborn in single player
+        });
+        return true;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void setAlarmPulse(boolean on) {
+        Object o = doomMain;
+        if (o != null) ((doom.DoomMain<byte[], byte[]>) o).alarmPulse = on;
+    }
+
+    /** A single-player game in a level (not the title's demos). */
+    private static boolean inLevel(doom.DoomMain<byte[], byte[]> dm) {
+        return dm.gamestate == defines.gamestate_t.GS_LEVEL && dm.usergame && !dm.demoplayback;
+    }
+
+    /** Game thread: up to n monsters where they fit, in front of the player, facing them. */
+    private void spawnNow(doom.DoomMain<byte[], byte[]> dm, data.mobjtype_t type, int n) {
+        if (!inLevel(dm)) return;
+        doom.player_t pl = dm.players[dm.consoleplayer];
+        p.mobj_t pm = pl.mo;
+        if (pm == null || pl.playerstate != data.Defines.PST_LIVE) return;
+        int made = 0;
+        int[] dists = {176, 240, 320, 128};
+        int[] turns = {0, -25, 25, -50, 50, -75, 75};
+        for (int dist : dists) {
+            for (int turn : turns) {
+                if (made >= n) break;
+                long an = (pm.angle + (long) (turn / 360.0 * 4294967296.0)) & data.Tables.BITS32;
+                int fine = data.Tables.toBAMIndex(an);
+                int x = pm.x + m.fixed_t.FixedMul(dist * m.fixed_t.FRACUNIT, data.Tables.finecosine[fine]);
+                int y = pm.y + m.fixed_t.FixedMul(dist * m.fixed_t.FRACUNIT, data.Tables.finesine[fine]);
+                p.mobj_t mo = dm.actions.SpawnMobj(x, y, data.Defines.ONFLOORZ, type);
+                if (!dm.actions.CheckPosition(mo, x, y) || !dm.actions.CheckSight(pm, mo)) {
+                    dm.actions.RemoveMobj(mo);
+                    continue;
+                }
+                p.mobj_t fog = dm.actions.SpawnMobj(x, y, mo.z, data.mobjtype_t.MT_TFOG);
+                dm.actions.StartSound(fog, data.sounds.sfxenum_t.sfx_telept);
+                mo.angle = (pm.angle + 0x80000000L) & data.Tables.BITS32;   // facing the player
+                mo.target = pm;
+                mo.SetMobjState(mo.info.seestate);
+                made++;
+            }
+        }
+        spawned += made;
+        logger.info("Spawned {} of {} monsters ({}) in front of the player", made, n, type);
+    }
+
+    /** Game thread, as each tic starts: the commands, then a snapshot about 9 times a second. */
+    private void gameThreadWork(doom.DoomMain<byte[], byte[]> dm) {
+        Runnable r;
+        while ((r = gameCommands.poll()) != null) {
+            try {
+                r.run();
+            } catch (RuntimeException e) {
+                logger.warn("Gateway command failed: {}", e.toString());
+            }
+        }
+        if (System.currentTimeMillis() > stateWantedUntil) return;
+        int tic = dm.gametic;
+        if (tic == stateTic || (stateTic >= 0 && tic - stateTic < 4 && tic > stateTic)) return;
+        stateTic = tic;
+        try {
+            stateSnapshot = snapshot(dm);
+        } catch (RuntimeException e) {
+            logger.debug("State snapshot failed: {}", e.toString());
+        }
+    }
+
+    /**
+     * The console player's state: where the game is (state 0 level, 1 intermission, 2 finale, 3
+     * title), the level and its title, time and par (s), health, armor, weapon (weapontype_t
+     * ordinal), ammo and its maximums by ammotype_t, kills, items and secrets with the level's
+     * totals, position (map units), angle (degrees, 0 east, counterclockwise), speed (map units a
+     * second), the counts (shots, their nominal damage as heat, damage dealt and taken, deaths, with
+     * the tics of the last shot and hurt), what last hurt the player, paused, and the radar: live
+     * monsters within RADAR_RANGE as {dx, dy} rows.
+     */
+    private Map<String, Object> snapshot(doom.DoomMain<byte[], byte[]> dm) {
+        Map<String, Object> s = new HashMap<>();
+        defines.gamestate_t gs = dm.gamestate;
+        boolean title = dm.demoplayback || !dm.usergame;
+        int state = title ? 3 : gs == defines.gamestate_t.GS_LEVEL ? 0
+            : gs == defines.gamestate_t.GS_INTERMISSION ? 1 : gs == defines.gamestate_t.GS_FINALE ? 2 : 3;
+        int i = dm.consoleplayer;
+        doom.player_t pl = dm.players[i];
+        s.put("state", state);
+        s.put("gametic", dm.gametic);
+        s.put("episode", dm.gameepisode);
+        s.put("map", dm.gamemap);
+        s.put("commercial", dm.isCommercial());
+        s.put("skill", dm.gameskill == null ? -1 : dm.gameskill.ordinal());
+        s.put("title", dm.headsUp == null ? "" : String.valueOf(dm.headsUp.levelTitle));
+        s.put("levelTime", dm.leveltime / 35);
+        s.put("par", dm.parSeconds());
+        s.put("paused", dm.paused);
+        s.put("alive", pl.playerstate == data.Defines.PST_LIVE);
+        s.put("health", pl.health[0]);
+        s.put("armor", pl.armorpoints[0]);
+        s.put("armorType", pl.armortype);
+        s.put("weapon", pl.readyweapon == null ? 0 : pl.readyweapon.ordinal());
+        // The weapon can't fire: it's being changed (a change asked for, or the weapon going down or
+        // coming up), or there's too little ammo for a shot (P_CheckAmmo's counts; firing then only
+        // starts Doom's own change to another weapon)
+        boolean switching = pl.pendingweapon != null && pl.pendingweapon != doom.weapontype_t.wp_nochange;
+        if (!switching && pl.readyweapon != null && pl.psprites != null) {
+            doom.weaponinfo_t wi = doom.items.weaponinfo[pl.readyweapon.ordinal()];
+            data.state_t ws = pl.psprites[doom.player_t.ps_weapon].state;
+            switching = ws != null && (ws == data.info.states[wi.upstate.ordinal()] || ws == data.info.states[wi.downstate.ordinal()]);
+        }
+        boolean dry = false;
+        if (pl.readyweapon != null) {
+            defines.ammotype_t at = doom.items.weaponinfo[pl.readyweapon.ordinal()].ammo;
+            int need = pl.readyweapon == doom.weapontype_t.wp_bfg ? 40 : pl.readyweapon == doom.weapontype_t.wp_supershotgun ? 2 : 1;
+            dry = at != defines.ammotype_t.am_noammo && pl.ammo[at.ordinal()] < need;
+        }
+        s.put("switching", switching);
+        s.put("dry", dry);
+        s.put("ammo", Arrays.copyOf(pl.ammo, 4));
+        s.put("maxAmmo", Arrays.copyOf(pl.maxammo, 4));
+        s.put("kills", pl.killcount);
+        s.put("items", pl.itemcount);
+        s.put("secrets", pl.secretcount);
+        s.put("totalKills", dm.totalkills);
+        s.put("totalItems", dm.totalitems);
+        s.put("totalSecrets", dm.totalsecret);
+        s.put("shots", dm.statShots[i]);
+        s.put("heat", dm.statHeat[i]);
+        s.put("dealt", dm.statDealt[i]);
+        s.put("taken", dm.statTaken[i]);
+        s.put("deaths", dm.statDeaths[i]);
+        s.put("shotTic", dm.statShotTic[i]);
+        s.put("hurtTic", dm.statHurtTic[i]);
+        s.put("spawned", spawned);
+        // What last hurt the player (its thing type, "MT_TROOP"; the player's own: "self"; "": the level)
+        p.mobj_t att = pl.attacker;
+        s.put("attacker", att == null ? "" : att == pl.mo ? "self" : att.type == null ? "" : att.type.name());
+        p.mobj_t mo = pl.mo;
+        if (mo != null) {
+            double f = m.fixed_t.FRACUNIT;
+            s.put("x", mo.x / f);
+            s.put("y", mo.y / f);
+            s.put("angle", (mo.angle & data.Tables.BITS32) * 360.0 / 4294967296.0);
+            s.put("speed", Math.hypot(mo.momx / f, mo.momy / f) * 35);
+            java.util.List<double[]> radar = new ArrayList<>();
+            if (state == 0) {
+                doom.thinker_t cap = dm.actions.getThinkerCap();
+                int guard = 0;
+                for (doom.thinker_t t = cap.next; t != null && t != cap && guard < 20000; t = t.next, guard++) {
+                    if (!(t instanceof p.mobj_t) || t.thinkerFunction != p.ActiveStates.P_MobjThinker) continue;
+                    p.mobj_t mon = (p.mobj_t) t;
+                    if ((mon.flags & p.mobj_t.MF_COUNTKILL) == 0 || mon.health <= 0) continue;
+                    double dx = (mon.x - mo.x) / f, dy = (mon.y - mo.y) / f;
+                    if (Math.abs(dx) <= RADAR_RANGE && Math.abs(dy) <= RADAR_RANGE && Math.hypot(dx, dy) <= RADAR_RANGE) {
+                        radar.add(new double[] {dx, dy});
+                        if (radar.size() >= 32) break;
+                    }
+                }
+            }
+            s.put("radar", radar.toArray(new double[0][]));
+        }
+        return s;
+    }
+
     /** Set when the game thread ended on an error rather than a quit. */
     private volatile boolean endedWithError;
 
@@ -868,6 +1105,7 @@ public class SessionRunner implements ISessionRunner {
             for (int i = 0; i < n; i++) changes[i] = keyChanges.poll();
         }
         for (int[] ch : changes) injectKeyEvent(dm, ch[0], ch[1] == 1);
+        gameThreadWork(dm);
     }
 
     /** Key changes posted in one tic at most (the rest wait for the next): half the engine's ring. */

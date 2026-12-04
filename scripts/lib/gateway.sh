@@ -31,14 +31,22 @@ container_port() { docker port "$1" 8088/tcp 2>/dev/null | head -1 | sed 's/.*:/
 # Newest built module, or $1 if given; a -signed.modl when $2 is true; the -ign2027 build when $3
 # is 2027.
 find_modl() {
-    local modl="$1" signed="$2" target="${3:-8.3}" suffix="" f
+    local modl="$1" signed="$2" target="${3:-8.3}" demo="${4:-false}" suffix="" f
     if [ -n "$modl" ]; then
         [ -f "$modl" ] || die "not found: $modl"
         echo "$modl"
         return
     fi
     [ "$target" = 2027 ] && suffix="-ign2027"
+    [ "$demo" = true ] && suffix="$suffix-showcase"
     [ "$signed" = true ] && suffix="$suffix-signed"
+    if [ "$demo" = true ]; then
+        f=$(ls -t "$ROOT"/ignition-module/build/doom-perspective-v*"$suffix".modl 2>/dev/null |
+            grep -E "/doom-perspective-v[0-9.]+$suffix\.modl\$" | head -1 || true)
+        [ -n "$f" ] || die "no doom-perspective-v*$suffix.modl in ignition-module/build/ (mvn -Pdemo clean package, then package-doom-modl --demo; see docs/building.md)"
+        echo "$f"
+        return
+    fi
     f=$(ls -t "$ROOT"/ignition-module/build/doom-perspective-v*"$suffix".modl 2>/dev/null |
         grep -E "/doom-perspective-v[0-9.]+$suffix\.modl\$" | head -1 || true)
     if [ -z "$f" ]; then
