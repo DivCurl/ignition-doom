@@ -30,7 +30,7 @@ Statuses: **Done**, **In progress**, **Next**, **Planned**, **Idea**, **On hold*
 | [M3 — Deathmatch](#m3--deathmatch) | 2-4 players in a match, each with their own view | Done |
 | [M4 — Release 0.9](#m4--release-09) | The first public release | Done (2026-02-28) |
 | [M5 — Release 1.0 and 1.1](#m5--release-10-and-11) | Passwords, version tests, docs; deathmatch that survives a player leaving | Done (2026-11-27) |
-| [M6 — Players, saves and the new pages (1.2.0)](#m6--players-saves-and-the-new-pages-120) | Locked-down games, players and saves, new start and play pages, licenses, scripts | In progress |
+| [M6 — Players, saves and the new pages (1.2.0)](#m6--players-saves-and-the-new-pages-120) | Locked-down games, players and saves, new start and play pages, licenses, scripts | Done (2026-12-02) |
 
 ---
 
@@ -105,8 +105,8 @@ without rebuilding the engine.
 | Inventory between levels | Done | Single player keeps its weapons, ammo, health and armor from one level to the next, as vanilla Doom; up to 1.1.0 every level was a pistol start |
 | Behind a reverse proxy | Done | **Trusted proxies** in Admin Settings, so lockouts count each player's address; tested behind nginx ([Reverse proxies](deployment.md#reverse-proxies)) |
 | Scripts | Done | PowerShell versions of everything, a test gateway that sets itself up, `import-game-data`, `package-release` |
-| Docs | In progress | This roadmap, [install.md](install.md), the Mermaid diagrams in [architecture.md](architecture.md) |
-| Release 1.2.0 | Next | After a play test |
+| Docs | Done | This roadmap, [install.md](install.md), the Mermaid diagrams in [architecture.md](architecture.md) |
+| Release 1.2.0 | Done | Signed and out as `v1.2.0.2026120200-stable` |
 
 ---
 
