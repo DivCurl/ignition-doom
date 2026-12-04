@@ -372,7 +372,7 @@ scripts check), so the hooks below do nothing there.
 | `DemoFeatured` | `Featured/`: asks the featured game's engine for its state 5 times a second, writes what changed, and works out for the plant the deaths and returns, a level begun or left, shots, hurts, and rates over the last minutes |
 | `demo/play.js` | The play page's plant mirror (TIC-101's SP/PV bar, OUT and the PID's figure, WINDUP, the scores, the Windup Furnace's Zone 3, the line's state with the Man Down alarm) and the alarm banner, from `demo/state` once a second; the "this game is featured" claim; and with `kiosk=1` (the dashboard's frame) no bar, and a new game offered in place when one ends |
 
-**The Perspective project** (`demo/project/GameDemo`, written by `demo/make-project.py`) is stock
+**The Perspective project** (`demo/project/DoomShowcase`, written by `demo/make-project.py`) is stock
 Perspective: flex and coordinate containers, an Inline Frame with the kiosk play page, labels,
 simple gauges, sparklines, a time series chart, P&ID symbols, cylindrical tanks, drawings (the
 compass, the radar and the fans), alarm status tables, buttons and a text field. Every tag binding
@@ -390,7 +390,7 @@ ignition-doom/
 ├── LICENSE                          GNU General Public License v3
 ├── .gitattributes                   Forces LF for .sh and CRLF for .bat scripts on every platform
 ├── docs/                            building.md, deployment.md, architecture.md (this file)
-├── demo/                            The demo build's Perspective project (project/GameDemo) and make-project.py, which writes it
+├── demo/                            The demo build's Perspective project (project/DoomShowcase) and make-project.py, which writes it
 ├── scripts/                         Setup, deploy and test scripts (.ps1 + .sh; run from any directory)
 │   ├── get-assets                   DOOM1.WAD and the FluidR3_GM soundfonts
 │   ├── import-game-data             The IWADs from a DOOM install, in the module's folder layout

@@ -15,7 +15,7 @@
 #   --signed        install the signed build; the gateway keeps refusing unsigned modules
 #   --heap MB       gateway Java heap (default 3072; a stock Ignition install has 1024)
 #   --demo          the newest showcase module (-showcase.modl) and the demo's Perspective project
-#                   (demo/project/GameDemo), then prints the dashboard to open (docs/deployment.md,
+#                   (demo/project/DoomShowcase), then prints the dashboard to open (docs/deployment.md,
 #                   "The live data demo")
 #   -y              don't ask before deleting an existing container
 #
@@ -58,7 +58,7 @@ done
     die "no IWADs in $DATA/iwads: run scripts/get-assets.sh (the shareware DOOM1.WAD), or scripts/import-game-data.sh <your Doom folder>"
 require_docker
 modl=$(find_modl "$MODL" "$SIGNED" 8.3 "$DEMO")
-PROJECT="$ROOT/demo/project/GameDemo"
+PROJECT="$ROOT/demo/project/DoomShowcase"
 $DEMO && { [ -f "$PROJECT/project.json" ] || die "no demo project in $PROJECT (python demo/make-project.py)"; }
 if docker inspect "$NAME" >/dev/null 2>&1 && ! $YES; then
     echo "Container '$NAME' exists. It will be DELETED and recreated, with all its gateway data."
@@ -91,7 +91,7 @@ if $DEMO; then
     BASE="http://127.0.0.1:$PORT"
     mode=$(curl -s -m 5 "$BASE/system/doom/demo/mode" || true)
     [[ "$mode" == *'"on":true'* ]] || echo "WARNING: demo mode is off: $mode"
-    echo "The demo, in one window: $BASE/data/perspective/client/GameDemo/overview"
+    echo "The demo, in one window: $BASE/data/perspective/client/DoomShowcase/overview"
     left=$(curl -s -m 5 "$BASE/data/api/v1/trial" | sed -n 's/.*"trialSecondsLeft": *\([0-9]*\).*/\1/p' | head -1)
     [ -n "$left" ] && echo "Ignition trial: $((left / 60)) minutes left (Reset Trial on the gateway's home page gives 2 hours more)."
 fi

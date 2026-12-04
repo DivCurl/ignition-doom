@@ -166,7 +166,7 @@ jar lacks one. `common.jar` and `headless-renderer.jar` are the same in both: th
 state and its commands (`ISessionRunner.playerState`, `spawnMonsters` and the rest) are there in
 every build, and only the demo calls them.
 
-The demo's Perspective project is files in `demo/project/GameDemo/`, written by
+The demo's Perspective project is files in `demo/project/DoomShowcase/`, written by
 `python demo/make-project.py` (views, page config, session properties, a stylesheet, one gateway tag
 change script). Change the script rather than the files, and run it again;
 `setup-ignition-container --demo` copies the folder onto the gateway. `spike/demo/DemoWalk.java`

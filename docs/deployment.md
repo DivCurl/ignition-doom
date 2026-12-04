@@ -332,8 +332,8 @@ other.
 
 **Running it.** `scripts/setup-ignition-container.sh demo-gw --demo` (or `.ps1 -Demo`) makes a
 Docker gateway with the demo module, your assets and the demo's Perspective project
-(`demo/project/GameDemo`, copied in before the gateway's first start), and prints the page to open:
-`http://<gateway>:8088/data/perspective/client/GameDemo/overview`, laid out for a 1920x1080 screen
+(`demo/project/DoomShowcase`, copied in before the gateway's first start), and prints the page to open:
+`http://<gateway>:8088/data/perspective/client/DoomShowcase/overview`, laid out for a 1920x1080 screen
 (F11 for full screen). No login is needed. The page starts its own game, the shareware E1M1 at Hurt
 Me Plenty. Click the game to play.
 
@@ -372,7 +372,7 @@ its notes), Blood Bank Low below 25 (Low, auto). No notification pipelines. The 
 script is a gateway tag change script on `Featured/Deaths` and `Featured/Map` that sends the toasts.
 
 **Demo mode and its guard.** At its first start the demo module turns demo mode on only on a
-gateway that looks like a demo gateway: no project but `GameDemo` and no tag provider but
+gateway that looks like a demo gateway: no project but `DoomShowcase` and no tag provider but
 `default`, `System` and `[GameDoom]`. Anywhere else it stays off (no provider, no plant, every
 command refused) and says why at `/system/doom/demo/mode`. An admin logged in to Admin Settings can
 POST `mode=on`, `off` or `auto` there; the setting is kept in `user-lib/doom/demo.properties`.

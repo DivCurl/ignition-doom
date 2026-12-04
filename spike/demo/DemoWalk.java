@@ -36,7 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The live data demo's walk, headless: one Chrome at 1920x1080 opens the GameDemo dashboard (the
+ * The live data demo's walk, headless: one Chrome at 1920x1080 opens the DoomShowcase dashboard (the
  * game in its frame on the left), and plays E1M1 through it with the keyboard as a presenter would,
  * clicking the dashboard's Game Link buttons between: move, take damage from spawned imps until the
  * player dies (Man Down), start over, fire the chaingun at more imps until the Lead Smelter overheats, send a
@@ -113,7 +113,7 @@ public class DemoWalk {
     }
 
     static void walk() throws Exception {
-        call("Page.navigate", "{\"url\":" + quote(base + "/data/perspective/client/GameDemo/overview") + "}");
+        call("Page.navigate", "{\"url\":" + quote(base + "/data/perspective/client/DoomShowcase/overview") + "}");
         say("loading the dashboard");
         // The game's frame and its session
         for (int i = 0; i < 60 && (session == null || session.isEmpty()); i++) {

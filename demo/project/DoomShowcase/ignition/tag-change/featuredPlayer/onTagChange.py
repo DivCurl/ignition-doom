@@ -9,5 +9,5 @@ def onTagChange(initialChange, newValue, previousValue, event, executionCount):
 		payload = {"title": "MAN DOWN", "text": u"%s: killed by %s" % (where.strip(), death or "the level")}
 	else:
 		payload = {"title": "LEVEL START", "text": where.strip()}
-	for s in system.perspective.getSessionInfo(projectFilter="GameDemo"):
+	for s in system.perspective.getSessionInfo(projectFilter="DoomShowcase"):
 		system.perspective.sendMessage("gameToast", payload, scope="session", sessionId=s.id)

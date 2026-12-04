@@ -67,7 +67,7 @@ import java.util.concurrent.TimeUnit;
  * kiosk frame, or any play page of this build), else the newest one running.
  * <p>
  * <b>The guard.</b> Demo mode starts on only on a gateway that looks like a demo gateway: no
- * project but the demo's own (GameDemo) and no tag provider but default, System and this module's.
+ * project but the demo's own (DoomShowcase) and no tag provider but default, System and this module's.
  * Otherwise it stays off and says why; the admin can turn it on (POST demo/mode). The setting is
  * kept in user-lib/doom/demo.properties.
  */
@@ -75,7 +75,7 @@ final class DemoExtension implements Extension {
 
     private static final Logger logger = LoggerFactory.getLogger("DOOM.Demo");
     static final String PROVIDER = "GameDoom";
-    static final String PROJECT = "GameDemo";
+    static final String PROJECT = "DoomShowcase";
     static final Set<String> OWN_PROVIDERS = Set.of("default", "System", PROVIDER);
 
     private GatewayContext context;

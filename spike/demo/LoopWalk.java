@@ -36,7 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * TIC-101's walk, headless: one Chrome at 1920x1080 opens the GameDemo dashboard and plays E1M1
+ * TIC-101's walk, headless: one Chrome at 1920x1080 opens the DoomShowcase dashboard and plays E1M1
  * through it as a presenter closing the loop would: god mode and full ammo, the pistol in hand, and
  * single rounds paced by the mirror's PV against SP until the Lead Smelter sits in its band; the
  * setpoint's automatic step; two clicks on the faceplate's stepper; a few seconds of changing
@@ -112,7 +112,7 @@ public class LoopWalk {
     }
 
     static void walk() throws Exception {
-        call("Page.navigate", "{\"url\":" + quote(base + "/data/perspective/client/GameDemo/overview") + "}");
+        call("Page.navigate", "{\"url\":" + quote(base + "/data/perspective/client/DoomShowcase/overview") + "}");
         say("loading the dashboard");
         for (int i = 0; i < 60 && (session == null || session.isEmpty()); i++) {
             Thread.sleep(500);

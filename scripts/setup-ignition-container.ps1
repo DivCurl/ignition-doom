@@ -15,7 +15,7 @@
 #   -Signed         install the signed build; the gateway keeps refusing unsigned modules
 #   -Heap MB        gateway Java heap (default 3072; a stock Ignition install has 1024)
 #   -Demo           the newest showcase module (-showcase.modl) and the demo's Perspective project
-#                   (demo\project\GameDemo), then prints the dashboard to open (docs\deployment.md,
+#                   (demo\project\DoomShowcase), then prints the dashboard to open (docs\deployment.md,
 #                   "The live data demo")
 #   -Yes            don't ask before deleting an existing container
 #
@@ -46,7 +46,7 @@ if (-not (Get-ChildItem -LiteralPath $iwads -File -Filter '*.wad' -ErrorAction S
 }
 Assert-Docker
 $file = Find-Modl $Modl ([bool]$Signed) '8.3' ([bool]$Demo)
-$project = Join-Path $script:RepoRoot 'demo\project\GameDemo'
+$project = Join-Path $script:RepoRoot 'demo\project\DoomShowcase'
 if ($Demo -and -not (Test-Path (Join-Path $project 'project.json'))) { Stop-WithError "no demo project in $project (python demo\make-project.py)" }
 if ((Test-Container $Name) -and -not $Yes) {
     Write-Host "Container '$Name' exists. It will be DELETED and recreated, with all its gateway data."
@@ -88,7 +88,7 @@ if ($Demo) {
     $base = "http://127.0.0.1:$Port"
     $mode = Get-Text "$base/system/doom/demo/mode" 5
     if ($mode -notmatch '"on":true') { Write-Host -ForegroundColor Yellow "WARNING: demo mode is off: $mode" }
-    Write-Host "The demo, in one window: $base/data/perspective/client/GameDemo/overview"
+    Write-Host "The demo, in one window: $base/data/perspective/client/DoomShowcase/overview"
     $trial = Get-Text "$base/data/api/v1/trial" 5
     if ($trial -match '"trialSecondsLeft":\s*(\d+)') { Write-Host "Ignition trial: $([int]($Matches[1] / 60)) minutes left (Reset Trial on the gateway's home page gives 2 hours more)." }
 }

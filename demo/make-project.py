@@ -1,8 +1,8 @@
 # Copyright (C) 2026 Mike Dillmann (DivCurl)
 # GNU General Public License v3 or later; see LICENSE.
 #
-# Writes the demo's Perspective project, GameDemo, as Ignition 8.3 file-based project resources in
-# demo/project/GameDemo/ (setup-ignition-container --demo copies it to the gateway's data/projects/).
+# Writes the demo's Perspective project, DoomShowcase, as Ignition 8.3 file-based project resources in
+# demo/project/DoomShowcase/ (setup-ignition-container --demo copies it to the gateway's data/projects/).
 # Everything in the project is stock Perspective: views of flex and coordinate containers, labels,
 # gauges, sparklines, a time series chart, symbols, drawings, an inline frame, alarm status tables,
 # buttons, a text field, tables; one gateway tag change script (the toasts), one popup view, and a
@@ -22,14 +22,14 @@
 #
 # Tag bindings are indirect through the session's custom property gameProvider ("GameDoom").
 #
-#   python demo/make-project.py            (writes demo/project/GameDemo, replacing what's there)
+#   python demo/make-project.py            (writes demo/project/DoomShowcase, replacing what's there)
 import json
 import math
 import os
 import shutil
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "project", "GameDemo")
+OUT = os.path.join(ROOT, "project", "DoomShowcase")
 PROVIDER = "GameDoom"
 
 # ---------------------------------------------------------------- the palette
@@ -1014,7 +1014,7 @@ TOAST_SCRIPT = (
     "\t\tpayload = {\"title\": \"MAN DOWN\", \"text\": u\"%s: killed by %s\" % (where.strip(), death or \"the level\")}\n"
     "\telse:\n"
     "\t\tpayload = {\"title\": \"LEVEL START\", \"text\": where.strip()}\n"
-    "\tfor s in system.perspective.getSessionInfo(projectFilter=\"GameDemo\"):\n"
+    "\tfor s in system.perspective.getSessionInfo(projectFilter=\"DoomShowcase\"):\n"
     "\t\tsystem.perspective.sendMessage(\"gameToast\", payload, scope=\"session\", sessionId=s.id)\n")
 
 
@@ -1023,7 +1023,7 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     with open(os.path.join(OUT, "project.json"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps({"title": "GameDemo", "description": "Ignition DOOM demo: a plant run by the game, and the game run from Perspective.",
+        f.write(json.dumps({"title": "DoomShowcase", "description": "Ignition DOOM demo: a plant run by the game, and the game run from Perspective.",
                             "parent": "", "enabled": True, "inheritable": False}, indent=2) + "\n")
     vw("Demo/Overview", overview_view())
     vw("Demo/Header", header())
